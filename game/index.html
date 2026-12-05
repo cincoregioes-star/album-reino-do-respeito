@@ -280,12 +280,21 @@ img{-webkit-user-drag:none;user-select:none}
 @keyframes estrela{to{transform:scale(1);opacity:1}}
 .no .estNo{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:-1px;color:#ffd23f;text-shadow:0 1px 0 #7a4a00;white-space:nowrap}
 .no .estNo i{font-style:normal;color:rgba(255,255,255,.55)}
-.opcoes{display:grid;gap:8px;margin:10px 0 4px}
-.opcoes button{border:3px solid #9fb6d6;border-radius:14px;background:#fff;padding:9px 12px;text-align:left;font-weight:800;font-size:15px;line-height:1.3;min-height:46px}
-.opcoes button:hover{border-color:#1f5fbf}
-.opcoes button.certa{border-color:#2fa51e;background:#e6ffd9}
-.opcoes button.errada{border-color:#d8163f;background:#ffe3e8}
-.perg{font-weight:900;font-size:16.5px;color:#123c80;text-align:left;margin:4px 0 0}
+.opcoes{display:grid;gap:9px;margin:12px 0 4px}
+.opcoes button{--c1:#5aa8ff;--c2:#1f5fbf;--c3:#123c80;position:relative;display:flex;align-items:center;gap:10px;border:3px solid var(--c3);border-radius:16px;background:linear-gradient(var(--c1),var(--c2));box-shadow:0 4px 0 var(--c3),inset 0 2px 0 rgba(255,255,255,.45);padding:8px 12px 8px 8px;text-align:left;font-weight:900;font-size:15px;line-height:1.25;min-height:50px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .08s}
+.opcoes button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--c3)}
+.opcoes button .letra{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--c3);font-family:"Lilita One";font-size:19px;text-shadow:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.opcoes button:nth-child(1){--c1:#ff8fa3;--c2:#e8435f;--c3:#8f1230}
+.opcoes button:nth-child(2){--c1:#7cc4ff;--c2:#2f86e8;--c3:#123c80}
+.opcoes button:nth-child(3){--c1:#ffd27a;--c2:#f59a1b;--c3:#8a4a00}
+.opcoes button:nth-child(4){--c1:#7fe3e6;--c2:#1aa3a8;--c3:#0b5a60}
+.opcoes button[disabled]{opacity:.45;filter:grayscale(.5)}
+.opcoes button.certa{opacity:1;filter:none;--c1:#8bf06a;--c2:#2fa51e;--c3:#145a0c;animation:pulso .6s 2}
+.opcoes button.errada{opacity:1;filter:none;--c1:#c9ced8;--c2:#8a93a3;--c3:#4a5262}
+.opcoes button.certa::after{content:"✔";margin-left:auto;font-size:22px}
+.opcoes button.errada::after{content:"✖";margin-left:auto;font-size:20px}
+.perg{font-weight:900;font-size:17px;color:#fff;text-align:center;margin:6px 0 0;padding:12px 14px;border-radius:16px;background:linear-gradient(135deg,#7b4dff,#4a2bb8);border:3px solid #2a0d61;box-shadow:0 4px 0 #2a0d61;text-shadow:0 2px 0 rgba(0,0,0,.3);line-height:1.3}
+.perg small{display:block;font-size:12px;font-weight:800;opacity:.85;margin-bottom:3px;letter-spacing:.3px}
 #torres{position:absolute;z-index:3;pointer-events:none;display:none}
 #torres::before{content:"";position:absolute;left:-6px;right:-6px;bottom:-4px;height:62%;border-radius:22px 22px 6px 6px;background:radial-gradient(ellipse at 50% 30%,rgba(120,200,90,.95),rgba(58,130,48,.95) 70%);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.3)}
 .torre.f1 .tHp{bottom:auto;top:-6px}
@@ -1363,7 +1372,7 @@ function pergunta(L, primeira, tent) {
   if (!P.length) { darFigurinha(fig); depoisDaVitoria(L, primeira); return; }
   const q = P[(L * 7 + tent * 13) % P.length];
   const ordem = q[1].map((t, i) => i).sort(() => Math.random() - .5);
-  janela(`<p class="perg">${q[0]}</p><div class="opcoes">${ordem.map(i => `<button data-a="r${i}">${q[1][i]}</button>`).join('')}</div><p id="pergMsg" style="min-height:1.2em;font-weight:900;margin:4px 0"></p><div class="botoes" id="pergBt"></div>`,
+  janela(`<p class="perg"><small>PERGUNTA DOS SIMULADOS</small>${q[0]}</p><div class="opcoes">${ordem.map((i, n) => `<button data-a="r${i}"><span class="letra">${'ABCD'[n]}</span><span>${q[1][i]}</span></button>`).join('')}</div><p id="pergMsg" style="min-height:1.2em;font-weight:900;margin:4px 0"></p><div class="botoes" id="pergBt"></div>`,
     { rib: `Figurinha ${fig}`, fechar: false, acao: (a, b) => {
       if (a[0] === 'r' && !$('mCard').dataset.resp) {
         $('mCard').dataset.resp = '1';
