@@ -143,7 +143,7 @@
     G.findGroups = findGroups;
 
     function vizinhoLivre(y) {
-      const vs = D4.map(([dr, dc]) => at(y.r + dr, y.c + dc)).filter(z => z && z.on && !z.block && !z.lock && z.p && !z.p.item);
+      const vs = D4.map(([dr, dc]) => at(y.r + dr, y.c + dc)).filter(z => z && z.on && !z.block && !z.lock && !(z.p && (z.p.item || z.p.sp)));
       return vs.length ? vs[Math.floor(rng() * vs.length)] : null;
     }
     function virarTroll(y, t) { // põe um troll menor numa casa (a peça que estava ali some)
@@ -164,7 +164,7 @@
       b.hp--; H.blockHit(y); H.sound('troll-dano');
       if (b.hp > 0) return;
       y.block = null; ponto(150); goal('gigante', null, 1, y);
-      if (b.t === 'trollM') { H.sound('troll-risada'); virarTroll(y, 'trollP'); const v = vizinhoLivre(y); if (v) virarTroll(v, 'trollP'); }
+      if (b.t === 'trollM') { H.sound('troll-risada'); virarTroll(y, 'trollP'); const v = vizinhoLivre(y); if (v) virarTroll(v, 'trollP'); else goal('gigante', null, 1, y); }
     }
     function damageBlock(y) {
       if (!y.block || y.block.t === 'fogo') return;
