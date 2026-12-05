@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Reino do Respeito</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: brincalhão e caloroso, como um jogo de celular de reino encantado, com mensagens sérias e diretas.
+   IDEA: um arquipélago de 8 ilhas que se constrói com respeito; cada ilha é uma página do álbum.
+   PICTURE: o tabuleiro de peças brilhantes numa moldura dourada, ilhas desenhadas e o Troll das Sombras.
+   COLOUR and TYPE: céu azul vivo, ouro nas molduras, verde nos botões de ação; Lilita One nos títulos, Nunito no texto.
+   LAYOUT: tela de celular em pé; no computador, a mesma coluna centralizada sobre o mar. */
+:root{color-scheme:light;--ouro:#ffd23f;--ouro2:#c98a00;--azul:#1f5fbf;--azul2:#123c80;--verde:#3fc22a;--verde2:#1d6b12;--tinta:#1d2440;--papel:#fff8e6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#0f4c8a;font:16px/1.45 Nunito,system-ui,sans-serif;color:var(--tinta)}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.t{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;letter-spacing:.3px}
+.contorno{color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35),2px 0 0 #24406e,-2px 0 0 #24406e,0 2px 0 #24406e,0 -2px 0 #24406e,2px 2px 0 #24406e,-2px 2px 0 #24406e}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{position:relative;max-width:560px;height:100dvh;margin:0 auto;overflow:hidden;background:linear-gradient(#3aa7f4,#a6defc 60%,#5cc6f2 60.2%,#1f8fd6);box-shadow:0 0 60px rgba(0,0,0,.4)}
+.tela{position:absolute;inset:0;display:none;flex-direction:column}
+.tela.on{display:flex}
+.btn{border:3px solid var(--verde2);border-radius:18px;background:linear-gradient(#8bf06a,#3fc22a 55%,#2fa51e);box-shadow:0 5px 0 var(--verde2),inset 0 2px 0 rgba(255,255,255,.6);padding:10px 22px;min-height:48px;font-family:"Lilita One",sans-serif;font-size:22px;color:#fff;text-shadow:0 2px 0 var(--verde2),1px 0 0 var(--verde2),-1px 0 0 var(--verde2);transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--verde2)}
+.btn.azul{border-color:var(--azul2);background:linear-gradient(#7cc4ff,#2f86e8 55%,#1f5fbf);box-shadow:0 5px 0 var(--azul2),inset 0 2px 0 rgba(255,255,255,.6);text-shadow:0 2px 0 var(--azul2)}
+.btn.laranja{border-color:#8a4200;background:linear-gradient(#ffd27a,#ff9b2f 55%,#e8740c);box-shadow:0 5px 0 #8a4200,inset 0 2px 0 rgba(255,255,255,.6);text-shadow:0 2px 0 #8a4200}
+.btn.cinza{border-color:#59657a;background:linear-gradient(#e3e9f2,#aab6c7);box-shadow:0 5px 0 #59657a;text-shadow:0 2px 0 #59657a}
+.btn[disabled]{filter:grayscale(.8);opacity:.7}
+.btn.peq{font-size:17px;min-height:40px;padding:6px 14px;border-radius:14px}
+.ilhaImg{position:relative;width:100%;aspect-ratio:1280/714;-webkit-mask-image:radial-gradient(ellipse 62% 64% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 62% 64% at 50% 50%,#000 70%,transparent 100%)}
+.ilhaImg .base{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ilhaImg .lote{position:absolute;height:auto;filter:drop-shadow(0 6px 5px rgba(0,30,60,.35))}
+.ilhaImg .lote.pronto{animation:surge .6s cubic-bezier(.3,1.5,.5,1)}
+.ilhaImg .lote.obra{opacity:.92}
+@keyframes surge{from{transform:scale(.3) translateY(30%);opacity:0}}
+img{-webkit-user-drag:none;user-select:none}
+.icImg{display:inline-block;vertical-align:middle}
+/* cenas da história */
+#historia{position:absolute;inset:0;z-index:25;display:none;flex-direction:column;background:#0b1a3a}
+#historia.on{display:flex;animation:fade .3s}
+#historia .quadro{flex:1;min-height:0;position:relative;overflow:hidden}
+#historia .quadro img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:zoomLento 9s ease-out forwards}
+@keyframes zoomLento{from{transform:scale(1.12)}to{transform:scale(1)}}
+#historia .texto{background:var(--papel);border-top:4px solid #c98a00;padding:16px 18px max(18px,env(safe-area-inset-bottom));text-align:center}
+#historia .texto p{margin:0 0 12px;font-size:17px;font-weight:800;line-height:1.4}
+#historia .pulo{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));z-index:2;border:2px solid #fff;border-radius:14px;background:rgba(0,0,0,.45);color:#fff;font-weight:900;padding:6px 14px;min-height:40px}
+#historia .quadro .pers{position:absolute;bottom:3%;height:60%;max-height:520px;width:auto;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 8px 10px rgba(0,0,0,.45)) brightness(.8);transition:filter .3s,transform .3s;animation:none!important;top:auto;right:auto}
+#historia .quadro .pers.fala{filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));transform:translateX(-50%) scale(1.05)}
+#historia .quadro .pers.vira{transform:translateX(-50%) scaleX(-1)}
+#historia .quadro .pers.vira.fala{transform:translateX(-50%) scaleX(-1.05) scaleY(1.05)}
+#historia .cenaConv{position:absolute;top:0;bottom:0;left:50%;transform:translateX(-50%);width:min(100%,max(60vh,640px));overflow:hidden}
+#historia .quadro:has(.cenaConv){background:var(--bg,#0b1a3a)}
+#historia .texto .quemFala{display:block;font-family:"Lilita One";font-size:19px;color:#1f5fbf;margin-bottom:2px}
+#historia .pontos{display:flex;justify-content:center;gap:6px;margin-bottom:10px}
+#historia .pontos i{width:9px;height:9px;border-radius:50%;background:#d9c79b}
+#historia .pontos i.on{background:#c98a00}
+</style>
+
+<div id="app">
+
+<!-- ======== ABERTURA ======== -->
+<style>
+#sAbertura{align-items:center;justify-content:space-between;padding:max(24px,env(safe-area-inset-top)) 18px 26px;text-align:center}
+.logo{margin-top:4vh}
+.logo h1{margin:0;font-size:clamp(46px,13vw,68px);line-height:.95;color:#ffe14d;-webkit-text-stroke:3px #8a4a00;text-shadow:0 6px 0 #8a4a00,0 10px 18px rgba(0,0,0,.25);transform:rotate(-3deg)}
+.logo .fita{display:inline-block;margin-top:14px;background:linear-gradient(#ff6b81,#d8163f);border:3px solid #7d0a25;border-radius:10px;padding:6px 16px;font-size:clamp(15px,4.2vw,19px);box-shadow:0 4px 0 #7d0a25}
+#heroIlha{width:100%;max-width:470px;position:relative}
+#heroIlha .tr{position:absolute;right:0;top:-10%;animation:flut 2.6s ease-in-out infinite;z-index:90}
+@keyframes flut{50%{transform:translateY(-8px) rotate(4deg)}}
+.pecasLinha{display:flex;justify-content:center;gap:6px;margin:-6px 0 8px}
+.pecasLinha img{width:42px;height:42px;animation:pulo 1.6s ease-in-out infinite}
+@keyframes pulo{50%{transform:translateY(-6px)}}
+.cred{font-size:13px;color:#fff;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.5);margin-top:12px}
+</style>
+<section id="sAbertura" class="tela on">
+  <div class="logo"><h1 style="margin:0"><img src="img/interface/logo.webp" alt="Reino do Respeito: Combate ao Bullying e ao Cyberbullying" style="width:min(400px,88vw);height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))"></h1></div>
+  <div id="heroIlha"></div>
+  <div style="width:100%">
+    <div class="pecasLinha" id="pecasLinha"></div>
+    <button class="btn" id="btJogar" style="width:min(320px,90%);font-size:30px;min-height:64px">Jogar</button>
+    <div class="cred">Idealização e projeto pedagógico: Prof. Carlos André Tavares de Lima<br>Escola Municipal Horizonte Azul (escola fictícia do álbum)</div>
+  </div>
+</section>
+
+<!-- ======== BARRA SUPERIOR (telas do reino) ======== -->
+<style>
+#topo{position:absolute;left:0;right:0;top:0;z-index:5;display:none;gap:8px;align-items:center;padding:max(10px,env(safe-area-inset-top)) 10px 8px}
+#topo.on{display:flex}
+.pill{display:flex;align-items:center;gap:6px;background:rgba(18,40,90,.72);border:2px solid rgba(255,255,255,.55);border-radius:30px;padding:3px 12px 3px 4px;color:#fff;font-family:"Lilita One";font-size:19px;min-height:38px}
+.pill small{font-family:Nunito;font-weight:900;font-size:12px;opacity:.9;margin-left:2px}
+.pill svg,.pill img{flex:none}
+#btConfig{margin-left:auto;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(18,40,90,.72);display:grid;place-items:center}
+</style>
+<div id="topo">
+  <div class="pill" id="pVidas"></div><div class="pill" id="pMoedas"></div><div class="pill" id="pCristais"></div>
+  <button id="btConfig" aria-label="Configurações"></button>
+</div>
+
+<!-- ======== REINO (tela principal) ======== -->
+<style>
+#sReino{padding-top:62px;padding-bottom:84px}
+.fitaIlha{align-self:center;margin:6px 0 0;background:linear-gradient(#ffe27a,#f5b400);border:3px solid #8a5a00;border-radius:12px;padding:4px 22px;box-shadow:0 4px 0 #8a5a00;text-align:center;position:relative}
+.fitaIlha h2{margin:0;font-size:24px;line-height:1.1;color:#fff;text-shadow:0 2px 0 #8a5a00,1px 0 0 #8a5a00,-1px 0 0 #8a5a00}
+.fitaIlha p{margin:0;font-size:12.5px;font-weight:900;color:#6a4300}
+.navIlha{display:flex;align-items:center;justify-content:space-between;padding:0 6px}
+.navIlha button{width:44px;height:44px;border-radius:50%;border:3px solid #fff;background:rgba(18,40,90,.6);color:#fff;font-size:22px;font-weight:900}
+.navIlha button[disabled]{opacity:.25}
+#cena{flex:1;display:flex;align-items:center;justify-content:center;min-height:150px;position:relative}
+#cena .ilhaImg{max-height:100%;width:auto;height:100%;max-width:100%}
+#tarefas{margin:0 12px;background:var(--papel);border:3px solid #c98a00;border-radius:18px;box-shadow:0 5px 0 #8a5a00;padding:8px 10px;display:grid;gap:6px}
+.tarefa{display:flex;align-items:center;gap:8px;min-height:44px}
+.tarefa .miniImg{object-fit:contain;flex:none;width:44px;height:44px;background:#eaf6ff;border-radius:10px;border:2px solid #bcd9f2}
+.tarefa .nm{flex:1;font-weight:900;font-size:15px;line-height:1.2}
+.tarefa .nm small{display:block;font-weight:700;color:#6b7590;font-size:12.5px}
+#btFase{margin:12px auto 0;width:min(330px,88%);font-size:28px;min-height:62px;display:block}
+</style>
+<section id="sReino" class="tela">
+  <div class="navIlha"><button id="ilAnt" aria-label="Ilha anterior">‹</button>
+    <div class="fitaIlha"><h2 class="t" id="rNome"></h2><p id="rTema"></p></div>
+    <button id="ilProx" aria-label="Próxima ilha">›</button></div>
+  <div id="cena"></div>
+  <div id="tarefas"></div>
+  <button class="btn" id="btFase"></button>
+</section>
+
+<!-- ======== MAPA DAS ILHAS ======== -->
+<style>
+#sMapa{padding-top:62px;padding-bottom:84px;overflow-y:auto}
+.cardIlha{margin:10px 12px 16px;border-radius:22px;padding:10px 10px 12px;background:linear-gradient(var(--c1),var(--c2));border:3px solid rgba(255,255,255,.8);box-shadow:0 6px 0 rgba(0,40,90,.35);position:relative}
+.cardIlha h3{margin:0 0 0 6px;font-size:22px}
+.cardIlha .sub{margin:0 0 0 6px;font-weight:900;font-size:13px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.cardIlha .ilhaImg{margin:4px auto 0;width:auto;max-width:100%}
+.nos{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:-4px}
+.no{width:48px;height:48px;border-radius:50%;border:3px solid #fff;font-family:"Lilita One";font-size:20px;color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.25);background:linear-gradient(#b9c4d4,#7d8aa0);text-shadow:0 2px 0 rgba(0,0,0,.3);position:relative}
+.no.feito{background:linear-gradient(#ffe27a,#f0a500)}
+.no.atual{background:linear-gradient(#8bf06a,#2fa51e);animation:pulso 1.2s ease-in-out infinite}
+.no.troll{width:56px;height:56px;border-color:#ffd23f}
+.no.troll::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px dashed #a47bff}
+@keyframes pulso{50%{transform:scale(1.1)}}
+.trancada{position:absolute;inset:0;border-radius:20px;background:rgba(20,30,60,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;text-align:center;gap:6px;padding:12px}
+</style>
+<section id="sMapa" class="tela"><div id="listaIlhas"></div></section>
+
+<!-- ======== ÁLBUM ======== -->
+<style>
+#sAlbum{padding-top:62px;padding-bottom:84px}
+.abas{display:flex;gap:6px;overflow-x:auto;padding:4px 12px 8px;scroll-snap-type:x mandatory}
+.abas button{flex:none;scroll-snap-align:start;border:3px solid #fff;border-radius:14px;background:rgba(18,40,90,.55);color:#fff;font-weight:900;padding:6px 12px;min-height:42px;font-size:14px}
+.abas button.on{background:linear-gradient(#ffe27a,#f5b400);color:#5a3a00;border-color:#8a5a00}
+.pagAlbum{flex:1;overflow-y:auto;margin:0 12px;background:var(--papel);border:3px solid #c98a00;border-radius:18px;box-shadow:0 5px 0 #8a5a00;padding:12px}
+.pagAlbum h3{margin:0;font-size:22px;color:var(--azul2)}
+.pagAlbum p.info{margin:2px 0 10px;font-size:14px;color:#55607a;font-weight:700}
+.grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.slot{aspect-ratio:768/1376;border-radius:12px;border:3px dashed #c9b27a;background:#f3ead2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;font-weight:900;color:#9c8650;font-size:12px;position:relative;overflow:hidden}
+.slot b{font-family:"Lilita One";font-size:30px;font-weight:400;color:#c9b27a}
+.slot.tem{border:3px solid #fff;padding:0;box-shadow:0 4px 10px rgba(0,0,0,.25);background:#fff}
+.slot.tem img{width:100%;height:100%;object-fit:cover}
+.slot.tem span{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(transparent,rgba(0,0,0,.7));color:#fff;font-size:11px;padding:14px 4px 4px;line-height:1.15}
+</style>
+<section id="sAlbum" class="tela"><div class="abas" id="abas"></div><div class="pagAlbum" id="pagAlbum"></div></section>
+
+<!-- ======== LOJA ======== -->
+<style>
+#sLoja{padding-top:62px;padding-bottom:84px;overflow-y:auto}
+.loja{margin:6px 12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item{background:var(--papel);border:3px solid #c98a00;border-radius:18px;box-shadow:0 5px 0 #8a5a00;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
+.item img,.item svg.ic{width:56px;height:56px}
+.item h4{margin:0;font-size:17px}
+.item p{margin:0;font-size:12.5px;color:#55607a;font-weight:700;line-height:1.25;flex:1}
+.item .tem{font-size:12px;font-weight:900;color:#1f5fbf}
+.tituloSec{margin:8px 14px 2px;font-size:24px}
+</style>
+<section id="sLoja" class="tela"><h2 class="tituloSec t contorno">Loja do Reino</h2><div class="loja" id="loja"></div></section>
+
+<!-- ======== NAVEGAÇÃO ======== -->
+<style>
+#nav{position:absolute;left:0;right:0;bottom:0;z-index:5;display:none;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:linear-gradient(#2a64c4,#163f86);border-top:3px solid #ffd23f}
+#nav.on{display:grid}
+#nav button{border:0;background:none;color:#cfe3ff;font-weight:900;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px;border-radius:14px}
+#nav button.on{background:rgba(255,255,255,.16);color:#fff}
+#nav button span.ic{width:34px;height:34px;display:grid;place-items:center}
+</style>
+<nav id="nav">
+  <button data-t="sReino"><span class="ic" id="nvReino"></span>Reino</button>
+  <button data-t="sMapa"><span class="ic" id="nvMapa"></span>Ilhas</button>
+  <button data-t="sAlbum"><span class="ic" id="nvAlbum"></span>Álbum</button>
+  <button data-t="sLoja"><span class="ic" id="nvLoja"></span>Loja</button>
+</nav>
+
+<!-- ======== JOGO ======== -->
+<style>
+#sJogo{background:linear-gradient(#3aa7f4,#a6defc);background-size:cover!important;background-position:center top!important;overflow:hidden}
+#muro{display:none}
+.retratoCaso{float:left;width:64px;height:64px;border-radius:50%;overflow:hidden;border:3px solid #ffcf3f;margin:0 10px 4px 0;background:#1f5fbf}
+.retratoCaso img{width:100%;height:100%;object-fit:cover}
+#muro{position:absolute;left:0;right:0;bottom:0;top:60%;background-size:64px 32px;box-shadow:inset 0 10px 0 rgba(0,0,0,.18);z-index:0}
+#muro::before{content:"";position:absolute;left:0;right:0;top:-14px;height:14px;background:repeating-linear-gradient(90deg,#8e7a5c 0 26px,transparent 26px 40px);border-top:3px solid #6b5a42}
+#hud{position:relative;z-index:3;display:grid;grid-template-columns:86px minmax(0,1fr) 94px;gap:8px;align-items:center;padding:max(8px,env(safe-area-inset-top)) 8px 12px;background:linear-gradient(#e2474a,#a81c26 55%,#7a1018);border-bottom:4px solid #ffcf3f;border-radius:0 0 26px 26px;box-shadow:0 5px 0 #8a5a00,0 10px 18px rgba(0,0,0,.25)}
+#hud::after{content:"";position:absolute;inset:4px 10px auto;height:16px;border-radius:12px;background:linear-gradient(rgba(255,255,255,.28),rgba(255,255,255,0));pointer-events:none}
+#retrato{width:84px;height:84px;border-radius:50%;overflow:hidden;border:4px solid #ffcf3f;box-shadow:0 0 0 3px #7a4a00,0 6px 10px rgba(0,0,0,.35);background:#1f5fbf;margin-bottom:-26px;position:relative;z-index:2}
+#retrato img{width:100%!important;height:100%!important;object-fit:cover}
+#retrato.vilao{background:radial-gradient(#8a5cff,#2a0d61)}
+.painel{position:relative;background:linear-gradient(#fffaf0,#f2ddb0);border:3px solid #7a4a00;border-radius:16px;box-shadow:inset 0 -4px 0 rgba(122,74,0,.18),0 3px 0 #5a3400;min-height:76px;display:flex;align-items:center;justify-content:center;padding:14px 4px 4px;margin-top:10px}
+.painel .tab{position:absolute;top:-13px;left:50%;transform:translateX(-50%);background:linear-gradient(#fff0a0,#f5b400 60%,#d48a00);border:2px solid #7a4a00;border-radius:10px;padding:1px 12px;font-family:"Lilita One";font-size:14px;color:#fff;text-shadow:0 1px 0 #7a4a00,1px 0 0 #7a4a00,-1px 0 0 #7a4a00;white-space:nowrap}
+#metas{display:flex;justify-content:center;align-items:center;gap:4px;flex-wrap:wrap}
+.meta{position:relative;width:50px;display:flex;flex-direction:column;align-items:center}
+.meta img{width:42px;height:42px;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+.meta b{font-family:"Lilita One";font-weight:400;font-size:18px;line-height:1;color:#4a2a00}
+.meta .ok{position:absolute;right:0;bottom:12px}
+.meta .ok svg{width:22px;height:22px}
+.meta.bump img{animation:bump .22s}
+@keyframes bump{50%{transform:scale(1.3)}}
+#jog b{font-family:"Lilita One";font-weight:400;font-size:42px;line-height:1;color:#4a2a00}
+#jog.pouco b{color:#d8163f;animation:pulso .7s infinite}
+@keyframes pulso{50%{transform:scale(1.12)}}
+#palco{flex:1;min-height:0;position:relative;z-index:1}
+#castelo{position:absolute;left:0;right:0;top:20px;bottom:-30px;display:flex;align-items:flex-end;justify-content:center}
+#castelo img{max-height:100%}
+#castelo .vilaoGrande{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:min(52%,190px);animation:flut 2.4s ease-in-out infinite;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
+#castelo .vilaoGrande.ataque{animation:atq .6s}
+#castelo .vilaoGrande.dano img{animation:dano .25s}
+@keyframes atq{30%{transform:translateX(-50%) scale(1.25) rotate(-8deg)}}
+@keyframes dano{50%{transform:translateX(-6px);filter:brightness(1.9)}}
+#faseTag{position:absolute;top:24px;left:50%;transform:translateX(-50%);z-index:2;background:rgba(18,40,90,.75);border:2px solid #ffcf3f;border-radius:14px;padding:3px 14px;color:#fff;font-family:"Lilita One";font-size:15px;white-space:nowrap}
+#trollBar{position:absolute;left:10px;right:10px;top:22px;z-index:2;display:none;align-items:center;gap:8px;background:rgba(40,12,90,.85);border:3px solid #ffcf3f;border-radius:16px;padding:5px 10px;color:#fff}
+#trollBar.on{display:flex}
+.hp{flex:1}
+.hp .nm{font-family:"Lilita One";font-size:15px;display:flex;justify-content:space-between;gap:6px}
+.hp .barra{height:16px;border-radius:10px;background:#1a0a3a;border:2px solid #fff;overflow:hidden}
+.hp .barra i{display:block;height:100%;background:linear-gradient(#ff9db0,#e0103e 60%,#9a0026);transition:width .3s}
+.hp .fr{font-size:12px;font-weight:900;display:flex;align-items:center;gap:4px}
+.hp .fr img{width:22px;height:22px}
+#tabWrap{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;flex:none}
+#tab{touch-action:none;display:block}
+#tabWrap{filter:none}
+#barra{position:relative;z-index:2;display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:10px 8px max(10px,env(safe-area-inset-bottom));background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),linear-gradient(#b8783a,#8a5222 60%,#6a3c16);border-top:4px solid #4e2a0c;box-shadow:inset 0 3px 0 rgba(255,255,255,.25)}
+#reforcos{display:flex;gap:8px}
+.ref{position:relative;width:62px;height:62px;border-radius:16px;border:3px solid #1f5a14;background:linear-gradient(#b8f08a,#5cc23a 55%,#3a8f22);box-shadow:inset 0 3px 0 rgba(255,255,255,.55),inset 0 -4px 0 rgba(0,0,0,.18),0 4px 0 #2a1a08;display:grid;place-items:center}
+.ref.sel{background:linear-gradient(#fff3a0,#f5b400);border-color:#7a4a00;box-shadow:0 0 0 4px #fff,0 4px 0 #2a1a08;animation:pulso .8s infinite}
+.ref .q{position:absolute;right:-7px;bottom:-7px;min-width:26px;height:26px;border-radius:13px;background:linear-gradient(#ff6b81,#d8163f);border:2px solid #fff;color:#fff;font-family:"Lilita One";font-size:15px;display:grid;place-items:center;padding:0 4px}
+.ref .q.mais{background:linear-gradient(#8bf06a,#2fa51e)}
+#btPausa{width:50px;height:50px;border-radius:50%;border:3px solid #ffcf3f;background:radial-gradient(circle at 35% 30%,#5aa0ff,#1f4fa8);box-shadow:0 4px 0 #2a1a08;display:grid;place-items:center}
+#dicaRef{position:absolute;left:0;right:0;bottom:calc(100% + 6px);text-align:center;color:#fff;font-weight:900;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+#fxTop{position:absolute;inset:0;pointer-events:none;z-index:6}
+#torres{position:absolute;z-index:3;pointer-events:none;display:none}
+#torres::before{content:"";position:absolute;left:-6px;right:-6px;bottom:-4px;height:62%;border-radius:22px 22px 6px 6px;background:radial-gradient(ellipse at 50% 30%,rgba(120,200,90,.95),rgba(58,130,48,.95) 70%);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.3)}
+.torre.f1 .tHp{bottom:auto;top:-6px}
+#torres.on{display:block}
+.torre{position:absolute;bottom:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;transition:filter .2s}
+.torre.f1{z-index:1}.torre.f0{z-index:2}
+.torre .tImg{width:100%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+.torre .tHp{position:absolute;bottom:-4px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:3px;background:linear-gradient(#5a2fb0,#2a0d61);border:2px solid #ffd23f;border-radius:14px;padding:1px 8px 1px 2px;color:#fff;font-family:"Lilita One";font-size:16px;white-space:nowrap;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.torre .tQuem{width:24px;height:24px;border-radius:50%;overflow:hidden;background:#cfe6ff;border:2px solid #fff;flex:none}
+.torre .tQuem img{width:100%;height:auto;margin-top:-1px;transform:scale(2.3);transform-origin:50% 8%}
+.torre.batida .tImg{animation:tBate .22s}
+@keyframes tBate{40%{transform:translateY(3px) scale(1.04,.96);filter:brightness(1.6) drop-shadow(0 6px 6px rgba(0,0,0,.4))}}
+.torre.caiu .tImg{animation:tCai .9s forwards}
+.torre.caiu .tHp{opacity:0;transition:opacity .3s}
+@keyframes tCai{20%{transform:rotate(-4deg) scale(1.05)}100%{transform:translateY(40%) scale(.6) rotate(8deg);opacity:0;filter:grayscale(1) brightness(.6)}}
+.livre{position:absolute;bottom:10%;left:50%;width:70%;max-width:90px;transform:translateX(-50%);animation:livre 2.2s ease-out forwards;filter:drop-shadow(0 4px 6px rgba(0,0,0,.4))}
+.livre img{width:100%;display:block}
+.livre b{position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-family:"Lilita One";font-size:18px;color:#ffe14d;-webkit-text-stroke:1.5px #7a2a00;white-space:nowrap}
+@keyframes livre{0%{transform:translateX(-50%) scale(.2);opacity:0}25%{transform:translateX(-50%) translateY(-20%) scale(1.1);opacity:1}70%{opacity:1}100%{transform:translateX(-50%) translateY(-60%) scale(1);opacity:0}}
+#aviso{position:absolute;left:50%;top:55%;z-index:7;transform:translate(-50%,-50%) scale(.3);opacity:0;pointer-events:none;font-family:"Lilita One";font-size:clamp(38px,11vw,58px);line-height:1;background:linear-gradient(#fffbd0,#ffd23f 45%,#ff8a00);-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:2.5px #7a2a00;filter:drop-shadow(0 4px 0 #7a2a00) drop-shadow(0 0 12px rgba(255,255,255,.7));text-align:center;white-space:nowrap}
+#aviso.on{animation:aviso 1.1s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes aviso{0%{opacity:0;transform:translate(-50%,-50%) scale(.3) rotate(-6deg)}25%{opacity:1;transform:translate(-50%,-50%) scale(1.1) rotate(2deg)}40%{transform:translate(-50%,-50%) scale(1) rotate(0)}80%{opacity:1;transform:translate(-50%,-50%) scale(1)}100%{opacity:0;transform:translate(-50%,-70%) scale(.9)}}
+</style>
+<section id="sJogo" class="tela">
+  <div id="muro"></div>
+  <div id="hud">
+    <div id="retrato"></div>
+    <div class="painel"><span class="tab">Metas</span><div id="metas"></div></div>
+    <div class="painel" id="jog"><span class="tab">Jogadas</span><b id="nJog">0</b></div>
+  </div>
+  <div id="palco"><div id="castelo"></div><div id="faseTag"></div>
+    <div id="trollBar"><div class="hp"><div class="nm"><span>Troll das Sombras</span><span id="trollNum"></span></div><div class="barra"><i id="trollHp"></i></div><div class="fr" id="trollFraco"></div></div></div></div>
+  <div id="tabWrap"><canvas id="tab"></canvas></div>
+  <div id="barra"><div id="dicaRef"></div><div id="reforcos"></div><button id="btPausa" aria-label="Pausar"></button></div>
+  <div id="torres"></div>
+  <canvas id="fxTop"></canvas>
+  <div id="aviso"></div>
+</section>
+
+<!-- ======== JANELAS ======== -->
+<style>
+#modal{position:absolute;inset:0;z-index:20;background:rgba(8,20,50,.6);display:none;align-items:center;justify-content:center;padding:16px}
+#modal.on{display:flex;animation:fade .2s}
+@keyframes fade{from{opacity:0}}
+.card{width:min(440px,100%);max-height:94%;overflow-y:auto;overscroll-behavior:contain;background:var(--papel);border:4px solid #c98a00;border-radius:24px;box-shadow:0 8px 0 #8a5a00,0 20px 40px rgba(0,0,0,.4);padding:62px 16px 18px;position:relative;text-align:center;animation:pop .28s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{transform:scale(.7)}}
+.card .rib{position:absolute;left:50%;top:6px;transform:translateX(-50%);white-space:nowrap;background:linear-gradient(#5aa8ff,#1f5fbf);border:3px solid #123c80;border-radius:12px;padding:6px 22px;font-family:"Lilita One";font-size:26px;color:#fff;text-shadow:0 2px 0 #123c80;box-shadow:0 4px 0 #123c80}
+.card .rib.verde{background:linear-gradient(#8bf06a,#2fa51e);border-color:#1d6b12;text-shadow:0 2px 0 #1d6b12;box-shadow:0 4px 0 #1d6b12}
+.card .rib.roxo{background:linear-gradient(#b48cff,#5b2cc0);border-color:#2a0d61;text-shadow:0 2px 0 #2a0d61;box-shadow:0 4px 0 #2a0d61}
+.card .x{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:#e8433a;color:#fff;font-weight:900;font-size:18px}
+.card h3{margin:0 0 6px;font-size:22px;color:var(--azul2)}
+.card p{margin:6px 0;font-size:15.5px}
+.card .caso{background:#eaf6ff;border:2px solid #bcd9f2;border-radius:14px;padding:10px 12px;text-align:left;font-weight:700}
+.linhaMetas{display:flex;justify-content:center;gap:10px;margin:8px 0;flex-wrap:wrap}
+.linhaMetas .meta{width:60px;height:auto}
+.preRef{display:flex;justify-content:center;gap:10px;margin:8px 0}
+.preRef button{position:relative;width:70px;height:70px;border-radius:18px;border:3px solid #9fb6d6;background:#fff}
+.preRef button img{width:48px;height:48px}
+.preRef button.sel{border-color:#2fa51e;background:#e6ffd9;box-shadow:0 0 0 3px #8bf06a}
+.preRef button .q{position:absolute;right:-6px;bottom:-6px;min-width:24px;height:24px;border-radius:12px;background:#1f5fbf;color:#fff;font-family:"Lilita One";font-size:14px;display:grid;place-items:center;border:2px solid #fff;padding:0 4px}
+.preRef button .ck{position:absolute;left:-6px;top:-6px}
+.sequencia{font-size:13.5px;font-weight:900;color:#7a4a00;background:#fff1c2;border-radius:12px;padding:6px 10px;margin:6px 0}
+.premio{display:flex;justify-content:center;gap:14px;margin:8px 0;font-family:"Lilita One";font-size:24px}
+.premio span{display:flex;align-items:center;gap:6px}
+.figGanha{width:150px;margin:8px auto;border-radius:12px;border:4px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:revela .7s cubic-bezier(.3,1.4,.5,1)}
+@keyframes revela{from{transform:rotateY(90deg) scale(.6)}}
+.sabia{background:#fff1c2;border:2px solid #f5c84a;border-radius:14px;padding:10px 12px;text-align:left;font-size:14.5px}
+.sabia b{display:block;color:#8a4a00}
+.botoes{display:flex;flex-direction:column;gap:12px;margin-top:14px;align-items:center}
+.botoes .btn{width:min(300px,100%)}
+.tog{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;border-bottom:2px dashed #e7d7a8;font-weight:900}
+.tog button{width:64px;height:36px;border-radius:18px;border:3px solid #59657a;background:#c3ccd8;position:relative}
+.tog button::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}
+.tog button.on{background:#3fc22a;border-color:#1d6b12}
+.tog button.on::after{left:31px}
+.cert{border:6px double #c98a00;border-radius:16px;padding:14px;background:#fffdf3}
+.cert input{font:inherit;font-size:18px;width:100%;padding:10px;border:2px solid #c98a00;border-radius:10px;text-align:center;font-weight:900}
+#toast{position:absolute;left:50%;top:18%;z-index:30;transform:translateX(-50%);background:rgba(18,40,90,.9);color:#fff;border:2px solid #ffd23f;border-radius:16px;padding:10px 16px;font-weight:900;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;width:max-content;max-width:90%}
+#toast.on{opacity:1}
+
+
+/* computador (tela deitada): o jogo ocupa a tela toda */
+@media (pointer:fine) and (min-aspect-ratio:5/4){
+  #app{max-width:none;box-shadow:none}
+  #sJogo.comTorres #tabWrap{align-items:flex-end}
+  #hud{padding-left:max(8px,calc(50% - 330px));padding-right:max(8px,calc(50% - 330px))}
+  #barra{padding-left:calc(50% - 330px);padding-right:calc(50% - 330px)}
+  #topo{padding-left:max(10px,calc(50% - 330px));padding-right:max(10px,calc(50% - 330px))}
+  #tarefas,.cardIlha,.loja,.pagAlbum,#btFase{width:min(560px,94%);margin-left:auto;margin-right:auto}
+  .navIlha{width:min(640px,100%);margin:0 auto}
+  .abas{justify-content:center}
+  #nav{padding-left:calc(50% - 300px);padding-right:calc(50% - 300px)}
+  #sAbertura{background:url("img/cenas/01-reino.webp") center/cover}
+  #sJogo{background-size:auto 100%!important;background-position:center top!important}
+  #sJogo::before{content:"";position:absolute;inset:-30px;background:var(--fundo) center/cover no-repeat;filter:blur(16px) brightness(.85) saturate(1.1);z-index:0}
+  #sJogo::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:calc(100vh * 714 / 1280);transform:translateX(-50%);background:var(--fundo) center top/100% 100% no-repeat;z-index:0;box-shadow:0 0 60px rgba(0,0,0,.35)}
+  #palco{position:absolute;inset:0;pointer-events:none;z-index:1}
+  #tabWrap{flex:1;margin-top:8px}
+  #faseTag{top:calc(var(--hudH) + 14px);left:calc(50% + var(--meia) + 18px);transform:none}
+  #trollBar{top:calc(var(--hudH) + 14px);left:calc(50% + var(--meia) + 18px);right:14px;max-width:340px;flex-wrap:wrap}
+  #castelo{top:var(--hudH);bottom:0}
+  #castelo .vilaoGrande{left:max(120px,calc(50% - var(--meia) - 140px));bottom:22%;width:min(240px,calc(50% - var(--meia) - 30px))}
+  #heroIlha{display:none}
+  .logo{margin-top:8vh}
+
+  #historia .quadro > img{object-fit:contain;background:#0b1a3a}
+  #historia .texto{padding-left:calc(50% - 320px);padding-right:calc(50% - 320px)}
+}
+/* telas baixas (notebook a 100%): tudo cabe sem rolar */
+@media (max-height:720px){
+  #sReino,#sMapa,#sAlbum,#sLoja{padding-top:54px;padding-bottom:64px}
+  #topo{padding-top:6px;padding-bottom:4px}
+  .pill{min-height:32px;font-size:16px}
+  .pill img{width:24px!important;height:24px!important}
+  #btConfig{width:38px;height:38px}
+  #nav button{min-height:48px;font-size:11.5px}
+  #nav button span.ic{width:28px;height:28px}
+  #nav button span.ic svg,#nav button span.ic img{width:26px!important;height:26px!important}
+  .fitaIlha h2{font-size:20px}.fitaIlha p{font-size:11.5px}
+  #cena{min-height:90px}
+  #tarefas{padding:5px 8px;gap:2px}
+  .tarefa{min-height:34px;gap:6px}
+  .tarefa .miniImg,.tarefa .icImg{width:32px!important;height:32px!important}
+  .tarefa .nm{font-size:13.5px}.tarefa .nm small{font-size:11.5px}
+  .tarefa .btn.peq{min-height:32px;font-size:15px;padding:3px 10px}
+  #btFase{margin-top:8px;min-height:50px;font-size:24px}
+}
+
+@media (max-height:820px){
+  .card{padding:60px 14px 14px;border-radius:20px}
+  .card .rib{font-size:22px;padding:4px 18px}
+  .card p{margin:4px 0;font-size:14.5px}
+  .card .caso{padding:8px 10px;font-size:14px}
+  .figGanha{width:min(120px,17vh)}
+  .vitRetrato{display:none!important}
+  .premio{margin:4px 0;font-size:21px}
+  .premio img{width:26px!important;height:26px!important}
+  .sabia{padding:7px 10px;font-size:13px}
+  .botoes{margin-top:10px;gap:8px}
+  .botoes .btn{min-height:44px;font-size:20px;padding:6px 18px}
+  .linhaMetas{margin:4px 0}
+  .preRef button{width:58px;height:58px}
+  .preRef button img{width:40px;height:40px}
+  .retratoCaso{width:52px;height:52px}
+  .logo img{width:min(330px,80vw,42vh)!important}
+  #heroIlha{max-width:min(470px,62vh)}
+  .pecasLinha img{width:36px;height:36px}
+  #btJogar{min-height:54px!important;font-size:26px!important}
+  .cred{margin-top:6px;font-size:12px}
+}
+@media (max-height:640px){
+  .figGanha{width:min(100px,15vh)}
+  .card .sabia{display:none}
+  .card .vitSabia{display:block!important}
+  .card .vitSabia{display:-webkit-box!important;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+  .card{padding-top:56px}
+  #hud{padding-top:6px;padding-bottom:8px}
+  #retrato{width:66px;height:66px;margin-bottom:-14px}
+  .painel{min-height:60px}
+  #jog b{font-size:34px}
+  .ref{width:52px;height:52px}
+  .ref img{width:36px!important;height:36px!important}
+  #barra{padding-top:6px;margin-top:6px}
+  #btPausa{width:44px;height:44px}
+  #historia .texto p{font-size:15px;margin-bottom:8px}
+  #historia .texto{padding:10px 14px 12px}
+}
+</style>
+<div id="modal"><div class="card" id="mCard"></div></div>
+<div id="historia" role="dialog" aria-label="História"><button class="pulo" id="hPular">Pular</button><div class="quadro" id="hQuadro"></div><div class="texto"><div class="pontos" id="hPontos"></div><p id="hTexto"></p><button class="btn" id="hBtn" style="width:min(300px,90%)">Continuar</button></div></div>
+<div id="toast"></div>
+</div>
+
+<script src="arte.js"></script>
+<script src="imagens.js"></script>
+<script src="fases.js"></script>
+<script src="core.js"></script>
+<script>
+{
+/* ================= CONFIGURAÇÃO ================= */
+const BASE_FIG = window.RR_FIG_BASE || '../figurinhas/';
+const BASE_AUD = window.RR_AUDIO_BASE || 'audio/';
+const ALBUM_KEY = 'album_reino_respeito_50_v1';
+const SAVE_KEY = 'rr_album_game_v1';
+const FIGS = [{"n": 1, "t": "Primeiro dia", "p": 1, "m": "A escola assume publicamente o compromisso de ser um lugar seguro, onde ninguém é humilhado, ameaçado ou excluído.", "r": "O que faz você se sentir seguro(a) na sua escola, e o que ainda precisa melhorar?"}, {"n": 2, "t": "Não é brincadeira", "p": 1, "m": "Uma brincadeira só é brincadeira quando todos se divertem. Se alguém se sente humilhado, com medo ou excluído, é violência.", "r": "Você já viu uma \"brincadeira\" em que só um lado estava rindo? O que poderia ter sido feito?"}, {"n": 3, "t": "Todo dia de novo", "p": 1, "m": "O bullying é marcado pela repetição: a mesma pessoa é alvo de ataques intencionais, dia após dia.", "r": "Por que a repetição torna o bullying tão grave, mesmo quando cada ataque parece \"pequeno\"?"}, {"n": 4, "t": "Mais forte contra mais fraco", "p": 1, "m": "No bullying, quem agride usa alguma vantagem: força física, número de pessoas, popularidade ou poder sobre o grupo.", "r": "Que tipo de \"poder\" você percebe nas situações de bullying que já viu?"}, {"n": 5, "t": "A plateia", "p": 1, "m": "O bullying envolve quem agride, quem é alvo e quem assiste. O espectador tem um papel enorme: pode alimentar ou interromper a violência.", "r": "Em uma situação de bullying, qual atitude de quem assiste ajudaria mais a vítima?"}, {"n": 6, "t": "O Troll das Sombras", "p": 1, "m": "Respeitar não é concordar com tudo nem gostar de todo mundo. É reconhecer que cada pessoa tem direito à dignidade.", "r": "Como você demonstra respeito por alguém de quem você não é amigo(a)?"}, {"n": 7, "t": "Apelidos na praça", "p": 2, "m": "Apelidos maldosos, xingamentos e piadas repetidas ferem tanto quanto um empurrão, mesmo sem deixar marcas visíveis.", "r": "Qual apelido \"comum\" na escola pode estar machucando alguém sem que a turma perceba?"}, {"n": 8, "t": "O ônibus escolar", "p": 2, "m": "Negar um lugar, virar as costas e fingir que a pessoa não existe também machuca. Acolher é um gesto simples que muda o dia de alguém.", "r": "O que você pode fazer quando percebe que um colega está sempre sozinho?"}, {"n": 9, "t": "Fora da festa", "p": 2, "m": "Deixar alguém sempre de fora, combinar de não falar com a pessoa e espalhar boatos também é bullying.", "r": "Na hora de formar grupos, como garantir que ninguém fique sempre sobrando?"}, {"n": 10, "t": "Sotaque não é defeito", "p": 2, "m": "Cada pessoa é única no jeito de ser, de aprender, de falar e de se vestir. A diferença é o que torna a turma rica.", "r": "Qual característica sua já foi alvo de comentário e hoje você enxerga como uma qualidade?"}, {"n": 11, "t": "Preconceito não é piada", "p": 2, "m": "Quando o bullying ataca a cor da pele, a deficiência, o corpo, a religião, a origem ou a orientação de alguém, ele também é discriminação.", "r": "Que \"piadas\" circulam na escola que, na verdade, carregam preconceito?"}, {"n": 12, "t": "Piadas que ferem", "p": 2, "m": "Dá para ser engraçado sem humilhar ninguém. Quando a graça depende de diminuir alguém, a piada vira agressão.", "r": "Que tipo de humor deixa todo mundo rindo junto, sem ninguém sair machucado?"}, {"n": 13, "t": "O último escolhido", "p": 3, "m": "Ser sempre o último escolhido, sob risadas, é uma forma de exclusão. No time, todo mundo tem algo a contribuir.", "r": "Como formar times de um jeito que ninguém se sinta humilhado?"}, {"n": 14, "t": "Xingamentos na arquibancada", "p": 3, "m": "Torcer é apoiar o seu time, não ofender o outro. Xingamentos da torcida contra um jogador também são violência.", "r": "Que gritos de torcida animam o time sem ofender ninguém?"}, {"n": 15, "t": "O vestiário", "p": 3, "m": "Esconder, quebrar, rabiscar ou tomar os objetos de alguém repetidamente é bullying material.", "r": "Por que mexer nas coisas de alguém de propósito pode virar uma forma de humilhação?"}, {"n": 16, "t": "Menina joga, sim", "p": 3, "m": "Esporte é para todo mundo. Dizer que alguém não pode jogar \"porque é menina\" é preconceito e exclusão.", "r": "Você já viu alguém ser impedido de participar de algo por causa do gênero? O que poderia ser feito?"}, {"n": 17, "t": "Espírito esportivo", "p": 3, "m": "Davi entrou no time e defendeu o Rafa. Ganhar humilhando não é vitória: espírito esportivo é respeitar colegas e adversários.", "r": "Qual atitude de jogo limpo você já viu e admirou?"}, {"n": 18, "t": "O Troll da arquibancada", "p": 3, "m": "O Troll quer transformar o jogo numa guerra. No esporte, rival não é inimigo: depois do apito, todos continuam colegas.", "r": "Como a sua turma pode torcer com alegria sem transformar o jogo numa briga?"}, {"n": 19, "t": "Mensagens de madrugada", "p": 4, "m": "O cyberbullying é a intimidação feita pelo celular, redes sociais, jogos on-line e grupos de mensagens.", "r": "Por que o cyberbullying pode parecer \"sem fim\" para quem sofre?"}, {"n": 20, "t": "O grupo da turma", "p": 4, "m": "Criar grupos para zombar de alguém, remover a pessoa de propósito ou encher o grupo de figurinhas ofensivas também é cyberbullying.", "r": "O que você pode fazer quando um grupo da turma começa a atacar alguém?"}, {"n": 21, "t": "Figurinha de deboche", "p": 4, "m": "Filmar, fotografar ou criar montagens e memes de alguém sem permissão para ridicularizar é cyberbullying.", "r": "Antes de compartilhar o vídeo de um colega, que perguntas você deveria fazer a si mesmo(a)?"}, {"n": 22, "t": "Comentários de ódio", "p": 4, "m": "Comentários cruéis numa postagem não são \"opinião\": são ataques. Quando muita gente comenta junto, a dor de quem é alvo se multiplica.", "r": "O que você pode escrever para apoiar alguém que está recebendo comentários de ódio?"}, {"n": 23, "t": "Não compartilhe", "p": 4, "m": "Antes de postar, comentar ou encaminhar, pergunte: é verdade? É gentil? É necessário? Eu gostaria que fizessem isso comigo?", "r": "Qual destas perguntas você vai usar antes de postar a partir de hoje?"}, {"n": 24, "t": "O Troll das notificações", "p": 4, "m": "Tudo o que é postado pode ser copiado, salvo e compartilhado. Apagar depois não desfaz o estrago.", "r": "Que tipo de postagem você não gostaria que aparecesse sobre você daqui a 10 anos?"}, {"n": 25, "t": "Xingamentos na partida", "p": 5, "m": "Errar uma jogada faz parte do jogo. Xingar e humilhar quem erra, no chat ou na voz, é cyberbullying.", "r": "Como você reage quando alguém da sua equipe erra numa partida?"}, {"n": 26, "t": "Expulso da equipe", "p": 5, "m": "Tirar alguém do grupo ou da equipe de propósito, só para humilhar, é exclusão, mesmo que aconteça dentro de um jogo.", "r": "O que você faria se visse um colega sendo expulso da equipe só para ser humilhado?"}, {"n": 27, "t": "Perfil falso", "p": 5, "m": "Criar perfis falsos para se passar por alguém ou para atacar escondido é uma forma grave de cyberbullying.", "r": "Por que alguém se esconde atrás de um perfil falso para agredir?"}, {"n": 28, "t": "Senha é segredo", "p": 5, "m": "Senha não se empresta, nem para o melhor amigo. Com a sua senha, alguém pode postar ofensas em seu nome.", "r": "Suas senhas são fortes e só você sabe? O que pode melhorar?"}, {"n": 29, "t": "Vídeo sem permissão", "p": 5, "m": "Filmar alguém num momento constrangedor e espalhar o vídeo sem permissão viola o direito à imagem e pode ser crime.", "r": "Antes de filmar ou compartilhar um colega, que pergunta você deveria fazer a ele?"}, {"n": 30, "t": "O perfil falso do Léo", "p": 5, "m": "Ser vítima de um perfil falso não é culpa sua. Guarde provas, denuncie o perfil na plataforma e conte a um adulto de confiança.", "r": "Por que é tão importante não enfrentar um ataque online sozinho?"}, {"n": 31, "t": "Léo se isola", "p": 6, "m": "Isolamento, mudança de humor, falta de apetite, desculpas para não ir à escola e objetos sumindo podem ser sinais de bullying.", "r": "Quais mudanças em um colega fariam você perguntar: \"Está tudo bem com você?\""}, {"n": 32, "t": "Medo de ir à escola", "p": 6, "m": "Muitas vítimas passam a faltar, chegar atrasadas ou inventar dores para evitar o lugar onde são agredidas.", "r": "O que a escola pode fazer para que um estudante volte a se sentir seguro ao entrar pelo portão?"}, {"n": 33, "t": "Os amigos percebem", "p": 6, "m": "Empatia é tentar sentir como o outro se sente. Quem pratica empatia pensa duas vezes antes de rir, julgar ou compartilhar.", "r": "Lembre-se de um momento em que você se sentiu excluído(a). Como gostaria de ter sido tratado(a)?"}, {"n": 34, "t": "A conversa com a avó", "p": 6, "m": "A família ajuda quando escuta sem julgar, observa mudanças, acompanha o uso do celular e procura a escola.", "r": "O que facilitaria você contar em casa que algo ruim está acontecendo na escola?"}, {"n": 35, "t": "Pedir ajuda é coragem", "p": 6, "m": "Contar a um professor, coordenador, familiar ou outro adulto de confiança é o caminho mais seguro para interromper o bullying.", "r": "Quem são os adultos da escola com quem você se sente à vontade para conversar?"}, {"n": 36, "t": "O Troll do Silêncio", "p": 6, "m": "O bullying cresce quando ninguém fala nada. Contar o que está acontecendo, para um amigo ou um adulto, é o começo da solução.", "r": "Com quem você conversaria se estivesse passando por algo difícil?"}, {"n": 37, "t": "Guardar provas", "p": 7, "m": "No cyberbullying: não responda ao agressor, faça prints com data, bloqueie, denuncie na plataforma e mostre a um adulto.", "r": "Por que responder a um ataque on-line com outro ataque costuma piorar a situação?"}, {"n": 38, "t": "Bloquear e denunciar", "p": 7, "m": "Toda rede social tem um botão de denúncia. Bloquear protege você; denunciar ajuda a parar o ataque contra outras pessoas.", "r": "Você sabe onde fica o botão de denúncia nas redes e nos jogos que usa?"}, {"n": 39, "t": "A escola age", "p": 7, "m": "Professores podem mediar conflitos, ouvir os envolvidos e transformar a situação em aprendizagem para toda a turma.", "r": "Como uma conversa mediada pode ajudar quem agrediu a entender o impacto do que fez?"}, {"n": 40, "t": "Família junto", "p": 7, "m": "Quando a família e a escola conversam e fazem um plano juntas, quem sofre bullying fica mais protegido.", "r": "O que facilitaria a conversa entre a sua família e a sua escola?"}, {"n": 41, "t": "Conselho Tutelar", "p": 7, "m": "Situações graves podem ser comunicadas à escola, ao Conselho Tutelar, ao Disque 100 e, no caso de crimes on-line, à Central de Denúncias da SaferNet.", "r": "Você sabe quais canais de ajuda existem na sua cidade e na sua escola?"}, {"n": 42, "t": "Bullying é crime", "p": 7, "m": "Desde 2024, a Lei 14.811 incluiu o bullying e o cyberbullying no Código Penal (art. 146-A). A lei existe para proteger, e a escola continua sendo o primeiro lugar para resolver.", "r": "Por que você acha que o cyberbullying tem uma pena maior do que o bullying presencial?"}, {"n": 43, "t": "O Troll do Porto", "p": 7, "m": "Com colegas, família, escola e canais de denúncia unidos, o Troll perde força. A rede de proteção funciona quando cada um faz a sua parte.", "r": "Quem faz parte da sua rede de proteção?"}, {"n": 44, "t": "Círculo de diálogo", "p": 8, "m": "Rodas de conversa e práticas restaurativas ajudam a turma a falar sobre conflitos, reparar danos e reconstruir a convivência.", "r": "Que assunto a sua turma precisaria conversar numa roda de diálogo?"}, {"n": 45, "t": "Combinados de convivência", "p": 8, "m": "Regras criadas pela própria turma, como não usar apelidos ofensivos e não compartilhar imagens sem permissão, são mais respeitadas.", "r": "Que combinado você proporia para a sua turma contra o bullying e o cyberbullying?"}, {"n": 46, "t": "Campanha dos estudantes", "p": 8, "m": "Estudantes podem liderar campanhas, criar conteúdos, acolher novatos e ser referência de respeito na escola.", "r": "Que ação você e seus colegas poderiam liderar para combater o bullying?"}, {"n": 47, "t": "Cidadania digital", "p": 8, "m": "Ser cidadão digital é usar a internet com ética: respeitar, proteger dados, checar informações e defender quem é atacado.", "r": "Como você pode usar as redes para apoiar alguém em vez de atacar?"}, {"n": 48, "t": "Trolinhos em fuga", "p": 8, "m": "Fofoca e boato ferem e se espalham rápido. Quando um boato chega até você, ele pode parar em você.", "r": "O que você faz quando recebe uma fofoca sobre um colega?"}, {"n": 49, "t": "O portão do castelo", "p": 8, "m": "Uma escola sem bullying é construída todos os dias por estudantes, professores, gestão, funcionários e famílias.", "r": "Qual é a sua parte no compromisso de uma escola sem bullying?"}, {"n": 50, "t": "O Grande Troll das Sombras", "p": 8, "m": "Cultura de paz é escolher o diálogo, o respeito e a solidariedade, dentro e fora da escola, no mundo real e no digital.", "r": "Que gesto de paz você vai praticar ainda hoje?"}];
+const { ILHAS, FASES, INICIO, QTD, ilhaDe, figDaFase, faseDaFig, figDoBau } = RRFases;
+const NI = ILHAS.length, NF = FASES.length;
+const { PECAS, COR_PARTICULA, makeSprites, TROLL, HEROI, castelo, MURO, NUVENS, ilha: ilhaSVG, predio, IC, IMG } = RRArte;
+const $ = id => document.getElementById(id);
+const VIDA_MS = 30 * 60 * 1000;
+const ELOGIOS = ['Boa!', 'Muito bem!', 'Incrível!', 'Que equipe!', 'Respeito total!', 'Empatia em ação!', 'Excelente!'];
+const LOJA = [
+  { k: 'foguete', nome: 'Foguete', d: 'Começa a fase com um foguete no tabuleiro.', preco: 150, sp: 'rh' },
+  { k: 'dinamite', nome: 'Dinamite', d: 'Começa a fase com uma dinamite no tabuleiro.', preco: 200, sp: 'tnt' },
+  { k: 'bola', nome: 'Bola da Amizade', d: 'Começa a fase com uma Bola da Amizade.', preco: 250, sp: 'ball' },
+  { k: 'martelo', nome: 'Martelo', d: 'Quebra uma peça ou obstáculo, sem gastar jogada.', preco: 200 },
+  { k: 'ariete', nome: 'Aríete', d: 'Limpa uma linha inteira, sem gastar jogada.', preco: 250 },
+  { k: 'broca', nome: 'Broca', d: 'Limpa uma coluna inteira, sem gastar jogada.', preco: 250 },
+  { k: 'varinha', nome: 'Varinha Mágica', d: 'Cria 3 peças especiais no tabuleiro.', preco: 300 }
+];
+const NOMES_REF = { foguete: 'Foguete', dinamite: 'Dinamite', bola: 'Bola da Amizade', martelo: 'Martelo', ariete: 'Aríete', broca: 'Broca', varinha: 'Varinha Mágica' };
+
+/* ================= PROGRESSO ================= */
+const novo = () => ({ prog: 0, vidas: 5, vidaTs: 0, moedas: 500, cristais: 0, inv: { foguete: 2, dinamite: 2, bola: 1, martelo: 2, ariete: 1, broca: 1, varinha: 1 }, cons: ILHAS.map(() => [0, 0, 0]), bau: ILHAS.map(() => 0), figs: {}, streak: 0, som: 1, musica: 1, vista: 0, cert: '', cenas: {} });
+let S;
+try { S = Object.assign(novo(), JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) { S = novo(); }
+while (S.cons.length < ILHAS.length) S.cons.push([0, 0, 0]);
+while (S.bau.length < ILHAS.length) S.bau.push(0);
+S.cenas = S.cenas || {};
+const guardar = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } };
+function regenVidas() {
+  if (S.vidas >= 5) { S.vidas = 5; return; }
+  const ganho = Math.floor((Date.now() - S.vidaTs) / VIDA_MS);
+  if (ganho > 0) { S.vidas = Math.min(5, S.vidas + ganho); S.vidaTs += ganho * VIDA_MS; guardar(); }
+}
+function perderVida() { regenVidas(); if (S.vidas >= 5) S.vidaTs = Date.now(); S.vidas = Math.max(0, S.vidas - 1); S.streak = 0; guardar(); }
+function tempoVida() { const ms = VIDA_MS - (Date.now() - S.vidaTs) % VIDA_MS; const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60; return `${m}:${String(s).padStart(2, '0')}`; }
+
+function darFigurinha(num) {
+  if (!num || S.figs[num]) return false;
+  S.figs[num] = 1; guardar();
+  try {
+    const raw = localStorage.getItem(ALBUM_KEY);
+    const st = raw ? JSON.parse(raw) : { album: {}, pacotes: 2, repetidas: 0, historico: [], simuladosFeitos: [], desafioFeito: false, conclusaoRegistrada: false, codigoConfirmacao: null };
+    st.album = st.album || {};
+    const id = 'fig-' + String(num).padStart(2, '0');
+    const r = st.album[id] || (st.album[id] = { quantidade: 0, colada: false });
+    if (r.colada || r.quantidade > 0) st.repetidas = (st.repetidas || 0) + 1;
+    r.quantidade++;
+    (st.historico = st.historico || []).push({ tipo: 'figurinha', motivo: 'Game Reino do Respeito', numero: num, data: new Date().toISOString() });
+    localStorage.setItem(ALBUM_KEY, JSON.stringify(st));
+  } catch (e) { }
+  return true;
+}
+const figImg = n => BASE_FIG + String(n).padStart(2, '0') + '.webp';
+const figInfo = n => FIGS.find(f => f.n === n) || { t: 'Figurinha ' + n, m: '', r: '' };
+
+/* ================= SONS ================= */
+const SONS = {}, RESERVA = { fogos: 'festa-final', brilho: 'coletar', abertura: 'inicio-fase', troll: 'troll-risada' };
+const LISTA_SONS = ['troca', 'erro', 'combinar', 'combo-medio', 'combo-grande', 'especial', 'foguete', 'bomba', 'helice', 'bola', 'caixa', 'corrente', 'celular', 'coletar', 'embaralhar', 'poucas-jogadas', 'troll-risada', 'troll-dano', 'troll-derrotado', 'click', 'janela', 'inicio-fase', 'vitoria', 'derrota', 'festa-final', 'moeda', 'bau', 'construir', 'figurinha'];
+const VOL = { coletar: .45, troca: .5, click: .5, 'poucas-jogadas': .6 };
+function carregarSons() { for (const n of LISTA_SONS.concat(Object.keys(RESERVA))) if (!(n in SONS)) { if (RESERVA[n]) { SONS[n] = null; continue; } const a = new Audio(); a.preload = 'auto'; a.onerror = () => { SONS[n] = null; }; a.src = BASE_AUD + n + '.mp3'; SONS[n] = a; } }
+let ultimoSom = {};
+function som(n, vol) {
+  if (!S.som) return;
+  const a = SONS[n];
+  if (!a) { if (RESERVA[n]) som(RESERVA[n], vol); return; }
+  const t = performance.now(); if (ultimoSom[n] && t - ultimoSom[n] < 60) return; ultimoSom[n] = t;
+  try { const c = a.cloneNode(); c.volume = vol || VOL[n] || .7; c.play().catch(() => { }); } catch (e) { }
+}
+const musica = new Audio(); musica.loop = true; musica.volume = .28; let musicaAtual = '';
+function tocarMusica(n) {
+  if (!S.musica) { musica.pause(); return; }
+  if (musicaAtual !== n) { musicaAtual = n; musica.src = BASE_AUD + n + '.mp3'; }
+  musica.play().catch(() => { });
+}
+
+/* ================= SPRITES ================= */
+let SP = {}, SPpx = 0;
+const URL_IC = RRArte.URL_IC;
+const urlTroll = IMG('personagens/troll-retrato');
+function iconeMeta(g) {
+  if (g.t === 'cor') return `<img src="${URL_IC['p' + g.c]}" alt="${PECAS[g.c].nome}">`;
+  if (g.t === 'caixa') return `<img src="${URL_IC.caixa1}" alt="Caixas de fofoca">`;
+  if (g.t === 'celular') return `<img src="${URL_IC.celular2}" alt="Celulares tóxicos">`;
+  if (g.t === 'corrente') return `<img src="${URL_IC.corrente}" alt="Correntes do silêncio">`;
+  if (g.t === 'torre') return `<img src="${IMG('predios/troll-torre')}" alt="Torres da Fofoca" style="object-fit:contain">`;
+  return `<img src="${urlTroll}" alt="Troll das Sombras" style="border-radius:50%">`;
+}
+const NOME_META = { torre: 'Torres da Fofoca', caixa: 'Caixas de fofoca', celular: 'Celulares tóxicos', corrente: 'Correntes do silêncio', troll: 'Troll das Sombras' };
+
+/* ================= NAVEGAÇÃO ================= */
+let telaAtual = 'sAbertura';
+function mostrar(t) {
+  document.querySelectorAll('.tela').forEach(e => e.classList.toggle('on', e.id === t));
+  telaAtual = t;
+  const reino = ['sReino', 'sMapa', 'sAlbum', 'sLoja'].includes(t);
+  $('topo').classList.toggle('on', reino); $('nav').classList.toggle('on', reino);
+  document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  if (t === 'sReino') renderReino();
+  if (t === 'sMapa') renderMapa();
+  if (t === 'sAlbum') renderAlbum();
+  if (t === 'sLoja') renderLoja();
+  if (reino) { renderTopo(); tocarMusica('musica-mapa'); }
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { som('click'); mostrar(b.dataset.t); } });
+$('nvReino').innerHTML = `<svg viewBox="0 0 48 48" width="32" height="32"><path d="M6 40 V18 L14 22 L24 8 L34 22 L42 18 V40 Z" fill="#ffd23f" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="28" r="4" fill="#ff4d6d"/></svg>`;
+$('nvMapa').innerHTML = `<svg viewBox="0 0 48 48" width="32" height="32"><ellipse cx="24" cy="32" rx="20" ry="10" fill="#f7d58e" stroke="#8a5a00" stroke-width="3"/><ellipse cx="24" cy="28" rx="15" ry="7" fill="#6cc24a" stroke="#2f7a22" stroke-width="3"/><path d="M24 26 V10 L34 14 L24 18" fill="#ff4d6d" stroke="#7d0a25" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+$('nvAlbum').innerHTML = `<svg viewBox="0 0 48 48" width="32" height="32"><rect x="6" y="8" width="36" height="32" rx="4" fill="#4fd8ff" stroke="#0b4a7a" stroke-width="3"/><rect x="11" y="13" width="11" height="15" rx="2" fill="#fff" stroke="#0b4a7a" stroke-width="2"/><rect x="26" y="13" width="11" height="15" rx="2" fill="#ffd23f" stroke="#0b4a7a" stroke-width="2"/><path d="M11 34 H37" stroke="#0b4a7a" stroke-width="3"/></svg>`;
+$('nvLoja').innerHTML = IC.bau(34);
+$('btConfig').innerHTML = IC.engrenagem(28);
+
+function renderTopo() {
+  regenVidas();
+  $('pVidas').innerHTML = `${IC.coracao(30)}${S.vidas}<small>${S.vidas >= 5 ? 'cheias' : tempoVida()}</small>`;
+  $('pMoedas').innerHTML = `${IC.moeda(30)}${S.moedas}`;
+  $('pCristais').innerHTML = `${IC.cristal(30)}${S.cristais}`;
+}
+setInterval(() => { if ($('topo').classList.contains('on')) renderTopo(); }, 1000);
+
+/* ================= JANELAS ================= */
+function janela(html, opts) {
+  opts = opts || {};
+  som('janela'); $('mCard').innerHTML = (opts.rib ? `<div class="rib t ${opts.ribCor || ''}">${opts.rib}</div>` : '') + (opts.fechar !== false ? `<button class="x" data-a="fechar" aria-label="Fechar">✕</button>` : '') + html;
+  $('modal').classList.add('on');
+  $('mCard').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; som('click'); if (b.dataset.a === 'fechar') { fecharJanela(); opts.aoFechar && opts.aoFechar(); } else opts.acao && opts.acao(b.dataset.a, b); };
+}
+function fecharJanela() { $('modal').classList.remove('on'); }
+let toastT;
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); }
+
+/* ================= ABERTURA ================= */
+$('app').style.background = `url("${NUVENS}") center 40px/100% auto no-repeat, linear-gradient(#3aa7f4, #a6defc 58%, #5cc6f2 58.2%, #1f8fd6)`;
+$('heroIlha').innerHTML = ilhaSVG(0, ILHAS[0], [1, 1, 1], null, true) + `<div class="tr" style="width:30%">${TROLL('100%')}</div>`;
+$('pecasLinha').innerHTML = [0, 1, 2, 3, 4, 5].map((k, i) => `<img src="${URL_IC['p' + k]}" alt="${PECAS[k].nome}" style="animation-delay:${i * .15}s">`).join('');
+const ehPC = () => matchMedia('(pointer:fine)').matches && innerWidth > innerHeight;
+function telaCheia(ligar) {
+  const d = document, el = d.documentElement;
+  try {
+    if (ligar === false || (ligar === undefined && d.fullscreenElement)) { if (d.fullscreenElement) d.exitFullscreen(); }
+    else if (!d.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
+  } catch (e) { }
+}
+$('btJogar').onclick = () => { if (ehPC()) telaCheia(true); carregarSons(); som('inicio-fase'); S.vista = ilhaDe(Math.min(S.prog, NF - 1)); mostrar('sReino'); if (!S.cenas.inicio) historia('inicio'); };
+document.addEventListener('pointerdown', function primeira() { document.removeEventListener('pointerdown', primeira); if (telaAtual === 'sAbertura') tocarMusica('musica-abertura'); });
+
+/* ================= REINO ================= */
+const ilhaLiberada = i => S.prog >= INICIO[i];
+const ilhaCompleta = i => S.prog >= INICIO[i] + QTD[i];
+function renderReino() {
+  const i = S.vista, I = ILHAS[i];
+  $('rNome').textContent = I.nome; $('rTema').textContent = `Ilha ${i + 1} de ${NI} · ${I.tema}`;
+  $('ilAnt').disabled = i === 0; $('ilProx').disabled = i === NI - 1 || !ilhaLiberada(i + 1);
+  $('cena').innerHTML = ilhaSVG(i, I, S.cons[i], null, true);
+  const feitas = Math.max(0, Math.min(QTD[i], S.prog - INICIO[i]));
+  let h = '';
+  I.cons.forEach((c, k) => {
+    const pronto = S.cons[i][k];
+    const mini = predio(pronto ? c[1] : 'construcao', 44);
+    h += `<div class="tarefa">${mini}<div class="nm">${c[0]}<small>${pronto ? 'Construído!' : `Custa ${c[2]} cristais`}</small></div>${pronto ? IC.check(32) : `<button class="btn peq ${S.cristais >= c[2] ? '' : 'cinza'}" data-k="${k}">${IC.cristal(18)} ${c[2]}</button>`}</div>`;
+  });
+  const fig = figDoBau(i);
+  const pode = S.cons[i].every(Boolean) && ilhaCompleta(i);
+  h += `<div class="tarefa">${IC.bau(44)}<div class="nm">Baú da ilha<small>${S.bau[i] ? 'Aberto!' : `Fases ${feitas}/${QTD[i]} · construções ${S.cons[i].filter(Boolean).length}/3${fig ? ' · tem figurinha!' : ''}`}</small></div>${S.bau[i] ? IC.check(32) : `<button class="btn peq laranja" data-bau="1" ${pode ? '' : 'disabled'}>Abrir</button>`}</div>`;
+  $('tarefas').innerHTML = h;
+  $('btFase').textContent = S.prog >= NF ? 'Jogo concluído!' : `Fase ${S.prog + 1}`;
+}
+$('ilAnt').onclick = () => { som('click'); S.vista = Math.max(0, S.vista - 1); renderReino(); };
+$('ilProx').onclick = () => { som('click'); S.vista = Math.min(NI - 1, S.vista + 1); renderReino(); };
+$('tarefas').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const i = S.vista;
+  if (b.dataset.bau) { abrirBau(i); return; }
+  const k = +b.dataset.k, c = ILHAS[i].cons[k];
+  if (S.cristais < c[2]) { som('erro'); toast(`Faltam ${c[2] - S.cristais} cristais. Vença fases para ganhar mais!`); return; }
+  S.cristais -= c[2]; S.cons[i][k] = 1; guardar(); som('construir'); toast(`${c[0]} construído!`);
+  renderTopo(); renderReino();
+};
+function abrirBau(i) {
+  if (S.bau[i]) return;
+  S.bau[i] = 1; S.moedas += 200; S.inv.foguete++; S.inv.dinamite++; S.inv.martelo++;
+  const fig = figDoBau(i); const nova = darFigurinha(fig); guardar(); som('bau');
+  const F = fig ? figInfo(fig) : null;
+  janela(`<h3>Baú da ${ILHAS[i].nome}</h3><div class="premio"><span>${IC.moeda(30)}+200</span></div><p>+1 Foguete · +1 Dinamite · +1 Martelo</p>
+    ${fig ? `<img class="figGanha" src="${figImg(fig)}" alt="Figurinha ${fig}"><p><b>Figurinha ${fig}: ${F.t}</b>${nova ? '' : ' (você já tinha)'}</p><div class="sabia"><b>Você sabia?</b>${F.m}</div>` : `<p><b>${i === NI - 1 ? 'Você reconstruiu todas as ilhas do Reino do Respeito!' : 'Ilha reconstruída! Siga para a próxima.'}</b></p>`}
+    <div class="botoes"><button class="btn" data-a="fechar">Continuar</button></div>`, { rib: 'Baú aberto!', ribCor: 'verde', aoFechar: () => { renderTopo(); renderReino(); } });
+  if (fig) som('figurinha');
+}
+$('btFase').onclick = () => { som('click'); if (S.prog >= NF) { certificado(); return; } preFase(S.prog); };
+
+/* ================= MAPA ================= */
+function renderMapa() {
+  $('listaIlhas').innerHTML = ILHAS.map((I, i) => {
+    const nos = Array.from({ length: QTD[i] }, (_, k) => {
+      const L = INICIO[i] + k, troll = !!FASES[L].troll;
+      const cls = L < S.prog ? 'feito' : L === S.prog ? 'atual' : '';
+      return `<button class="no ${cls} ${troll ? 'troll' : ''}" data-l="${L}" ${L > S.prog ? 'disabled' : ''} aria-label="Fase ${L + 1}${troll ? ' contra o Troll' : ''}">${L + 1}</button>`;
+    }).join('');
+    const lib = ilhaLiberada(i);
+    return `<div class="cardIlha" style="--c1:${I.ceu[0]};--c2:${I.ceu[1]}"><h3 class="t contorno">${I.nome}</h3><p class="sub">Ilha ${i + 1} · ${I.tema}</p>
+      <div data-ilha="${i}" style="cursor:pointer">${ilhaSVG(i, I, S.cons[i], 170)}</div><div class="nos">${nos}</div>
+      ${lib ? '' : `<div class="trancada">${IC.cadeado(44)}<span>Conclua a ${ILHAS[i - 1].nome} para liberar</span></div>`}</div>`;
+  }).join('');
+}
+$('listaIlhas').onclick = e => {
+  const n = e.target.closest('.no'); if (n && !n.disabled) { som('click'); preFase(+n.dataset.l); return; }
+  const il = e.target.closest('[data-ilha]'); if (il) { som('click'); S.vista = +il.dataset.ilha; mostrar('sReino'); }
+};
+
+/* ================= ÁLBUM ================= */
+let pagAlbum = 0;
+const PAGS = ['O que é bullying', 'Formas de bullying', 'Cyberbullying', 'Sinais e consequências', 'Como agir', 'Cultura de paz'];
+function renderAlbum() {
+  $('abas').innerHTML = ILHAS.map((I, i) => `<button class="${i === pagAlbum ? 'on' : ''}" data-p="${i}">${i + 1}. ${I.nome}</button>`).join('');
+  const total = Object.keys(S.figs).length;
+  const slots = Array.from({ length: QTD[pagAlbum] }, (_, k) => {
+    const n = INICIO[pagAlbum] + k + 1, F = figInfo(n);
+    const onde = `Fase ${faseDaFig(n) + 1}`;
+    return S.figs[n] ? `<button class="slot tem" data-n="${n}"><img src="${figImg(n)}" alt="${F.t}" loading="lazy"><span>${n}. ${F.t}</span></button>` : `<div class="slot"><b>${n}</b>${onde}</div>`;
+  }).join('');
+  $('pagAlbum').innerHTML = `<h3 class="t">Página ${pagAlbum + 1} · ${ILHAS[pagAlbum].nome}</h3><p class="info">${total} de 50 figurinhas conquistadas. Cada figurinha nova vai também para o seu álbum, pronta para colar.</p><p style="margin:0 0 10px"><a class="btn azul peq" href="../index.html" style="display:inline-block;text-decoration:none">📖 Abrir o álbum completo</a></p><div class="grade">${slots}</div>`;
+}
+$('abas').onclick = e => { const b = e.target.closest('button'); if (b) { som('click'); pagAlbum = +b.dataset.p; renderAlbum(); } };
+$('pagAlbum').onclick = e => {
+  const b = e.target.closest('.slot.tem'); if (!b) return; som('click');
+  const n = +b.dataset.n, F = figInfo(n);
+  janela(`<img class="figGanha" style="width:170px" src="${figImg(n)}" alt="${F.t}"><h3>${n}. ${F.t}</h3><p>${F.m}</p>${F.r ? `<div class="sabia"><b>Para pensar</b>${F.r}</div>` : ''}`, { rib: 'Figurinha' });
+};
+
+/* ================= LOJA ================= */
+function renderLoja() {
+  const ic = it => it.sp ? `<img src="${URL_IC[it.sp]}" alt="">` : IC[it.k](56).replace('<svg', '<svg class="ic"');
+  $('loja').innerHTML = `<div class="item" style="grid-column:1/-1;flex-direction:row;text-align:left">${IC.coracao(56)}<div style="flex:1"><h4>Recarregar vidas</h4><p>Volte a ter 5 vidas agora.</p></div><button class="btn peq laranja" data-v="1" ${S.vidas >= 5 ? 'disabled' : ''}>${IC.moeda(18)} 500</button></div>` +
+    LOJA.map(it => `<div class="item">${ic(it)}<h4>${it.nome}</h4><p>${it.d}</p><span class="tem">Você tem: ${S.inv[it.k] || 0}</span><button class="btn peq ${S.moedas >= it.preco ? '' : 'cinza'}" data-k="${it.k}">${IC.moeda(18)} ${it.preco}</button></div>`).join('');
+}
+$('loja').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.v) { if (S.moedas < 500) { som('erro'); toast('Moedas insuficientes.'); return; } S.moedas -= 500; S.vidas = 5; guardar(); som('moeda'); renderTopo(); renderLoja(); return; }
+  const it = LOJA.find(x => x.k === b.dataset.k);
+  if (S.moedas < it.preco) { som('erro'); toast('Moedas insuficientes. Vença fases e abra baús para ganhar mais!'); return; }
+  S.moedas -= it.preco; S.inv[it.k] = (S.inv[it.k] || 0) + 1; guardar(); som('moeda'); toast(`${it.nome} comprado!`); renderTopo(); renderLoja();
+};
+
+/* ================= CONFIGURAÇÕES ================= */
+$('btConfig').onclick = () => { som('click'); config(); };
+function config(apagar) {
+  janela(`<div class="tog"><span>Efeitos sonoros</span><button data-a="som" class="${S.som ? 'on' : ''}" aria-label="Efeitos sonoros"></button></div>
+    <div class="tog"><span>Música</span><button data-a="musica" class="${S.musica ? 'on' : ''}" aria-label="Música"></button></div>
+    <p style="font-size:13.5px;margin-top:12px">Idealização e projeto pedagógico: <b>Prof. Carlos André Tavares de Lima</b><br>Game do álbum Combate ao Bullying e ao Cyberbullying</p>
+    <p><a href="../index.html" style="font-weight:900;color:#1f5fbf">📖 Voltar ao álbum</a></p>
+    <div class="botoes"><button class="btn azul peq" data-a="cheia">${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</button><button class="btn azul peq" data-a="historia">Rever a história</button><button class="btn ${apagar ? 'laranja' : 'cinza'} peq" data-a="apagar">${apagar ? 'Tem certeza? Toque para apagar' : 'Apagar progresso do jogo'}</button></div>`,
+    { rib: 'Configurações', acao: a => {
+      if (a === 'som') { S.som = S.som ? 0 : 1; guardar(); config(); }
+      else if (a === 'musica') { S.musica = S.musica ? 0 : 1; guardar(); if (S.musica) tocarMusica(musicaAtual || 'musica-mapa'); else musica.pause(); config(); }
+      else if (a === 'historia') { fecharJanela(); historia('tudo'); }
+      else if (a === 'cheia') { telaCheia(); fecharJanela(); }
+      else if (a === 'apagar') { if (!apagar) config(true); else { const som0 = S.som, mus = S.musica; S = novo(); S.som = som0; S.musica = mus; guardar(); fecharJanela(); mostrar('sReino'); toast('Progresso apagado.'); } }
+    } });
+}
+
+/* ================= ANTES DA FASE ================= */
+let preSel = {};
+function preFase(L) {
+  regenVidas();
+  if (S.vidas <= 0) {
+    janela(`<div style="display:flex;justify-content:center">${IC.coracao(70)}</div><h3>Sem vidas</h3><p>Uma nova vida chega em <b>${tempoVida()}</b>.</p>
+      <div class="botoes"><button class="btn laranja" data-a="rec" ${S.moedas < 500 ? 'disabled' : ''}>Recarregar · ${IC.moeda(20)} 500</button></div>`,
+      { rib: 'Vidas', acao: a => { if (a === 'rec' && S.moedas >= 500) { S.moedas -= 500; S.vidas = 5; guardar(); renderTopo(); preFase(L); } } });
+    return;
+  }
+  const F = FASES[L], i = ilhaDe(L);
+  if (L === NF - 1 && !S.cenas.batalha) { historia('batalha', () => preFase(L)); return; }
+  if (CENA_ANTES[L] && L === S.prog && !S.cenas[CENA_ANTES[L]]) { historia(CENA_ANTES[L], () => preFase(L)); return; }
+  const rosto = F.troll ? TROLL('100%', 'retrato') : HEROI('100%', i === 5 && L < INICIO[5] + 3 ? 'triste' : 'retrato');
+  const metas = F.goals.map(g => `<div class="meta">${iconeMeta(g)}<b>${g.t === 'cor' ? g.n : g.t === 'troll' ? 'Troll' : g.t === 'torre' ? F.torres.length : ''}</b></div>`).join('');
+  const nomes = F.goals.map(g => g.t === 'cor' ? `${g.n} ${PECAS[g.c].nome}` : NOME_META[g.t]).join(' · ');
+  const seq = S.streak >= 3 ? 'Foguete + Dinamite + Bola da Amizade' : S.streak === 2 ? 'Foguete + Dinamite' : S.streak === 1 ? 'Foguete' : '';
+  const ref = ['foguete', 'dinamite', 'bola'].map(k => `<button data-a="pre" data-k="${k}" class="${preSel[k] ? 'sel' : ''}" aria-label="${NOMES_REF[k]}"><img src="${URL_IC[{ foguete: 'rh', dinamite: 'tnt', bola: 'ball' }[k]]}" alt="">${preSel[k] ? `<span class="ck">${IC.check(24)}</span>` : ''}<span class="q">${S.inv[k] || 0}</span></button>`).join('');
+  const fig = figDaFase(L);
+  janela(`<p style="margin-top:0;font-weight:900;color:#55607a">${ILHAS[i].nome}${F.troll ? ' · Desafio do Troll' : ''}</p>
+    <div class="caso"><div class="retratoCaso">${rosto}</div><b style="display:block;color:#123c80">${F.nome}</b>${F.txt}<div style="clear:both"></div></div>
+    <div class="linhaMetas">${metas}</div><p style="font-size:13.5px;margin:0;font-weight:800;color:#55607a">${nomes}</p>
+    <p style="font-weight:900;margin:12px 0 0">Reforços para começar</p><div class="preRef">${ref}</div>
+    ${seq ? `<div class="sequencia">Sequência de ${S.streak} ${S.streak > 1 ? 'vitórias' : 'vitória'}: você ganha ${seq} de presente!</div>` : `<div class="sequencia">Vença fases seguidas para ganhar reforços de presente.</div>`}
+    ${fig && !S.figs[fig] ? `<p style="font-size:14px;font-weight:900;color:#1f5fbf">Prêmio: figurinha ${fig} do álbum!</p>` : ''}
+    <div class="botoes"><button class="btn" data-a="jogar" style="font-size:28px">Jogar</button></div>`,
+    { rib: `Fase ${L + 1}`, ribCor: F.troll ? 'roxo' : '', acao: (a, b) => {
+      if (a === 'pre') { const k = b.dataset.k; if (!preSel[k] && !(S.inv[k] > 0)) { toast(`Você não tem ${NOMES_REF[k]}. Compre na loja!`); return; } preSel[k] = !preSel[k]; preFase(L); }
+      else if (a === 'jogar') { fecharJanela(); iniciarFase(L); }
+    } });
+}
+
+/* ================= O JOGO ================= */
+const cv = $('tab'), cx = cv.getContext('2d'), fxc = $('fxTop'), fx2 = fxc.getContext('2d');
+let G = null, faseL = 0, cel = 48, PAD = 10, dpr = 1, W = 0, Hh = 0, fundoTab = null;
+let fx = null;
+const novoFx = () => ({ dying: [], part: [], beams: [], booms: [], zaps: [], flies: [], textos: [], voos: [], flashes: [], tiros: [] });
+fx = novoFx();
+let settleRes = [], ultimaAcao = 0, refSel = null, selCel = null, arrasto = null, hintPar = null, tremor = 0, tremorF = 0;
+let mostrado = [];
+const agora = () => performance.now();
+window.__RR = { get G() { return G; }, get S() { return S; } };
+$('muro').style.backgroundImage = `url("${MURO}")`;
+$('btPausa').innerHTML = IC.engrenagem(30);
+
+function medir() {
+  const sj = $('sJogo');
+  dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+  const pc = ehPC() && matchMedia('(min-aspect-ratio:5/4)').matches;
+  const comT = !!(G && G.torres && G.torres.length);
+  let livreV = sj.clientHeight - $('hud').offsetHeight - $('barra').offsetHeight - (pc ? 26 : 96);
+  if (comT) livreV = (sj.clientHeight - $('hud').offsetHeight - $('barra').offsetHeight - 24) / (1 + 3.9 / 8.5);
+  const lado = Math.max(220, Math.min(sj.clientWidth - 10, livreV, 600));
+  cel = Math.floor(lado / 8.5); PAD = Math.round(cel * .25); W = cel * 8; Hh = cel * 8;
+  sj.style.setProperty('--hudH', $('hud').offsetHeight + 'px'); sj.style.setProperty('--meia', Math.round(W / 2 + PAD) + 'px');
+  const tw = W + PAD * 2, th = Hh + PAD * 2;
+  cv.style.width = tw + 'px'; cv.style.height = th + 'px';
+  cv.width = Math.round(tw * dpr); cv.height = Math.round(th * dpr);
+  $('tabWrap').style.height = th + 'px';
+  const fw = Math.round(sj.clientWidth * dpr), fh = Math.round(sj.clientHeight * dpr); if (fxc.width !== fw || fxc.height !== fh) { fxc.width = fw; fxc.height = fh; }
+  fxc.style.width = sj.clientWidth + 'px'; fxc.style.height = sj.clientHeight + 'px';
+  const tw0 = $('tabWrap').offsetTop; $('muro').style.top = (tw0 + th * .45) + 'px';
+  const px = Math.round(cel * dpr * 1.05);
+  if (px !== SPpx) { SPpx = px; makeSprites(px).then(m => { if (SPpx === px) SP = m; }); }
+  montarFundo();
+  requestAnimationFrame(posTorres);
+}
+const roTab = new ResizeObserver(() => { if (telaAtual === 'sJogo') medir(); });
+roTab.observe($('sJogo'));
+
+/* moldura dourada + casas do tabuleiro, desenhadas uma vez por fase */
+function montarFundo() {
+  if (!G) return;
+  const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height;
+  const x = c.getContext('2d'); x.scale(dpr, dpr); x.translate(PAD, PAD);
+  const on = []; for (const row of G.cells) for (const k of row) if (k.on) on.push(k);
+  const camada = (exp, fill, rad, dy) => { x.fillStyle = fill; for (const k of on) { x.beginPath(); x.roundRect(k.c * cel - exp, k.r * cel - exp + (dy || 0), cel + exp * 2, cel + exp * 2, rad); x.fill(); } };
+  camada(PAD * .98, 'rgba(0,0,0,.35)', 14, 4);
+  camada(PAD * .98, '#6a3d00', 14);
+  const g = x.createLinearGradient(0, -PAD, 0, Hh + PAD); g.addColorStop(0, '#fff6b8'); g.addColorStop(.12, '#ffd23f'); g.addColorStop(.5, '#e8a210'); g.addColorStop(.88, '#ffcf3f'); g.addColorStop(1, '#a86b00');
+  camada(PAD * .8, g, 12);
+  camada(PAD * .42, '#7a4a00', 9);
+  camada(PAD * .3, '#1c2c66', 8);
+  for (const k of on) {
+    const x0 = k.c * cel, y0 = k.r * cel, par = (k.r + k.c) % 2;
+    const tg = x.createLinearGradient(0, y0, 0, y0 + cel);
+    tg.addColorStop(0, par ? '#e9f0ff' : '#dde7fd'); tg.addColorStop(1, par ? '#c8d6f4' : '#bccbee');
+    x.fillStyle = tg; x.beginPath(); x.roundRect(x0 + 1.2, y0 + 1.2, cel - 2.4, cel - 2.4, cel * .12); x.fill();
+    x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(x0 + cel * .14, y0 + 2.2, cel * .72, 1.6);
+  }
+  fundoTab = c;
+}
+
+/* ----- Torres da Fofoca ----- */
+const NOMES_AMIGO = { bia: 'Bia', davi: 'Davi', tito: 'Tito', ana: 'Professora Ana', lucia: 'Dona Lúcia' };
+const ARQ_AMIGO = { bia: 'bia', davi: 'davi', tito: 'tito', ana: 'professora-ana', lucia: 'dona-lucia' };
+function montarTorres() {
+  const box = $('torres'); const tem = !!(G && G.torres.length);
+  box.classList.toggle('on', tem); $('sJogo').classList.toggle('comTorres', tem);
+  if (!tem) { box.innerHTML = ''; return; }
+  box.innerHTML = G.torres.map(t => `<div class="torre f${t.fila}" id="tr${t.id}"><img class="tImg" src="${IMG('predios/' + (t.tipo === 'castelo' ? 'troll-castelo' : 'troll-torre'))}" alt="Torre da Fofoca"><div class="tHp">${t.quem ? `<span class="tQuem"><img src="${IMG('personagens/' + ARQ_AMIGO[t.quem])}" alt="${NOMES_AMIGO[t.quem]}"></span>` : ''}<b>${t.hp}</b></div></div>`).join('');
+  G.torres.forEach(t => t.mostra = t.hp);
+  posTorres();
+}
+function posTorres() {
+  if (!G || !G.torres.length) return;
+  const sr = $('sJogo').getBoundingClientRect(), r = cv.getBoundingClientRect(), box = $('torres');
+  const alt = cel * 3.9;
+  box.style.left = (r.left - sr.left + PAD) + 'px'; box.style.width = W + 'px';
+  box.style.top = (r.top - sr.top + PAD * .3 - alt) + 'px'; box.style.height = alt + 'px';
+  for (const t of G.torres) {
+    const el = $('tr' + t.id); if (!el) continue;
+    const span = t.c1 - t.c0 + 1, h = cel * (t.fila ? 2.45 : 2.75);
+    el.style.left = (t.c0 * cel) + 'px'; el.style.width = (span * cel) + 'px'; el.style.height = h + 'px';
+    el.style.bottom = (t.fila ? cel * 1.4 : cel * .05) + 'px';
+  }
+}
+function centroTorre(t) {
+  const el = $('tr' + t.id); if (!el) return null;
+  const sr = $('sJogo').getBoundingClientRect(), r = el.querySelector('.tImg').getBoundingClientRect();
+  return { x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height * .55 };
+}
+function torreAtingida(t) {
+  const el = $('tr' + t.id); if (!el || t.mostra <= 0) return;
+  t.mostra = Math.max(t.hp, t.mostra - 1);
+  el.querySelector('.tHp b').textContent = Math.max(0, t.mostra);
+  el.classList.remove('batida'); void el.offsetWidth; el.classList.add('batida');
+  som('caixa');
+  if (t.mostra <= 0 && !el.classList.contains('caiu')) {
+    el.classList.add('caiu'); som('bomba'); tremor = agora(); tremorF = 4;
+    if (t.quem) {
+      const d = document.createElement('div'); d.className = 'livre';
+      d.innerHTML = `<b>${NOMES_AMIGO[t.quem]} livre!</b><img src="${IMG('personagens/' + ARQ_AMIGO[t.quem])}" alt="">`;
+      el.appendChild(d); setTimeout(() => som('coletar'), 250);
+    }
+    hudSujo = true;
+  }
+}
+window.addEventListener('resize', () => requestAnimationFrame(posTorres));
+
+/* posição (em px da tela do jogo) do centro de uma casa */
+function posCasa(c) {
+  const sr = $('sJogo').getBoundingClientRect(), r = cv.getBoundingClientRect();
+  return { x: r.left - sr.left + PAD + (c.c + .5) * cel, y: r.top - sr.top + PAD + (c.r + .5) * cel };
+}
+function posMeta(k) {
+  const el = $('mt' + k); if (!el) return null;
+  const sr = $('sJogo').getBoundingClientRect(), r = el.querySelector('img').getBoundingClientRect();
+  return { x: r.left - sr.left + r.width / 2, y: r.top - sr.top + r.height / 2 };
+}
+function chegou(k) {
+  const g = G && G.goals[k]; if (!g) return;
+  mostrado[k] = Math.max(g.left, mostrado[k] - 1); hudSujo = true;
+  som('coletar'); const el = $('mt' + k); if (el) { el.classList.remove('bump'); void el.offsetWidth; el.classList.add('bump'); }
+}
+
+const Hk = {
+  sound: n => som(n),
+  wait: ms => new Promise(r => setTimeout(r, ms)),
+  settle: () => new Promise(r => { settleRes.push(r); setTimeout(r, 1600); }),
+  pop: (p, c, especial) => {
+    fx.dying.push({ p, t: agora(), x: p.x, y: p.y });
+    const col = p.sp ? '#ffe14d' : COR_PARTICULA[p.col];
+    const n = especial ? 16 : 8;
+    for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 2.5 + Math.random() * 4.5; fx.part.push({ x: c.c + .5, y: c.r + .5, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, t: agora(), col, r: .05 + Math.random() * .08, estrela: Math.random() < .35 }); }
+    fx.flashes.push({ x: c.c + .5, y: c.r + .5, t: agora(), col });
+  },
+  spawn: p => { p.s = .2; p.brilha = agora(); },
+  unlock: c => { for (let i = 0; i < 10; i++) fx.part.push({ x: c.c + .5, y: c.r + .5, vx: (Math.random() - .5) * 7, vy: (Math.random() - .9) * 7, t: agora(), col: '#dfe6ee', r: .07 }); },
+  blockHit: c => { tremor = agora(); tremorF = 2.5; for (let i = 0; i < 12; i++) fx.part.push({ x: c.c + .5, y: c.r + .5, vx: (Math.random() - .5) * 8, vy: (Math.random() - .9) * 8, t: agora(), col: c.block && c.block.t === 'celular' ? '#5b3a8c' : ['#c4702a', '#8e4e1c', '#f6b36a'][i % 3], r: .06 + Math.random() * .06, lasca: true }); },
+  goal: (o, cell) => {
+    hudSujo = true;
+    const k = G.goals.indexOf(o);
+    if (o.t === 'troll' || !cell || fx.voos.length > 36) { if (o.t !== 'troll') mostrado[k] = o.left; return; }
+    const de = posCasa(cell), ate = posMeta(k); if (!ate) { mostrado[k] = o.left; return; }
+    const spr = o.t === 'cor' ? 'p' + o.c : o.t === 'caixa' ? 'caixa1' : o.t === 'celular' ? 'celular2' : 'corrente';
+    fx.voos.push({ k, de, ate, spr, t: agora() + Math.random() * 60, dur: 520 + Math.random() * 120 });
+  },
+  torre: (t, cell) => {
+    const de = posCasa(cell), ate = centroTorre(t);
+    if (!ate || fx.tiros.length > 40) { torreAtingida(t); return; }
+    fx.tiros.push({ t0: agora() + Math.random() * 90, de, ate, torre: t, dur: 340 + Math.random() * 80 });
+  },
+  troll: () => { hudSujo = true; som('troll-dano'); const t = document.querySelector('#castelo .vilaoGrande'); if (t) { t.classList.remove('dano'); void t.offsetWidth; t.classList.add('dano'); } },
+  beam: (d, r, c) => { fx.beams.push({ d, r, c, t: agora() }); tremor = agora(); tremorF = 3; },
+  boom: (r, c, R) => { fx.booms.push({ r, c, R, t: agora() }); tremor = agora(); tremorF = 4 + R; for (let i = 0; i < 18 + R * 6; i++) { const a = Math.random() * 6.28, v = 4 + Math.random() * (5 + R * 2); fx.part.push({ x: c + .5, y: r + .5, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, t: agora(), col: ['#ffe14d', '#ff9a2f', '#ff4d2e', '#fff'][i % 4], r: .06 + Math.random() * .1, estrela: i % 3 === 0 }); } },
+  zap: (from, ts) => fx.zaps.push({ f: from, ts: ts.slice(), t: agora() }),
+  fly: (a, b, kind) => new Promise(res => fx.flies.push({ a, b, kind, t: agora(), res })),
+  float: (t, c) => fx.textos.push({ t, x: c.c + .5, y: c.r + .5, t0: agora() }),
+  cascade: n => { if (n >= 2) aviso(ELOGIOS[Math.min(ELOGIOS.length - 1, n - 2 + Math.floor(Math.random() * 2))]); },
+  toast: t => toast(t),
+  moves: () => { hudSujo = true; if (G && G.moves === 5 && G.state === 'play') som('poucas-jogadas'); },
+  idle: () => { ultimaAcao = agora(); hintPar = null; },
+  trollAttack: () => { const t = document.querySelector('#castelo .vilaoGrande'); if (t) { t.classList.remove('ataque'); void t.offsetWidth; t.classList.add('ataque'); const im = t.querySelector('img'); if (im) { im.src = IMG('personagens/troll-ataque'); setTimeout(() => { if (G && G.state === 'play') im.src = IMG('personagens/troll-corpo'); }, 1400); } } aviso('Fofoca do Troll!'); },
+  end: r => setTimeout(() => r === 'won' ? vitoria() : semJogadas(), 450)
+};
+let avisoT;
+function aviso(t) { const a = $('aviso'); a.textContent = t; a.classList.remove('on'); void a.offsetWidth; a.classList.add('on'); clearTimeout(avisoT); avisoT = setTimeout(() => a.classList.remove('on'), 1150); }
+
+function iniciarFase(L) {
+  faseL = L; const F = FASES[L], i = ilhaDe(L), I = ILHAS[i];
+  const ceu = F.troll ? ['#3a1d7a', '#b48cff'] : I.ceu;
+  const urlFundo = IMG('cenarios/' + (F.troll ? 'troll' : 'ilha-' + (i + 1)));
+  $('sJogo').style.background = `url("${urlFundo}") center top/cover no-repeat, linear-gradient(${ceu[0]}, ${ceu[1]} 70%)`;
+  $('sJogo').style.setProperty('--fundo', `url("${urlFundo}")`);
+  fx = novoFx();
+  G = RRCore.makeGame(F, Hk);
+  mostrado = G.goals.map(g => g.left);
+  const usados = [];
+  for (const k of ['foguete', 'dinamite', 'bola']) if (preSel[k] && S.inv[k] > 0) { S.inv[k]--; usados.push(k); }
+  preSel = {};
+  const presente = S.streak >= 3 ? ['foguete', 'dinamite', 'bola'] : S.streak === 2 ? ['foguete', 'dinamite'] : S.streak === 1 ? ['foguete'] : [];
+  for (const k of usados.concat(presente)) G.addSpecial({ foguete: 'rocket', dinamite: 'tnt', bola: 'ball' }[k]);
+  guardar();
+  for (const row of G.cells) for (const c of row) if (c.p) { c.p.y = c.r - 9 - (7 - c.r) * .35 - Math.random() * .3; }
+  $('retrato').innerHTML = F.troll ? TROLL('100%', 'retrato') : HEROI('100%', i === 5 && L < INICIO[5] + 3 ? 'triste' : 'retrato');
+  $('retrato').classList.toggle('vilao', !!F.troll);
+  $('castelo').innerHTML = F.troll ? `<div class="vilaoGrande">${TROLL('100%')}</div>` : '';
+  $('faseTag').textContent = `Fase ${L + 1} · ${I.nome}`;
+  $('faseTag').style.display = F.troll || F.torres ? 'none' : '';
+  $('trollBar').classList.toggle('on', !!F.troll);
+  if (F.troll) $('trollFraco').innerHTML = `Ponto fraco: <img src="${URL_IC['p' + F.troll.fraco]}" alt="">${PECAS[F.troll.fraco].nome} (dano em dobro)`;
+  metasHTML(); renderRef();
+  mostrar('sJogo'); montarTorres(); medir();
+  tocarMusica(F.troll ? 'musica-troll' : 'musica-ilha-' + (i + 1)); som('inicio-fase');
+  ultimaAcao = agora(); refSel = null; selCel = null;
+  setTimeout(() => aviso(F.troll ? 'Derrote o Troll!' : 'Vamos lá!'), 300);
+}
+function metasHTML() {
+  $('metas').innerHTML = G.goals.map((g, k) => `<div class="meta" id="mt${k}">${iconeMeta(g)}<b>${g.t === 'troll' ? g.left : g.left}</b></div>`).join('');
+}
+let hudSujo = true;
+function atualizarHud() {
+  if (!G) return;
+  $('nJog').textContent = Math.max(0, G.moves); $('jog').classList.toggle('pouco', G.moves <= 5 && G.state === 'play');
+  G.goals.forEach((g, k) => {
+    const el = $('mt' + k); if (!el) return;
+    const v = g.t === 'troll' ? g.left : mostrado[k];
+    el.querySelector('b').innerHTML = v > 0 ? v : '&nbsp;';
+    if (v <= 0 && !el.querySelector('.ok')) el.insertAdjacentHTML('beforeend', `<span class="ok">${IC.check(22)}</span>`);
+  });
+  if (G.troll) { $('trollHp').style.width = (100 * G.troll.hp / G.troll.max) + '%'; $('trollNum').textContent = `${G.troll.hp}/${G.troll.max}`; }
+}
+function renderRef() {
+  $('reforcos').innerHTML = ['martelo', 'ariete', 'broca', 'varinha'].map(k => `<button class="ref ${refSel === k ? 'sel' : ''}" data-k="${k}" aria-label="${NOMES_REF[k]}">${IC[k](44)}<span class="q ${S.inv[k] ? '' : 'mais'}">${S.inv[k] || '+'}</span></button>`).join('');
+  $('dicaRef').textContent = refSel ? (refSel === 'varinha' ? 'Toque no tabuleiro para usar a Varinha Mágica' : `Toque numa peça para usar: ${NOMES_REF[refSel]}`) : '';
+}
+$('reforcos').onclick = e => {
+  const b = e.target.closest('button'); if (!b || !G || !G.canAct()) return; som('click');
+  const k = b.dataset.k;
+  if (!(S.inv[k] > 0)) { const it = LOJA.find(x => x.k === k);
+    if (S.moedas >= it.preco) { S.moedas -= it.preco; S.inv[k] = 1; guardar(); som('moeda'); toast(`${it.nome} comprado por ${it.preco} moedas`); }
+    else { toast(`Sem ${it.nome}. Você precisa de ${it.preco} moedas.`); return; } }
+  refSel = refSel === k ? null : k; renderRef();
+};
+$('btPausa').onclick = () => {
+  som('click');
+  janela(`<div class="tog"><span>Efeitos sonoros</span><button data-a="som" class="${S.som ? 'on' : ''}"></button></div><div class="tog"><span>Música</span><button data-a="musica" class="${S.musica ? 'on' : ''}"></button></div>
+    <div class="botoes"><button class="btn" data-a="fechar">Continuar</button><button class="btn azul peq" data-a="cheia">${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</button><button class="btn laranja peq" data-a="sair">Sair da fase (perde 1 vida)</button></div>`,
+    { rib: 'Pausa', acao: a => {
+      if (a === 'som') { S.som = S.som ? 0 : 1; guardar(); $('btPausa').click(); }
+      else if (a === 'musica') { S.musica = S.musica ? 0 : 1; guardar(); if (S.musica) tocarMusica(musicaAtual); else musica.pause(); $('btPausa').click(); }
+      else if (a === 'cheia') { telaCheia(); fecharJanela(); }
+      else if (a === 'sair') { perderVida(); fecharJanela(); G = null; mostrar('sReino'); }
+    } });
+};
+
+/* ----- entrada ----- */
+function celulaEm(ev) {
+  const r = cv.getBoundingClientRect();
+  const c = Math.floor((ev.clientX - r.left - PAD) / cel), rr = Math.floor((ev.clientY - r.top - PAD) / cel);
+  return G && G.at(rr, c);
+}
+cv.addEventListener('pointerdown', ev => {
+  if (!G || !G.canAct()) return;
+  const c = celulaEm(ev); if (!c || !c.on) return;
+  cv.setPointerCapture(ev.pointerId);
+  arrasto = { c, x: ev.clientX, y: ev.clientY, feito: false };
+  ultimaAcao = agora(); hintPar = null;
+});
+cv.addEventListener('pointermove', ev => {
+  if (!arrasto || arrasto.feito || refSel) return;
+  const dx = ev.clientX - arrasto.x, dy = ev.clientY - arrasto.y;
+  if (Math.hypot(dx, dy) < cel * .35) return;
+  arrasto.feito = true;
+  const a = arrasto.c, b = Math.abs(dx) > Math.abs(dy) ? G.at(a.r, a.c + Math.sign(dx)) : G.at(a.r + Math.sign(dy), a.c);
+  selCel = null;
+  if (b && b.on) G.swap(a, b);
+});
+cv.addEventListener('pointerup', async ev => {
+  if (!arrasto) return;
+  const a = arrasto; arrasto = null;
+  if (a.feito || !G.canAct()) return;
+  const c = a.c;
+  if (refSel) {
+    const k = refSel; if (!(S.inv[k] > 0)) return;
+    S.inv[k]--; guardar(); refSel = null; renderRef();
+    await G.booster(k, c); return;
+  }
+  if (G.swappable(c) && c.p.sp) { selCel = null; G.tap(c); return; }
+  if (selCel && selCel !== c && Math.abs(selCel.r - c.r) + Math.abs(selCel.c - c.c) === 1) { const s = selCel; selCel = null; G.swap(s, c); return; }
+  selCel = G.swappable(c) ? (selCel === c ? null : c) : null;
+});
+
+/* ----- desenho ----- */
+let tAnt = agora();
+function quadro() {
+  requestAnimationFrame(quadro);
+  const t = agora(), dt = Math.min(.05, (t - tAnt) / 1000); tAnt = t;
+  if (telaAtual !== 'sJogo' || !G) return;
+  if (hudSujo) { atualizarHud(); hudSujo = false; }
+  let parado = true;
+  for (const row of G.cells) for (const c of row) {
+    const p = c.p; if (!p) continue;
+    const dx = c.c - p.x, dy = c.r - p.y, d = Math.hypot(dx, dy);
+    if (d > .001) {
+      parado = false;
+      p.v = Math.min(24, (p.v || 6) + 60 * dt);
+      const st = Math.min(d, p.v * dt);
+      p.x += dx / d * st; p.y += dy / d * st;
+      if (st >= d) { p.x = c.c; p.y = c.r; if (p.v > 9) p.pulo = t; p.v = 0; }
+    }
+    if (p.s < 1) { p.s = Math.min(1, p.s + dt * 4.5); parado = false; }
+  }
+  if (parado && settleRes.length) { const rs = settleRes; settleRes = []; rs.forEach(r => r()); }
+  if (G.canAct() && !hintPar && t - ultimaAcao > 5000) hintPar = G.hint();
+  desenhar(t);
+  desenharTopo(t);
+}
+requestAnimationFrame(quadro);
+
+function estrelinha(x, px, py, r) {
+  x.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? r * .35 : r; x.lineTo(px + Math.cos(a) * rr, py + Math.sin(a) * rr); } x.closePath(); x.fill();
+}
+function desenhar(t) {
+  const x = cx;
+  x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
+  x.clearRect(0, 0, cv.width, cv.height);
+  x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const k0 = (t - tremor) / 220, sh = k0 < 1 ? (Math.random() - .5) * tremorF * (1 - k0) : 0, sv = k0 < 1 ? (Math.random() - .5) * tremorF * (1 - k0) : 0;
+  x.translate(sh, sv);
+  if (fundoTab) x.drawImage(fundoTab, 0, 0, W + PAD * 2, Hh + PAD * 2);
+  x.translate(PAD, PAD);
+  if (selCel) { x.save(); x.strokeStyle = '#fff'; x.lineWidth = 3; x.shadowColor = '#ffe14d'; x.shadowBlur = 12; x.beginPath(); x.roundRect(selCel.c * cel + 2, selCel.r * cel + 2, cel - 4, cel - 4, 8); x.stroke(); x.restore(); }
+  // flashes de luz atrás das peças que somem
+  for (let i = fx.flashes.length - 1; i >= 0; i--) {
+    const f = fx.flashes[i], k = (t - f.t) / 260; if (k >= 1) { fx.flashes.splice(i, 1); continue; }
+    const g = x.createRadialGradient(f.x * cel, f.y * cel, 0, f.x * cel, f.y * cel, cel * (.4 + k * .5));
+    g.addColorStop(0, `rgba(255,255,255,${.85 * (1 - k)})`); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(f.x * cel - cel, f.y * cel - cel, cel * 2, cel * 2);
+  }
+  // obstáculos
+  for (const row of G.cells) for (const c of row) if (c.block) {
+    const k = c.block.t === 'caixa' ? 'caixa' + Math.min(2, c.block.hp) : 'celular' + Math.min(2, c.block.hp);
+    if (SP[k]) x.drawImage(SP[k], c.c * cel - cel * .02, c.r * cel - cel * .02, cel * 1.04, cel * 1.04);
+    if (c.block.troll) { x.save(); x.globalAlpha = .38; x.fillStyle = '#6b2fd6'; x.beginPath(); x.roundRect(c.c * cel + 3, c.r * cel + 3, cel - 6, cel - 6, 8); x.fill(); x.restore(); }
+  }
+  // peças
+  x.save(); x.beginPath(); x.rect(-2, -2, W + 4, Hh + 4); x.clip();
+  const hp = hintPar && G.canAct() ? hintPar : null;
+  for (const row of G.cells) for (const c of row) {
+    const p = c.p; if (!p) continue;
+    let ex = 0, ey = 0, esc = p.s, sx = 1, sy = 1;
+    if (hp && (hp[0] === c || hp[1] === c)) { const w = Math.sin(t / 110) * .07; if (hp[0] === hp[1]) esc *= 1 + Math.abs(w); else { const s = c === hp[0] ? 1 : -1; ex = (hp[1].c - hp[0].c) * w * s; ey = (hp[1].r - hp[0].r) * w * s; } }
+    if (p.pulo && t - p.pulo < 200) { const k = (t - p.pulo) / 200, b = Math.sin(k * Math.PI) * .16; sx = 1 + b; sy = 1 - b; }
+    if (arrasto && arrasto.c === c && !arrasto.feito) esc *= 1.08;
+    desenharPeca(x, p, (p.x + ex) * cel, (p.y + ey) * cel, esc, sx, sy, t);
+  }
+  for (let i = fx.dying.length - 1; i >= 0; i--) {
+    const d = fx.dying[i], k = (t - d.t) / 220;
+    if (k >= 1) { fx.dying.splice(i, 1); continue; }
+    x.save(); x.globalAlpha = 1 - k * k; desenharPeca(x, d.p, d.x * cel, d.y * cel, 1 + Math.sin(k * Math.PI) * .35 - k * .4, 1, 1, t); x.restore();
+  }
+  x.restore();
+  for (const row of G.cells) for (const c of row) if (c.lock && SP.corrente) x.drawImage(SP.corrente, c.c * cel, c.r * cel, cel, cel);
+  // foguetes voando pela linha/coluna
+  for (let i = fx.beams.length - 1; i >= 0; i--) {
+    const b = fx.beams[i], k = (t - b.t) / 420; if (k >= 1) { fx.beams.splice(i, 1); continue; }
+    const cxp = (b.c + .5) * cel, cyp = (b.r + .5) * cel, dist = k * 9 * cel;
+    x.save(); x.globalAlpha = Math.min(1, (1 - k) * 2);
+    const g = b.d === 'h' ? x.createLinearGradient(0, cyp - cel * .5, 0, cyp + cel * .5) : x.createLinearGradient(cxp - cel * .5, 0, cxp + cel * .5, 0);
+    g.addColorStop(0, 'rgba(255,200,80,0)'); g.addColorStop(.5, 'rgba(255,255,220,.95)'); g.addColorStop(1, 'rgba(255,200,80,0)'); x.fillStyle = g;
+    if (b.d === 'h') x.fillRect(cxp - dist, cyp - cel * .5, dist * 2, cel); else x.fillRect(cxp - cel * .5, cyp - dist, cel, dist * 2);
+    const spr = SP[b.d === 'h' ? 'rh' : 'rv'];
+    if (spr) for (const s of [-1, 1]) {
+      const px = b.d === 'h' ? cxp + s * dist : cxp, py = b.d === 'h' ? cyp : cyp + s * dist;
+      x.save(); x.translate(px, py); x.drawImage(spr, -cel * .55, -cel * .55, cel * 1.1, cel * 1.1); x.restore();
+      x.fillStyle = '#ffe14d'; for (let j = 0; j < 3; j++) estrelinha(x, px - (b.d === 'h' ? s * cel * (.6 + j * .35) : 0) + (Math.random() - .5) * 6, py - (b.d === 'v' ? s * cel * (.6 + j * .35) : 0) + (Math.random() - .5) * 6, cel * .12);
+    }
+    x.restore();
+  }
+  // explosões
+  for (let i = fx.booms.length - 1; i >= 0; i--) {
+    const b = fx.booms[i], k = (t - b.t) / 520; if (k >= 1) { fx.booms.splice(i, 1); continue; }
+    const cxp = (b.c + .5) * cel, cyp = (b.r + .5) * cel, R = (b.R + .7) * cel;
+    x.save();
+    const g = x.createRadialGradient(cxp, cyp, 0, cxp, cyp, R * (.4 + k));
+    g.addColorStop(0, `rgba(255,255,230,${1 - k})`); g.addColorStop(.4, `rgba(255,200,60,${.8 * (1 - k)})`); g.addColorStop(1, 'rgba(255,90,0,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(cxp, cyp, R * (.4 + k), 0, 7); x.fill();
+    x.strokeStyle = `rgba(255,255,255,${1 - k})`; x.lineWidth = cel * .18 * (1 - k); x.beginPath(); x.arc(cxp, cyp, R * k * 1.1, 0, 7); x.stroke();
+    x.restore();
+  }
+  // raios da Bola da Amizade
+  for (let i = fx.zaps.length - 1; i >= 0; i--) {
+    const z = fx.zaps[i], k = (t - z.t) / 480; if (k >= 1) { fx.zaps.splice(i, 1); continue; }
+    x.save(); x.globalAlpha = 1 - k * k; x.lineWidth = 3; x.strokeStyle = '#fff'; x.shadowColor = '#d38bff'; x.shadowBlur = 14; x.lineJoin = 'round';
+    const x0 = (z.f.c + .5) * cel, y0 = (z.f.r + .5) * cel;
+    for (const y of z.ts) {
+      const x1 = (y.c + .5) * cel, y1 = (y.r + .5) * cel;
+      x.beginPath(); x.moveTo(x0, y0);
+      for (let s = 1; s < 6; s++) { const f = s / 6; x.lineTo(x0 + (x1 - x0) * f + (Math.random() - .5) * cel * .35, y0 + (y1 - y0) * f + (Math.random() - .5) * cel * .35); }
+      x.lineTo(x1, y1); x.stroke();
+      x.fillStyle = '#fff'; x.beginPath(); x.arc(x1, y1, cel * .18 * (1 - k), 0, 7); x.fill();
+    }
+    x.restore();
+  }
+  for (let i = fx.flies.length - 1; i >= 0; i--) {
+    const f = fx.flies[i], k = Math.min(1, (t - f.t) / 480);
+    const px = f.a.c + (f.b.c - f.a.c) * k, py = f.a.r + (f.b.r - f.a.r) * k - Math.sin(k * Math.PI) * 1.4;
+    const spr = SP[f.kind === 'spin' ? 'spin' : f.kind];
+    if (spr) { x.save(); x.translate((px + .5) * cel, (py + .5) * cel); x.rotate(t / 50); x.drawImage(spr, -cel * .6, -cel * .6, cel * 1.2, cel * 1.2); x.restore(); }
+    if (k >= 1) { fx.flies.splice(i, 1); f.res(); }
+  }
+  for (let i = fx.part.length - 1; i >= 0; i--) {
+    const p = fx.part[i], k = (t - p.t) / 700; if (k >= 1) { fx.part.splice(i, 1); continue; }
+    const s = (t - p.t) / 1000, px = (p.x + p.vx * s) * cel, py = (p.y + p.vy * s + 10 * s * s) * cel;
+    x.globalAlpha = 1 - k; x.fillStyle = p.col;
+    if (p.estrela) estrelinha(x, px, py, p.r * cel * 1.6);
+    else if (p.lasca) { x.save(); x.translate(px, py); x.rotate(s * 12); x.fillRect(-p.r * cel, -p.r * cel * .5, p.r * cel * 2, p.r * cel); x.restore(); }
+    else { x.beginPath(); x.arc(px, py, p.r * cel, 0, 7); x.fill(); }
+    x.globalAlpha = 1;
+  }
+  for (let i = fx.textos.length - 1; i >= 0; i--) {
+    const f = fx.textos[i], k = (t - f.t0) / 900; if (k >= 1) { fx.textos.splice(i, 1); continue; }
+    x.save(); x.globalAlpha = 1 - k * k; x.font = `${cel * .55}px "Lilita One"`; x.textAlign = 'center'; x.lineWidth = 6; x.strokeStyle = '#7a2a00'; x.fillStyle = '#ffe14d';
+    const xx = Math.min(W - cel * 1.6, Math.max(cel * 1.6, f.x * cel)), yy = (f.y - k) * cel; x.strokeText(f.t, xx, yy); x.fillText(f.t, xx, yy); x.restore();
+  }
+}
+function desenharPeca(x, p, px, py, esc, sx, sy, t) {
+  const img = p.sp ? SP[p.sp] : SP['p' + p.col]; if (!img) return;
+  const s = cel * 1.04 * esc, o = (cel - s) / 2;
+  if (p.sp) {
+    x.save(); const pul = .5 + .25 * Math.sin(t / 180);
+    const g = x.createRadialGradient(px + cel / 2, py + cel / 2, 0, px + cel / 2, py + cel / 2, cel * .55);
+    g.addColorStop(0, `rgba(255,250,200,${pul})`); g.addColorStop(1, 'rgba(255,250,200,0)'); x.fillStyle = g; x.fillRect(px, py, cel, cel); x.restore();
+  }
+  if (sx !== 1 || sy !== 1) { x.save(); x.translate(px + cel / 2, py + cel); x.scale(sx, sy); x.drawImage(img, -s / 2, -cel + o, s, s); x.restore(); }
+  else x.drawImage(img, px + o, py + o, s, s);
+  if (p.brilha && t - p.brilha < 500) { const k = (t - p.brilha) / 500; x.save(); x.globalAlpha = 1 - k; x.fillStyle = '#fff'; estrelinha(x, px + cel * .75, py + cel * .25, cel * .25 * (1 - k * .5)); x.restore(); }
+}
+/* camada por cima de tudo: peças voando até as metas */
+function desenharTopo(t) {
+  const x = fx2; x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over'; x.clearRect(0, 0, fxc.width, fxc.height); x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (let i = fx.tiros.length - 1; i >= 0; i--) {
+    const v = fx.tiros[i], k0 = (t - v.t0) / v.dur; if (k0 < 0) continue;
+    if (k0 >= 1) { fx.tiros.splice(i, 1); torreAtingida(v.torre); continue; }
+    const k = k0 * k0 * (3 - 2 * k0), px = v.de.x + (v.ate.x - v.de.x) * k, py = v.de.y + (v.ate.y - v.de.y) * k;
+    const g = x.createLinearGradient(px, py, px, py + cel * 1.4); g.addColorStop(0, 'rgba(255,240,160,.95)'); g.addColorStop(1, 'rgba(255,140,40,0)');
+    x.fillStyle = g; x.fillRect(px - cel * .09, py, cel * .18, cel * 1.4);
+    const img = SP.rv; if (img) { x.save(); x.translate(px, py); x.rotate(Math.atan2(v.ate.x - v.de.x, -(v.ate.y - v.de.y)) * .5); x.drawImage(img, -cel * .32, -cel * .32, cel * .64, cel * .64); x.restore(); }
+    x.save(); x.globalAlpha = .6; x.fillStyle = '#fff6b0'; estrelinha(x, px + (Math.random() - .5) * 6, py + cel * .5, cel * .1); x.restore();
+  }
+  for (let i = fx.voos.length - 1; i >= 0; i--) {
+    const v = fx.voos[i]; const k0 = (t - v.t) / v.dur; if (k0 < 0) continue;
+    if (k0 >= 1) { fx.voos.splice(i, 1); chegou(v.k); continue; }
+    const k = k0 < .5 ? 2 * k0 * k0 : 1 - Math.pow(-2 * k0 + 2, 2) / 2;
+    const mx = (v.de.x + v.ate.x) / 2 + (v.de.x < v.ate.x ? -60 : 60), my = Math.min(v.de.y, v.ate.y) - 40;
+    const px = (1 - k) * (1 - k) * v.de.x + 2 * (1 - k) * k * mx + k * k * v.ate.x, py = (1 - k) * (1 - k) * v.de.y + 2 * (1 - k) * k * my + k * k * v.ate.y;
+    const tam = cel * (1.05 - k * .35) * (1 + Math.sin(k0 * Math.PI) * .25);
+    const img = SP[v.spr];
+    x.save(); x.globalAlpha = .35; x.fillStyle = '#fff6b0'; estrelinha(x, px, py, tam * .7); x.restore();
+    if (img) x.drawImage(img, px - tam / 2, py - tam / 2, tam, tam);
+  }
+}
+
+/* ----- fim de fase ----- */
+async function vitoria() {
+  som('vitoria'); aviso('Fase concluída!');
+  const L = faseL, primeira = L === S.prog, sobra = G.moves;
+  const cristais = (primeira ? 15 + 2 * ilhaDe(L) : 4) + sobra, moedas = primeira ? 25 : 5;
+  S.cristais += cristais; S.moedas += moedas; S.streak++;
+  if (primeira) S.prog = L + 1;
+  const fig = figDaFase(L); const nova = darFigurinha(fig);
+  S.vista = ilhaDe(Math.min(S.prog, NF - 1)); guardar();
+  if (FASES[L].troll) { som('troll-derrotado'); const v = document.querySelector('#castelo .vilaoGrande'); if (v) { const im = v.querySelector('img'); if (im) im.src = IMG('personagens/troll-derrotado'); v.style.transition = 'all .8s 1s'; v.style.opacity = '0'; v.style.transform = 'translateX(-50%) scale(.2) rotate(40deg)'; } }
+  for (let i = 0; i < 40 && fx.voos.length; i++) await new Promise(r => setTimeout(r, 50));
+  if (sobra > 0) { await new Promise(r => setTimeout(r, 500)); aviso('Festa final!'); som('festa-final'); await G.finale(Math.min(sobra, 15)); }
+  await new Promise(r => setTimeout(r, 700));
+  const F = fig ? figInfo(fig) : figInfo(1 + Math.floor(Math.random() * 36));
+  const ilhaNova = primeira && L + 1 < NF && ilhaDe(L + 1) !== ilhaDe(L);
+  janela(`<div class="vitRetrato" style="display:flex;justify-content:center;margin:-4px 0 4px"><div class="retratoCaso" style="float:none;width:84px;height:84px;margin:0">${HEROI('100%', 'feliz')}</div></div><p style="margin:0;font-weight:900;color:#55607a">${FASES[L].troll ? 'Você derrotou o Troll das Sombras!' : 'Muito bem!'}</p>
+    <div class="premio"><span>${IC.cristal(30)}+${cristais}</span><span>${IC.moeda(30)}+${moedas}</span></div>
+    <p style="font-size:13px;margin:0;color:#55607a;font-weight:800">${sobra} jogada${sobra === 1 ? '' : 's'} sobrando viraram cristais para construir a ilha.</p>
+    ${nova ? `<img class="figGanha" src="${figImg(fig)}" alt="Figurinha ${fig}"><p><b>Nova figurinha ${fig}: ${F.t}</b></p>` : ''}
+    <div class="sabia vitSabia"><b>Você sabia?</b>${F.m}</div>
+    ${ilhaNova ? `<p style="font-weight:900;color:#1d6b12">Nova ilha liberada: ${ILHAS[ilhaDe(L + 1)].nome}!</p>` : ''}
+    <div class="botoes"><button class="btn" data-a="cont">Continuar</button></div>`,
+    { rib: 'Vitória!', ribCor: 'verde', fechar: false, acao: a => { if (a === 'cont') { fecharJanela(); G = null; mostrar('sReino'); const cena = primeira && CENA_APOS[L] && !S.cenas[CENA_APOS[L]] ? CENA_APOS[L] : null; if (cena) historia(cena, L === NF - 1 ? certificado : null); else if (L === NF - 1 && primeira) certificado(); } } });
+  if (nova) som('figurinha');
+}
+function semJogadas() {
+  som('derrota');
+  const falta = G.goals.filter(g => g.left > 0).map(g => `<div class="meta">${iconeMeta(g)}<b>${g.left}</b></div>`).join('');
+  janela(`<p>Faltou pouco! Ainda falta:</p><div class="linhaMetas">${falta}</div>
+    <div class="botoes"><button class="btn laranja" data-a="mais" ${S.moedas < 300 ? 'disabled' : ''}>+5 jogadas · ${IC.moeda(20)} 300</button><button class="btn cinza peq" data-a="desistir">Desistir (perde 1 vida)</button></div>`,
+    { rib: 'Sem jogadas', ribCor: 'roxo', fechar: false, acao: a => {
+      if (a === 'mais' && S.moedas >= 300) { S.moedas -= 300; guardar(); fecharJanela(); G.extraMoves(5); }
+      else if (a === 'desistir') { perderVida(); fecharJanela(); derrota(); }
+    } });
+}
+function derrota() {
+  const L = faseL; G = null;
+  janela(`<div style="display:flex;justify-content:center">${IC.coracao(64)}</div><p>Você perdeu uma vida. Restam <b>${S.vidas}</b>.</p><p>Toda pessoa merece uma nova chance. Tente de novo!</p>
+    <div class="botoes"><button class="btn" data-a="de-novo" ${S.vidas > 0 ? '' : 'disabled'}>Tentar de novo</button><button class="btn azul peq" data-a="voltar">Voltar ao reino</button></div>`,
+    { rib: 'Fim da fase', fechar: false, acao: a => { fecharJanela(); if (a === 'de-novo') preFase(L); else mostrar('sReino'); } });
+}
+function certificado() {
+  janela(`<div class="cert"><p style="margin:0;font-weight:900;color:#8a5a00">Certificado</p><h3 class="t" style="font-size:28px">Guardião(ã) do Respeito</h3>
+    <input id="certNome" value="${(S.cert || '').replace(/[&<>"']/g, '')}" placeholder="Digite seu nome" aria-label="Seu nome" maxlength="40">
+    <p>concluiu as 8 ilhas e as 50 fases do <b>Reino do Respeito</b>, derrotou o Troll das Sombras e mostrou que, na escola e na internet, o respeito vence.</p>
+    <p style="font-size:13px;color:#55607a">Game do álbum Combate ao Bullying e ao Cyberbullying · Prof. Carlos André Tavares de Lima</p></div>
+    <div class="botoes"><button class="btn" data-a="ok">Guardar nome</button></div>`,
+    { rib: 'Parabéns!', ribCor: 'verde', acao: a => { if (a === 'ok') { S.cert = $('certNome').value.trim(); guardar(); toast('Nome guardado no certificado!'); } } });
+  som('festa-final');
+}
+
+/* ================= HISTÓRIA ================= */
+const CENAS = {
+  inicio: [
+    ['01-reino', 'Este é o Reino do Respeito. Aqui, cada escola, cada praça e cada rede deveria ser um lugar seguro para todo mundo.'],
+    ['02-nuvem', 'No primeiro dia de aula, Léo vê o Davi sendo cercado no pátio e, como todo mundo, só assiste. Nesse momento, a nuvem do Troll das Sombras cobre a Escola Horizonte Azul e tudo perde a cor.'],
+    ['03-coroa', 'A Professora Ana leva o Léo à biblioteca e entrega a ele a Coroa da Coragem. Cada combinação de Respeito, Empatia, Amizade, Diálogo, Proteção e Paz devolve a cor ao reino.'],
+    ['04-amigos', 'Léo não está sozinho. Junto com a Bia e o Davi, ele parte para libertar as ilhas e reconstruir o reino.']
+  ],
+  rede: [['05-troll-na-rede', 'Derrotado na Arena dos Esportes, o Troll foge para dentro da internet. Agora ele quer se espalhar por grupos de mensagens, comentários e jogos online.']],
+  virada: [
+    ['06-leo-isolado', 'O Troll criou um perfil falso do próprio Léo, e um vídeo dele circula sem permissão. Léo se isola, falta às aulas e quase tira a coroa.'],
+    ['07-avo', 'Dona Lúcia percebe a tristeza do neto e conversa com carinho. Léo descobre que pedir ajuda também é coragem.']
+  ],
+  protecao: [['08-rede', 'No Porto da Proteção, Léo une a rede: família, escola, Conselho Tutelar e canais de denúncia. Juntos, eles são mais fortes que o Troll.']],
+  batalha: [['09-batalha', 'No Castelo do Respeito, Léo e os amigos enfrentam o Grande Troll das Sombras. É a batalha final!']],
+  final: [
+    ['10-festival', 'A nuvem se desfaz e aparece o Tito, um menino que sofreu bullying anos antes e nunca recebeu ajuda. Ninguém se vinga: Tito reconhece o mal que fez, pede desculpas e ajuda a reparar o dano.'],
+    ['10-festival', 'No Festival da Paz, Léo tira a coroa e a passa para a turma: "Todo mundo pode ser guardião do respeito."']
+  ]
+};
+const PERS = { leo: 'leo-corpo', bia: 'bia', davi: 'davi', ana: 'professora-ana', lucia: 'dona-lucia', tito: 'tito', trolinho: 'trolinho', troll: 'troll-corpo' };
+const NOME_PERS = { leo: 'Léo', bia: 'Bia', davi: 'Davi', ana: 'Professora Ana', lucia: 'Dona Lúcia', tito: 'Tito', trolinho: 'Trolinho', troll: 'Troll das Sombras' };
+const fala = (fundo, quem, q, texto) => ({ fundo, quem, q, texto });
+Object.assign(CENAS, {
+  meio1: [fala('ilha-1', ['ana', 'leo'], 'ana', 'Uma briga isolada pode ser um conflito. Quando os ataques se repetem e a pessoa não consegue se defender, é bullying.'),
+          fala('ilha-1', ['ana', 'leo'], 'leo', 'Então quem só assiste também ajuda a coisa continuar... Eu não quero mais ficar parado.')],
+  ilha2: [fala('ilha-2', ['leo', 'davi'], 'davi', 'Obrigado por não ficar só olhando, Léo. Agora eu também quero ajudar!'),
+          fala('ilha-2', ['leo', 'davi'], 'leo', 'O rastro do Troll vai para a Vila das Diferenças. Lá, apelidos e exclusão viraram rotina. Vamos juntos!')],
+  meio2: [fala('ilha-2', ['bia', 'leo'], 'bia', 'Ninguém escolhe o sotaque, a cor da pele ou o corpo que tem. Diferença não é defeito!'),
+          fala('ilha-2', ['bia', 'leo'], 'leo', 'E piada que humilha não tem graça nenhuma. Se só um lado ri, não é brincadeira.')],
+  ilha3: [fala('ilha-3', ['davi', 'leo'], 'davi', 'Na Arena dos Esportes, o Troll humilha quem "não joga bem". Lá eu conheço bem o jogo.'),
+          fala('ilha-3', ['davi', 'leo'], 'leo', 'Então vamos mostrar o que é espírito esportivo: todo mundo joga, todo mundo respeita.')],
+  meio3: [fala('ilha-3', ['bia', 'davi'], 'bia', 'Menina joga, sim! No time, todo mundo tem lugar.'),
+          fala('ilha-3', ['bia', 'davi'], 'davi', 'E ganhar humilhando o outro não é vitória. Rival não é inimigo.')],
+  meio4: [fala('ilha-4', ['bia', 'trolinho', 'leo'], 'bia', 'Antes de compartilhar, pense: é verdade? É gentil? É necessário?'),
+          fala('ilha-4', ['bia', 'trolinho', 'leo'], 'leo', 'Se não for, o ataque para em mim. Não curto, não comento e não passo adiante.')],
+  ilha5: [fala('ilha-5', ['bia', 'davi'], 'bia', 'Na Torre dos Games, o Troll cria perfis falsos e espalha vídeos sem permissão.'),
+          fala('ilha-5', ['bia', 'davi'], 'davi', 'Já sei: não compartilhar, guardar as provas, bloquear e avisar um adulto.')],
+  meio5: [fala('ilha-5', ['leo', 'bia'], 'leo', 'Pegaram a senha do Nico e postaram ofensas no nome dele. Senha não se empresta, nem para o melhor amigo.'),
+          fala('ilha-5', ['leo', 'bia'], 'bia', 'E se acontecer, troque a senha na hora e conte para um adulto. A culpa nunca é de quem foi atacado.')],
+  meio7: [fala('ilha-7', ['lucia', 'ana'], 'lucia', 'Quando a família e a escola conversam, a criança fica protegida dos dois lados.'),
+          fala('ilha-7', ['lucia', 'ana'], 'ana', 'Juntas, a gente faz um plano, acompanha de perto e não deixa ninguém sozinho.')],
+  ilha8: [fala('ilha-8', ['bia', 'leo', 'davi'], 'leo', 'Chegamos ao Castelo do Respeito. O Grande Troll está lá dentro.'),
+          fala('ilha-8', ['bia', 'leo', 'davi'], 'bia', 'Ele está mais forte, mas agora a gente é uma turma inteira!')],
+  meio8: [fala('ilha-8', ['davi', 'trolinho', 'leo'], 'davi', 'Os trolinhos estão fugindo para espalhar a última fofoca!'),
+          fala('ilha-8', ['davi', 'trolinho', 'leo'], 'leo', 'Fofoca que chega até mim para em mim. Vamos atrás deles!')]
+});
+/* conversas que aparecem antes da primeira vez em uma fase */
+const CENA_ANTES = { [INICIO[1]]: 'ilha2', [INICIO[2]]: 'ilha3', [INICIO[4]]: 'ilha5', [INICIO[7]]: 'ilha8' };
+CENAS.tudo = [].concat(CENAS.inicio, CENAS.meio1, CENAS.ilha2, CENAS.meio2, CENAS.ilha3, CENAS.meio3, CENAS.rede, CENAS.meio4, CENAS.ilha5, CENAS.meio5, CENAS.virada, CENAS.protecao, CENAS.meio7, CENAS.ilha8, CENAS.meio8, CENAS.batalha, CENAS.final);
+/* cena que aparece depois de vencer pela primeira vez a fase de índice L */
+const CENA_APOS = { 2: 'meio1', [INICIO[1] + 3]: 'meio2', [INICIO[2] + 3]: 'meio3', [INICIO[3] - 1]: 'rede', [INICIO[3] + 3]: 'meio4', [INICIO[4] + 3]: 'meio5', [INICIO[5] - 1]: 'virada', [INICIO[6] - 1]: 'protecao', [INICIO[6] + 3]: 'meio7', [INICIO[7] + 3]: 'meio8', [NF - 1]: 'final' };
+let hLista = [], hPos = 0, hDepois = null;
+function historia(nome, depois) {
+  hLista = CENAS[nome]; hPos = 0; hDepois = depois || null; S.cenas[nome] = 1; guardar();
+  $('historia').classList.add('on'); tocarMusica(nome === 'final' ? 'musica-final' : nome === 'batalha' ? 'musica-troll' : 'musica-abertura'); mostrarCena();
+}
+function mostrarCena() {
+  const c = hLista[hPos];
+  if (Array.isArray(c)) {
+    $('hQuadro').innerHTML = `<img src="${IMG('cenas/' + c[0])}" alt="">`;
+    $('hTexto').textContent = c[1];
+  } else {
+    const n = c.quem.length, xs = n === 1 ? [50] : n === 2 ? [28, 72] : [20, 50, 80];
+    $('hQuadro').innerHTML = `<img src="${IMG('cenarios/' + c.fundo)}" alt="" style="object-fit:cover;filter:blur(14px) brightness(.7);transform:scale(1.1);animation:none">` + `<div class="cenaConv"><img src="${IMG('cenarios/' + c.fundo)}" alt="" style="object-position:center 30%;object-fit:cover">` +
+      c.quem.map((q, i) => `<img class="pers ${q === c.q ? 'fala' : ''} ${xs[i] > 50 ? 'vira' : ''}" src="${IMG('personagens/' + PERS[q])}" alt="${NOME_PERS[q]}" style="left:${xs[i]}%;${q === 'trolinho' ? 'height:34%;bottom:46%' : ''}">`).join('') + '</div>';
+    $('hTexto').innerHTML = `<span class="quemFala">${NOME_PERS[c.q]}</span>${c.texto}`;
+  }
+  $('hPontos').innerHTML = hLista.length > 1 ? hLista.map((_, k) => `<i class="${k === hPos ? 'on' : ''}"></i>`).join('') : '';
+  $('hBtn').textContent = hPos < hLista.length - 1 ? 'Continuar' : 'Vamos lá!';
+  $('hPular').style.display = hLista.length > 1 ? '' : 'none';
+}
+function fimHistoria() { $('historia').classList.remove('on'); if (telaAtual !== 'sJogo') tocarMusica('musica-mapa'); const d = hDepois; hDepois = null; if (d) d(); }
+$('hBtn').onclick = () => { som('click'); if (++hPos < hLista.length) mostrarCena(); else fimHistoria(); };
+$('hPular').onclick = () => { som('click'); fimHistoria(); };
+[1, 2, 3, 4, 5, 6, 7, 8].forEach(n => { const im = new Image(); im.src = IMG('ilhas/ilha-' + n); });
+
+window.addEventListener('visibilitychange', () => { if (document.hidden) musica.pause(); else if (S.musica && telaAtual !== 'sAbertura') musica.play().catch(() => { }); });
+}
+</script>
+</body>
+</html>

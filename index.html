@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reino do Respeito · Álbum Combate ao Bullying e ao Cyberbullying</title>
+  <meta name="description" content="Álbum digital pedagógico sobre bullying, cyberbullying, empatia e cultura de paz na escola.">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="icon" type="image/svg+xml" href="logo-projeto.svg">
+  <link rel="icon" type="image/png" sizes="192x192" href="logo-projeto-192.png">
+  <link rel="apple-touch-icon" href="logo-projeto-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#0a0f1f">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="layout-cb.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" media="print" onload="this.media='all'">
+  <link rel="stylesheet" href="tema-cb.css">
+</head>
+<body>
+<div class="app">
+  <header class="topo cb-topo">
+    <div class="brand" role="button" tabindex="0" title="Início" onclick="abrirTela('projeto')">
+      <img class="cb-brand-logo" src="logo-escola.png" alt="">
+      <span class="cb-brand-txt">
+        <span class="selo">Álbum digital</span>
+        <h1>Reino do Respeito</h1>
+        <p>Respeito não se compartilha pela metade</p>
+      </span>
+    </div>
+    <div class="cb-status" aria-label="Seu progresso">
+      <span class="cb-chip"><b id="navStatusColadas">0</b>/50 coladas</span>
+      <span class="cb-chip"><b id="navStatusPacotes">0</b> pacotes</span>
+      <span class="cb-chip"><b id="navStatusRepetidas">0</b> repetidas</span>
+    </div>
+    <div class="cb-principal">
+      <button data-nav="album" onclick="abrirTela('album')"><span class="cb-ico">📖</span><span>Álbum</span></button>
+      <button data-nav="pacote" onclick="abrirPacote()"><span class="cb-ico">🎁</span><span class="cb-lbl-longo">Abrir pacote</span><span class="cb-lbl-curto">Pacote</span></button>
+      <button data-nav="simulados" onclick="abrirTela('simulados')"><span class="cb-ico">📝</span><span>Simulados</span></button>
+      <button onclick="window.location.href='game/index.html'"><span class="cb-ico">🎮</span><span>Game</span></button>
+      <button id="cbMaisBtn" aria-expanded="false" aria-controls="cbMenu" onclick="cbAlternarMenu()"><span class="cb-ico">☰</span><span>Mais</span></button>
+    </div>
+    <nav id="cbMenu" class="cb-menu" aria-label="Mais opções">
+      <button onclick="abrirTela('projeto')">Sobre o projeto</button>
+      <button onclick="cbAbrirCriador()">👨‍🏫 Criador do projeto</button>
+            <button id="cbProjetor">📽 Modo Projetor</button>
+      <button id="btnSomAlbum" onclick="alternarSom()">🎵 Música e efeitos: OFF</button>
+      <label class="cb-volume">🔊 Volume <input id="cbVolume" type="range" min="0" max="1" step="0.05" aria-label="Volume"></label>
+      <button class="cb-perigo" onclick="confirmarReinicio()">🔒 Reiniciar o álbum</button>
+    </nav>
+  </header>
+  <script>
+    document.getElementById('cbProjetor').addEventListener('click',function(){location.href='projetor.html'});
+  (function(){var r=document.getElementById('cbVolume');var v=parseFloat(localStorage.getItem('rr_volume'));r.value=isNaN(v)?0.5:v;r.addEventListener('input',function(){if(window.definirVolume)definirVolume(parseFloat(r.value));});r.addEventListener('change',function(){if(window.somResposta)somResposta(true);});})();
+  function cbAlternarMenu(forcar){
+    const m=document.getElementById('cbMenu'), b=document.getElementById('cbMaisBtn');
+    const abrir = typeof forcar==='boolean' ? forcar : !m.classList.contains('aberto');
+    m.classList.toggle('aberto',abrir); b.setAttribute('aria-expanded',abrir);
+  }
+  if(location.origin.indexOf('appassets.androidplatform.net')>=0) document.documentElement.classList.add('cb-no-app');
+  document.addEventListener('click',e=>{
+    const m=document.getElementById('cbMenu'); if(!m||!m.classList.contains('aberto')) return;
+    if(e.target.closest('#cbMaisBtn')) return;
+    if(e.target.closest('#cbMenu button')||!e.target.closest('#cbMenu')) cbAlternarMenu(false);
+  });
+  </script>
+
+  <main>
+    <section id="tela-projeto" class="tela ativa">
+      <div class="hero cb-hero">
+        <div class="logo-box"><img src="logo-escola.png" alt="Logo da Escola Municipal Horizonte Azul (escola fictícia)"></div>
+        <div class="cb-hero-texto">
+          <h2>Reino do Respeito: Álbum Combate ao Bullying e ao Cyberbullying</h2>
+          <p>Reconheça, previna e enfrente o bullying. Jogue as 50 fases do Reino do Respeito, responda simulados, abra pacotes e complete as 50 figurinhas.</p>
+          <div class="cb-progresso" aria-label="Progresso do álbum">
+            <div class="cb-progresso-barra"><span id="cbBarraProgresso"></span></div>
+            <small id="cbTextoProgresso">0 de 50 figurinhas coladas</small>
+          </div>
+          <div class="cb-cta">
+            <button class="cb-btn-principal" onclick="abrirTela('album')">📖 Abrir meu álbum</button>
+            <button class="cb-btn-secundario" onclick="abrirPacote()">🎁 Abrir pacote</button>
+          </div>
+        </div>
+      </div>
+      <h3 class="cb-secao">Como ganhar figurinhas</h3>
+      <div class="cb-atalhos">
+        <button onclick="abrirTela('simulados')"><span>📝</span><b>Simulados</b><small>10 acertos = 1 pacote</small></button>
+        <button onclick="window.location.href='game/index.html'"><span>🎮</span><b>Game</b><small>50 fases, 1 figurinha em cada</small></button>
+        <button onclick="document.getElementById('dx13Missoes')?.click()"><span>🎯</span><b>Missões</b><small>Desafios extras</small></button>
+                <button id="cbTilePesquisa" onclick="document.getElementById('dx13Pesquisa1')?.click()"><span>📊</span><b>Pesquisa 1</b><small>Diagnóstico inicial</small></button>
+      </div>
+      <p class="creditos cb-creditos-rodape">Escola Municipal Horizonte Azul (escola fictícia) • Idealização e desenvolvimento: Prof. Carlos André Tavares de Lima</p>
+    </section>
+
+    <section id="tela-album" class="tela">
+      <div class="painel">
+        <button class="cb-seta" aria-label="Página anterior" onclick="paginaAnterior()">‹</button>
+        <div><b id="tituloPagina">Página</b><span id="textoPagina"></span></div>
+        <button class="cb-seta" aria-label="Próxima página" onclick="proximaPagina()">›</button>
+      </div>
+      <div id="albumPages" class="album-pages"></div>
+    </section>
+
+    <section id="tela-simulados" class="tela">
+      <h2>Simulados e Desafio Final</h2>
+      <p>Responda para ganhar pacotes e completar o álbum.</p>
+      <div id="simuladosArea" class="simulados-area"></div>
+    </section>
+
+    <section id="tela-admin" class="tela">
+      <h2>Painel de Concluintes</h2>
+      <p>Use este painel para conferir os 10 primeiros vencedores.</p>
+      <div class="admin-actions">
+        <button onclick="carregarConcluintes()">Atualizar lista</button>
+        <button onclick="exportarConcluintes()">Exportar CSV</button>
+      </div>
+      <div id="listaConcluintes"></div>
+    </section>
+  </main>
+<aside class="rodape-status">
+    <span>Pacotes: <b id="pacotesQtd">0</b></span>
+    <span>Coladas: <b id="coladasQtd">0</b>/50</span>
+    <span>Repetidas: <b id="repetidasQtd">0</b></span>
+  </aside>
+</div>
+
+<div id="modal" class="modal oculto">
+  <div class="modal-box">
+    <button class="fechar" onclick="fecharModal()">×</button>
+    <div id="modalConteudo"></div>
+  </div>
+</div>
+
+<script src="album-data.js"></script>
+<script>
+const SUPABASE_URL = (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.url) || "";
+const SUPABASE_ANON_KEY = (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.anonKey) || "";
+</script>
+<script src="painel-config.js?v=22"></script>
+<script src="supabase-config.js"></script>
+<script src="script.js"></script>
+<script src="nav-cb.js?v=1"></script>
+</body>
+</html>

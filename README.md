@@ -1,0 +1,27 @@
+# Reino do Respeito: Álbum Combate ao Bullying e ao Cyberbullying
+
+Projeto novo, separado do álbum original (`album-combate-bullying`): álbum digital com **50 figurinhas** e o game **Reino do Respeito** (estilo Royal Kingdom), com **8 ilhas e 50 fases**. Cada fase vencida pela primeira vez manda a figurinha daquela fase para o álbum.
+
+A escola que aparece no projeto, **Escola Municipal Horizonte Azul**, é **fictícia**.
+
+## Créditos
+**Idealização, projeto pedagógico, projeto digital e desenvolvimento:** Prof. Carlos André Tavares de Lima · cincoregioes@gmail.com
+
+## O que tem
+- **50 figurinhas em 8 temas** (um por ilha do game), em 16 páginas: 8 raras (as batalhas contra o Troll), 13 especiais e 29 comuns. Cada uma tem mensagem, por que isso importa, reflexão e a lei relacionada.
+- Figurinhas montadas com as imagens geradas no Google Flow (pasta `figurinhas/`, 768×1376 px, `01.webp` a `50.webp`). Para trocar uma imagem, salve a nova com o mesmo nome.
+- **Game** na pasta `game/`: 8 ilhas, 50 fases, construções em cada ilha, história em cenas, Troll das Sombras, reforços e loja. Músicas e efeitos do Pixabay em `game/audio/`.
+- Simulados, Desafio Final, Missões e pesquisas, iguais aos do álbum original.
+
+## Diferenças em relação ao álbum original
+- O progresso fica salvo **só no aparelho** (sem painel do piloto e sem Supabase). O botão "Reiniciar o álbum" apaga o progresso do aparelho depois de confirmar.
+- As chaves de gravação no navegador são novas, então este projeto **não mistura** o progresso com o álbum original, mesmo no mesmo endereço do GitHub.
+- Não há app Android neste projeto (o site funciona offline como app instalável, PWA).
+
+## Onde editar
+- Figurinhas, páginas, simulados e pesquisas: `album-data.js`
+- Fases do game: `game/fases.js` · textos e telas do game: `game/index.html`
+
+## Publicar no GitHub Pages
+Em **Settings → Pages**, escolha *Deploy from a branch*, a branch `main` e a pasta `/ (root)`.
+Endereço: `https://cincoregioes-star.github.io/album-reino-do-respeito/`
