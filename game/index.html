@@ -138,6 +138,13 @@ img{-webkit-user-drag:none;user-select:none}
 <!-- ======== MAPA DAS ILHAS ======== -->
 <style>
 #sMapa{padding-top:62px;padding-bottom:84px;overflow-y:auto}
+#ilhaChips{position:sticky;top:56px;z-index:6;display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:8px 8px 10px;margin:0 auto 8px;width:min(96%,760px);background:linear-gradient(#e3f3ff,#9ccff8);border:3px solid #ffd23f;outline:2px solid #1f5fbf;border-radius:18px;box-shadow:0 4px 10px rgba(0,30,80,.3)}
+#ilhaChips p{flex-basis:100%;margin:0 0 2px;text-align:center;color:#10295c;font-weight:900;font-size:13.5px}
+#ilhaChips button{display:flex;align-items:center;gap:4px;border:2px solid #8a5a00;border-radius:14px;background:linear-gradient(#ffe27a,#f5b400);color:#5a3400;font-weight:900;font-size:14px;padding:4px 10px;box-shadow:0 3px 0 #8a5a00}
+#ilhaChips button.fech{background:linear-gradient(#c9d3e2,#8d9ab0);border-color:#4a5568;color:#2a3346;box-shadow:0 3px 0 #4a5568}
+#ilhaChips button.on{outline:3px solid #ff4d6d;outline-offset:1px}
+#ilhaChips button small{font-size:11px;opacity:.85}
+
 /* ===== mapa do reino (mundo arrastável) ===== */
 #sMundo{overflow:hidden;background:#2fb8d8}
 #mundoVista{position:absolute;left:0;right:0;top:0;bottom:var(--navH,78px);overflow:hidden;touch-action:none;cursor:grab;background:linear-gradient(#5fdcf0,#28b4dc 50%,#1a8fc6)}
@@ -232,9 +239,9 @@ img{-webkit-user-drag:none;user-select:none}
 .titReino em{background:linear-gradient(90deg,#fff3a0,#ffc21a,#f59a1b)}
 .trancada{position:absolute;inset:0;border-radius:20px;background:rgba(20,30,60,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;text-align:center;gap:6px;padding:12px}
 </style>
-<section id="sMapa" class="tela"><div id="listaIlhas"></div></section>
+<section id="sMapa" class="tela"><div id="ilhaChips"></div><div id="listaIlhas"></div></section>
 <section id="sMundo" class="tela"><div id="mundoVista"><div id="mundo"></div></div>
-  <div id="mundoDica">Arraste para ver todas as ilhas · toque numa ilha para visitá-la</div>
+  <div id="mundoDica">Arraste para ver todas as ilhas · toque numa ilha para ver e jogar as fases dela</div>
   <div id="mundoResumo"></div>
   <div id="mundoCtl"><button id="mzMais" aria-label="Aproximar">+</button><button id="mzMenos" aria-label="Afastar">−</button><button id="mzCentro" aria-label="Ir para a ilha atual"><svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="7" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="12" cy="12" r="2.6" fill="#fff"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#fff" stroke-width="2.6"/></svg></button></div>
 </section>
@@ -814,6 +821,7 @@ $('btFase').onclick = () => {
 };
 
 /* ================= MAPA ================= */
+let mapaIlha = null;
 function renderMapa() {
   let h = '';
   ILHAS.forEach((I, i) => {
@@ -836,9 +844,19 @@ function renderMapa() {
     }
   });
   $('listaIlhas').innerHTML = h;
-  const alvo = $('secIlha' + ilhaDe(Math.min(S.prog, NF - 1)));
-  if (alvo) requestAnimationFrame(() => alvo.scrollIntoView({ block: 'center' }));
+  const ia = mapaIlha != null ? mapaIlha : ilhaAtual(); mapaIlha = null;
+  $('ilhaChips').innerHTML = `<p>Escolha a ilha · toque numa fase já concluída para jogar de novo</p>` + ILHAS.map((I, i) => {
+    const feitas = Array.from({ length: QTD[i] }, (_, k) => INICIO[i] + k < S.prog).filter(Boolean).length;
+    return `<button data-ch="${i}" class="${ilhaLiberada(i) ? '' : 'fech'} ${i === ia ? 'on' : ''}" title="${I.nome}">${ilhaLiberada(i) ? '' : IC.cadeado(14)}Ilha ${i + 1} <small>${feitas}/${QTD[i]}</small></button>`;
+  }).join('');
+  irParaIlha(ia, false);
 }
+function irParaIlha(i, suave) {
+  const alvo = $('secIlha' + i); if (!alvo) return;
+  document.querySelectorAll('#ilhaChips button').forEach(b => b.classList.toggle('on', +b.dataset.ch === i));
+  requestAnimationFrame(() => { const m = $('sMapa'), ch = $('ilhaChips'); m.scrollTo({ top: Math.max(0, alvo.offsetTop - ch.offsetHeight - 125), behavior: suave ? 'smooth' : 'auto' }); });
+}
+$('ilhaChips').onclick = e => { const b = e.target.closest('[data-ch]'); if (b) { som('click'); irParaIlha(+b.dataset.ch, true); } };
 $('listaIlhas').onclick = e => {
   const n = e.target.closest('.no'); if (n && !n.disabled) { som('click'); preFase(+n.dataset.l); return; }
   const pt = e.target.closest('[data-ponte]'); if (pt) { som('click'); S.vista = +pt.dataset.ponte; mostrar('sReino'); return; }
@@ -920,7 +938,7 @@ function renderMundo() {
     if (mov > 6) { V.classList.add('arrastando'); mv.x = ini[2] + dx; mv.y = ini[3] + dy; mundoAplicar(); }
   });
   const fim = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 1) { const [p] = [...pts.values()]; ini = [p[0], p[1], mv.x, mv.y]; } V.classList.remove('arrastando');
-    if (e.type === 'pointerup' && mov <= 6 && !pts.size) { const el = document.elementFromPoint(e.clientX, e.clientY), il = el && el.closest('[data-mi]'); if (il) { som('click'); S.vista = +il.dataset.mi; mostrar('sReino'); } } };
+    if (e.type === 'pointerup' && mov <= 6 && !pts.size) { const el = document.elementFromPoint(e.clientX, e.clientY), il = el && el.closest('[data-mi]'); if (il) { som('click'); S.vista = +il.dataset.mi; mapaIlha = +il.dataset.mi; mostrar('sMapa'); } } };
   V.addEventListener('pointerup', fim); V.addEventListener('pointercancel', fim);
   V.addEventListener('wheel', e => { e.preventDefault(); const r = V.getBoundingClientRect(); mundoZoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
   $('mzMais').onclick = () => { som('click'); mundoZoom(1.25); };
