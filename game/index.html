@@ -640,6 +640,36 @@ img{-webkit-user-drag:none;user-select:none}
   #historia .texto p{font-size:15px;margin-bottom:8px}
   #historia .texto{padding:10px 14px 12px}
 }
+/* ===== arte do Flow na interface ===== */
+.btn{border-style:solid;border-width:12px 18px 16px;border-image:url("img/ui/bt-verde.webp") 40 64 48 64 fill stretch;background:none;box-shadow:none;border-radius:0;padding:2px 10px 0;text-shadow:0 2px 0 #1d6b12,1px 0 0 #1d6b12,-1px 0 0 #1d6b12}
+.btn:active{transform:translateY(3px);box-shadow:none}
+.btn.azul{border-image-source:url("img/ui/bt-azul.webp");background:none;box-shadow:none;text-shadow:0 2px 0 #0c2a66,1px 0 0 #0c2a66,-1px 0 0 #0c2a66}
+.btn.laranja{border-image-source:url("img/ui/bt-laranja.webp");background:none;box-shadow:none;text-shadow:0 2px 0 #8a3200,1px 0 0 #8a3200,-1px 0 0 #8a3200}
+.btn.vermelho{border-image-source:url("img/ui/bt-vermelho.webp");background:none;box-shadow:none;text-shadow:0 2px 0 #7a0010}
+.btn.cinza{border-image-source:url("img/ui/bt-azul.webp");filter:grayscale(1) brightness(.85);background:none;box-shadow:none}
+.btn.peq{border-width:9px 14px 12px;padding:1px 8px 0;border-radius:0}
+.fitaIlha{background:url("img/ui/placa.webp") center/100% 100% no-repeat;border:0;box-shadow:none;border-radius:0;padding:14px 74px 16px;filter:drop-shadow(0 4px 4px rgba(0,30,80,.3))}
+.navIlha button{border:0;background:none;width:52px;height:52px;padding:0}
+.navIlha button img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+#btVolume,#btConfig{border:0!important;background:none!important;padding:0}
+#btVolume img,#btConfig img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+#nav button span.ic{width:40px;height:40px}
+#nav button span.ic img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
+#tarefas{border-style:solid!important;border-width:16px!important;border-image:url("img/ui/moldura.webp") 62 stretch!important;border-radius:0!important;box-shadow:0 10px 18px rgba(0,30,80,.35)!important;background-clip:padding-box!important}
+#btPasse,#btRel{background:none!important;border:0!important;box-shadow:none!important}
+#btPasse img,#btRel img{width:62px;height:62px;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+#btPasse span,#btRel span{background:linear-gradient(#7b4ad8,#4a1fa0);border:2px solid #ffd23f;border-radius:10px;padding:1px 8px;margin-top:-6px}
+#btRel span{background:linear-gradient(#ff9a2f,#e0560e)}
+.fitaIlha{min-width:min(560px,94vw);padding:14px 100px 18px}
+.fitaIlha p{font-size:12px;line-height:1.15}
+@media (max-width:520px){
+  .fitaIlha{min-width:0;width:min(330px,80vw);padding:10px 54px 13px}
+  .fitaIlha h2{font-size:18px!important}
+  .fitaIlha p{font-size:10px!important}
+  #btPasse,#btRel{top:206px!important}
+  .navIlha button{width:42px;height:42px}
+}
+@media (max-width:520px){.fitaIlha p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
 </style>
 <div id="modal"><div class="card" id="mCard"></div></div>
 <div id="historia" role="dialog" aria-label="História"><button class="pulo" id="hPular">Pular</button><button class="pulo hAlbum" id="hAlbum" style="display:none">📖 Álbum</button><div class="quadro" id="hQuadro"></div><div class="texto"><div class="pontos" id="hPontos"></div><p id="hTexto"></p><button class="btn" id="hBtn" style="width:min(300px,90%)">Continuar</button></div></div>
@@ -663,7 +693,8 @@ const FIGS = [{"n": 1, "t": "Primeiro dia", "p": 1, "m": "A escola assume public
 const { ILHAS, FASES, INICIO, QTD, ilhaDe, figDaFase, faseDaFig, figDoBau } = RRFases;
 const NI = ILHAS.length, NF = FASES.length;
 const { PECAS, COR_PARTICULA, makeSprites, TROLL, HEROI, castelo, MURO, NUVENS, ilha: ilhaSVG, predio, IC, IMG } = RRArte;
-IC.aviao = s => `<svg viewBox="0 0 48 48" width="${s}" height="${s}"><path d="M3 22 L45 5 L33 42 L23 29 Z" fill="#ffffff" stroke="#1f5fbf" stroke-width="2.6" stroke-linejoin="round"/><path d="M45 5 L23 29 L21 41 L28 33" fill="#cfe6ff" stroke="#1f5fbf" stroke-width="2.6" stroke-linejoin="round"/><path d="M3 22 L23 29" stroke="#1f5fbf" stroke-width="2"/><circle cx="10" cy="38" r="6" fill="#2b2b38" stroke="#000" stroke-width="1.5"/><path d="M13 33 L16 29" stroke="#ff9a2f" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="28" r="2" fill="#ffd23f"/></svg>`;
+IC.aviao = s => `<img src="${IMG('ui/aviao')}" width="${s}" height="${s}" alt="" style="object-fit:contain">`;
+IC.aviaoSvg = s => `<svg viewBox="0 0 48 48" width="${s}" height="${s}"><path d="M3 22 L45 5 L33 42 L23 29 Z" fill="#ffffff" stroke="#1f5fbf" stroke-width="2.6" stroke-linejoin="round"/><path d="M45 5 L23 29 L21 41 L28 33" fill="#cfe6ff" stroke="#1f5fbf" stroke-width="2.6" stroke-linejoin="round"/><path d="M3 22 L23 29" stroke="#1f5fbf" stroke-width="2"/><circle cx="10" cy="38" r="6" fill="#2b2b38" stroke="#000" stroke-width="1.5"/><path d="M13 33 L16 29" stroke="#ff9a2f" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="28" r="2" fill="#ffd23f"/></svg>`;
 const $ = id => document.getElementById(id);
 const VIDA_MS = 30 * 60 * 1000;
 const ELOGIOS = ['Boa!', 'Muito bem!', 'Incrível!', 'Que equipe!', 'Respeito total!', 'Empatia em ação!', 'Excelente!'];
@@ -758,8 +789,9 @@ function tocarMusica(n, reserva) {
 let SP = {}, SPpx = 0;
 const URL_IC = RRArte.URL_IC;
 const urlTroll = IMG('personagens/troll-retrato');
-const IMG_TGIG = new Image(); IMG_TGIG.src = IMG('personagens/troll-corpo');
-const IMG_TPEQ = new Image(); IMG_TPEQ.src = IMG('personagens/trolinho');
+const IMG_TGIG = new Image(); IMG_TGIG.src = IMG('ui/troll-gigante');
+const IMG_CARTA = new Image(); IMG_CARTA.src = IMG('ui/carta');
+const IMG_TPEQ = new Image(); IMG_TPEQ.src = IMG('ui/trollzinho');
 /* carta de amizade desenhada uma vez num canvas */
 const CARTA_CV = (() => {
   const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
@@ -773,11 +805,11 @@ const CARTA_CV = (() => {
   x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.ellipse(-7, -4, 4, 2.5, -.6, 0, 6.29); x.fill();
   return c;
 })();
-const URL_CARTA = CARTA_CV.toDataURL();
+const URL_CARTA = IMG('ui/carta');
 const ILHA_M = [5, 6, 7]; // Vale, Porto, Castelo: masculino
 const artI = (i, f, m) => ILHA_M.includes(i) ? m : f;
 function iconeMeta(g) {
-  if (g.t === 'gigante') return `<img src="${IMG('personagens/troll-corpo')}" alt="Troll Gigante" style="object-fit:contain">`;
+  if (g.t === 'gigante') return `<img src="${IMG('ui/troll-gigante')}" alt="Troll Gigante" style="object-fit:contain">`;
   if (g.t === 'carta') return `<img src="${URL_CARTA}" alt="Cartas de amizade">`;
   if (g.t === 'cor') return `<img src="${URL_IC['p' + g.c]}" alt="${PECAS[g.c].nome}">`;
   if (g.t === 'caixa') return `<img src="${URL_IC.caixa1}" alt="Caixas de fofoca">`;
@@ -806,12 +838,13 @@ function mostrar(t) {
   if (reino) { renderTopo(); tocarMusica('musica-mapa'); }
 }
 $('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { som('click'); mostrar(b.dataset.t); } });
-$('nvReino').innerHTML = `<svg viewBox="0 0 48 48" width="32" height="32"><path d="M6 40 V18 L14 22 L24 8 L34 22 L42 18 V40 Z" fill="#ffd23f" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="28" r="4" fill="#ff4d6d"/></svg>`;
-$('nvMapa').innerHTML = `<svg viewBox="0 0 48 48" width="32" height="32"><ellipse cx="24" cy="32" rx="20" ry="10" fill="#f7d58e" stroke="#8a5a00" stroke-width="3"/><ellipse cx="24" cy="28" rx="15" ry="7" fill="#6cc24a" stroke="#2f7a22" stroke-width="3"/><path d="M24 26 V10 L34 14 L24 18" fill="#ff4d6d" stroke="#7d0a25" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
-$('nvMundo').innerHTML = `<svg viewBox="0 0 48 48" width="32" height="32"><path d="M5 11 L17 6 L31 11 L43 6 V37 L31 42 L17 37 L5 42 Z" fill="#f7e3a8" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><path d="M17 6 V37 M31 11 V42" stroke="#8a5a00" stroke-width="2.5"/><path d="M10 30 Q18 20 24 26 T38 16" fill="none" stroke="#e8402a" stroke-width="3" stroke-dasharray="3 3"/><circle cx="38" cy="16" r="3.5" fill="#e8402a"/></svg>`;
-$('nvAlbum').innerHTML = `<svg viewBox="0 0 48 48" width="32" height="32"><rect x="6" y="8" width="36" height="32" rx="4" fill="#4fd8ff" stroke="#0b4a7a" stroke-width="3"/><rect x="11" y="13" width="11" height="15" rx="2" fill="#fff" stroke="#0b4a7a" stroke-width="2"/><rect x="26" y="13" width="11" height="15" rx="2" fill="#ffd23f" stroke="#0b4a7a" stroke-width="2"/><path d="M11 34 H37" stroke="#0b4a7a" stroke-width="3"/></svg>`;
-$('nvLoja').innerHTML = IC.bau(34);
-$('btConfig').innerHTML = IC.engrenagem(28);
+$('nvReino').innerHTML = `<img src="${IMG('ui/nav-reino')}" alt="">`;
+$('nvMapa').innerHTML = `<img src="${IMG('ui/nav-fases')}" alt="">`;
+$('nvMundo').innerHTML = `<img src="${IMG('ui/nav-mapa')}" alt="">`;
+$('nvAlbum').innerHTML = `<img src="${IMG('ui/nav-album')}" alt="">`;
+$('nvLoja').innerHTML = `<img src="${IMG('ui/nav-loja')}" alt="">`;
+$('btConfig').innerHTML = `<img src="${IMG('ui/bt-config')}" alt="">`;
+$('ilAnt').innerHTML = `<img src="${IMG('ui/seta-esq')}" alt="">`; $('ilProx').innerHTML = `<img src="${IMG('ui/seta-dir')}" alt="">`;
 
 function renderTopo() {
   regenVidas();
@@ -833,7 +866,8 @@ let toastT;
 function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => e.classList.remove('on'), 2200); }
 
 /* ================= ABERTURA ================= */
-$('app').style.background = `url("${NUVENS}") center 40px/100% auto no-repeat, linear-gradient(#3aa7f4, #a6defc 58%, #5cc6f2 58.2%, #1f8fd6)`;
+function fundoApp() { $('app').style.background = `url("${IMG('ui/' + (innerWidth > innerHeight ? 'fundo-pc' : 'fundo-cel'))}") center/cover no-repeat, linear-gradient(#3aa7f4, #5cc6f2 50%, #1f8fd6)`; }
+fundoApp(); addEventListener('resize', fundoApp);
 $('heroIlha').innerHTML = ilhaSVG(0, ILHAS[0], [1, 1, 1], null, true) + `<div class="tr" style="width:30%">${TROLL('100%')}</div>`;
 $('pecasLinha').innerHTML = [0, 1, 2, 3, 4, 5].map((k, i) => `<img src="${URL_IC['p' + k]}" alt="${PECAS[k].nome}" style="animation-delay:${i * .15}s">`).join('');
 const ehPC = () => matchMedia('(pointer:fine)').matches && innerWidth > innerHeight;
@@ -1096,7 +1130,7 @@ $('loja').onclick = e => {
 /* ================= CONFIGURAÇÕES ================= */
 $('btConfig').onclick = () => { som('click'); config(); };
 $('btVolume').onclick = () => { som('click'); janelaVolume(); };
-function iconeVolume() { $('btVolume').innerHTML = ALTO(26, S.musica || S.som); }
+function iconeVolume() { $('btVolume').innerHTML = `<img src="${IMG('ui/bt-volume')}" alt="" style="${S.musica || S.som ? '' : 'filter:grayscale(1) brightness(.8)'}">`; }
 function config(apagar) {
   janela(`${htmlVolume()}
     <p style="font-size:13.5px;margin-top:12px">Idealização e projeto pedagógico: <b>Prof. Carlos André Tavares de Lima</b><br>Game do álbum Combate ao Bullying e ao Cyberbullying</p>
@@ -1113,7 +1147,8 @@ function config(apagar) {
 
 
 /* ================= PASSE DO REINO (como o Kingdom Pass) ================= */
-const CHAVE = s => `<svg viewBox="0 0 48 48" width="${s}" height="${s}"><defs><linearGradient id="chv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#c77a00"/></linearGradient></defs><circle cx="15" cy="16" r="10" fill="url(#chv)" stroke="#6a4200" stroke-width="2.6"/><circle cx="15" cy="16" r="4" fill="#7a4a00"/><path d="M22 22 L40 40 M33 33 L29 37 M38 38 L34 42" stroke="#6a4200" stroke-width="7" stroke-linecap="round"/><path d="M22 22 L40 40 M33 33 L29 37 M38 38 L34 42" stroke="url(#chv)" stroke-width="3.6" stroke-linecap="round"/></svg>`;
+const CHAVE = s => `<img src="${IMG('ui/chave')}" width="${s}" height="${s}" alt="" style="object-fit:contain">`;
+const CHAVE_SVG = s => `<svg viewBox="0 0 48 48" width="${s}" height="${s}"><defs><linearGradient id="chv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#c77a00"/></linearGradient></defs><circle cx="15" cy="16" r="10" fill="url(#chv)" stroke="#6a4200" stroke-width="2.6"/><circle cx="15" cy="16" r="4" fill="#7a4a00"/><path d="M22 22 L40 40 M33 33 L29 37 M38 38 L34 42" stroke="#6a4200" stroke-width="7" stroke-linecap="round"/><path d="M22 22 L40 40 M33 33 L29 37 M38 38 L34 42" stroke="url(#chv)" stroke-width="3.6" stroke-linecap="round"/></svg>`;
 const PASSE_PASSOS = 30, CHAVES_POR_PASSO = 2;
 const PREMIOS_PASSE = Array.from({ length: PASSE_PASSOS }, (_, k) => {
   if (k === PASSE_PASSOS - 1) return { t: 'bauReal' };
@@ -1172,7 +1207,8 @@ function abrirPasse(rolar) {
 
 
 /* ================= DESAFIO RELÂMPAGO (evento, como os eventos do Royal Kingdom) ================= */
-const RAIO = s => `<svg viewBox="0 0 48 48" width="${s}" height="${s}"><path d="M28 2 L8 27 H22 L17 46 L40 18 H26 Z" fill="#ffd23f" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><path d="M27 8 L14 24" stroke="#fff6b0" stroke-width="3" stroke-linecap="round"/></svg>`;
+const RAIO = s => `<img src="${IMG('ui/raio')}" width="${s}" height="${s}" alt="" style="object-fit:contain">`;
+const RAIO_SVG = s => `<svg viewBox="0 0 48 48" width="${s}" height="${s}"><path d="M28 2 L8 27 H22 L17 46 L40 18 H26 Z" fill="#ffd23f" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><path d="M27 8 L14 24" stroke="#fff6b0" stroke-width="3" stroke-linecap="round"/></svg>`;
 const REL_MIN = 30;
 const relMeta = () => 3 + Math.min(2, (S.rel && S.rel.nivel) || 0);
 const relAtivo = () => !!(S.rel && S.rel.ate && Date.now() < S.rel.ate);
@@ -1290,7 +1326,7 @@ let mostrado = [];
 const agora = () => performance.now();
 window.__RR = { get G() { return G; }, get S() { return S; } };
 $('muro').style.backgroundImage = `url("${MURO}")`;
-$('btPausa').innerHTML = IC.engrenagem(30);
+$('btPausa').innerHTML = `<img src="${IMG('ui/bt-config')}" alt="" style="width:100%;height:100%;object-fit:contain">`;
 
 function medir() {
   const sj = $('sJogo');
@@ -1409,7 +1445,7 @@ const Hk = {
   wait: ms => new Promise(r => setTimeout(r, ms)),
   aviao: alvos => new Promise(res => {
     const cv = $('tab'), R = cv.getBoundingClientRect(), d = document.createElement('div');
-    d.innerHTML = IC.aviao(Math.round(R.width * .2)); d.style.cssText = `position:fixed;z-index:30;pointer-events:none;left:${R.left - R.width * .25}px;top:${R.top + R.height * .3}px;transition:transform .9s ease-in-out;filter:drop-shadow(0 10px 6px rgba(0,0,0,.35))`;
+    d.innerHTML = IC.aviao(Math.round(R.width * .24)); d.style.cssText = `position:fixed;z-index:30;pointer-events:none;left:${R.left - R.width * .25}px;top:${R.top + R.height * .3}px;transition:transform .9s ease-in-out;filter:drop-shadow(0 10px 6px rgba(0,0,0,.35))`;
     document.body.appendChild(d); som('helice');
     requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transform = `translate(${R.width * 1.4}px,${-R.height * .25}px) rotate(-8deg)`; }));
     setTimeout(res, 450); setTimeout(() => d.remove(), 1000);
@@ -1766,7 +1802,7 @@ function desenharPeca(x, p, px, py, esc, sx, sy, t) {
     x.save(); const g = x.createRadialGradient(cx, cy, 0, cx, cy, cel * .55 * pul);
     g.addColorStop(0, 'rgba(255,240,170,.95)'); g.addColorStop(.65, 'rgba(255,190,60,.55)'); g.addColorStop(1, 'rgba(255,150,0,0)');
     x.fillStyle = g; x.beginPath(); x.arc(cx, cy, cel * .55 * pul, 0, 6.29); x.fill(); x.restore();
-    const s2 = cel * 1.02 * esc * pul; x.drawImage(CARTA_CV, cx - s2 / 2, cy - s2 / 2, s2, s2);
+    const s2 = cel * 1.02 * esc * pul; if (IMG_CARTA.complete && IMG_CARTA.naturalWidth) { const w2 = s2 * .95, h2 = w2 * IMG_CARTA.naturalHeight / IMG_CARTA.naturalWidth; x.drawImage(IMG_CARTA, cx - w2 / 2, cy - h2 / 2, w2, h2); } else x.drawImage(CARTA_CV, cx - s2 / 2, cy - s2 / 2, s2, s2);
     return;
   }
   if (p.item) {
