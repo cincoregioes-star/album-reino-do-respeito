@@ -670,6 +670,21 @@ img{-webkit-user-drag:none;user-select:none}
   .navIlha button{width:42px;height:42px}
 }
 @media (max-width:520px){.fitaIlha p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+/* janelas, faixas de título e alternativas com a arte do Flow */
+.card{border-style:solid;border-width:22px;border-image:url("img/ui/moldura.webp") 62 stretch;outline:0;border-radius:0;background-clip:padding-box;box-shadow:none;filter:drop-shadow(0 12px 18px rgba(0,0,0,.4))}
+.card .rib{border-style:solid;border-width:10px 16px 13px;border-image:url("img/ui/bt-azul.webp") 40 64 48 64 fill stretch;background:none!important;box-shadow:none!important;border-radius:0;padding:2px 14px 0;text-shadow:0 2px 0 #0c2a66,1px 0 0 #0c2a66,-1px 0 0 #0c2a66}
+.card .rib.verde{border-image-source:url("img/ui/bt-verde.webp");text-shadow:0 2px 0 #1d6b12,1px 0 0 #1d6b12,-1px 0 0 #1d6b12}
+.card .rib.vermelho{border-image-source:url("img/ui/bt-vermelho.webp");text-shadow:0 2px 0 #7a0010,1px 0 0 #7a0010,-1px 0 0 #7a0010}
+.card .rib.roxo{border-image-source:url("img/ui/bt-azul.webp");filter:hue-rotate(45deg) saturate(1.2);text-shadow:0 2px 0 #2a0d61}
+.card .rib.laranja{border-image-source:url("img/ui/bt-laranja.webp")}
+.opcoes button{border-style:solid;border-width:10px 16px 13px;border-image:url("img/ui/bt-azul.webp") 40 64 48 64 fill stretch;background:none;box-shadow:none;border-radius:0;padding:2px 6px 0;text-shadow:0 1px 0 #0c2a66,1px 0 0 #0c2a66,-1px 0 0 #0c2a66}
+.opcoes button:active{box-shadow:none}
+.opcoes button.certa{border-image-source:url("img/ui/bt-verde.webp");text-shadow:0 1px 0 #145a0c,1px 0 0 #145a0c,-1px 0 0 #145a0c}
+.opcoes button.errada{filter:grayscale(1) brightness(.9)}
+@media (pointer:fine) and (min-aspect-ratio:5/4){
+  #hud{border-style:solid!important;border-width:20px!important;border-image:url("img/ui/moldura.webp") 62 stretch!important;border-radius:0!important;background-clip:padding-box!important;box-shadow:0 12px 20px rgba(0,0,0,.35)!important}
+  #hud::after{display:none}
+}
 </style>
 <div id="modal"><div class="card" id="mCard"></div></div>
 <div id="historia" role="dialog" aria-label="História"><button class="pulo" id="hPular">Pular</button><button class="pulo hAlbum" id="hAlbum" style="display:none">📖 Álbum</button><div class="quadro" id="hQuadro"></div><div class="texto"><div class="pontos" id="hPontos"></div><p id="hTexto"></p><button class="btn" id="hBtn" style="width:min(300px,90%)">Continuar</button></div></div>
