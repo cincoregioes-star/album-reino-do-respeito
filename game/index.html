@@ -50,8 +50,8 @@ img{-webkit-user-drag:none;user-select:none}
 @keyframes zoomLento{from{transform:scale(1.12)}to{transform:scale(1)}}
 #historia .texto{background:var(--papel);border-top:4px solid #c98a00;padding:16px 18px max(18px,env(safe-area-inset-bottom));text-align:center}
 #historia .texto p{margin:0 0 12px;font-size:17px;font-weight:800;line-height:1.4}
-#historia .hAlbum{right:auto;left:12px}
 #historia .pulo{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));z-index:2;border:2px solid #fff;border-radius:14px;background:rgba(0,0,0,.45);color:#fff;font-weight:900;padding:6px 14px;min-height:40px}
+#historia .pulo.hAlbum{right:auto;left:12px}
 #historia .quadro .pers{position:absolute;bottom:3%;height:60%;max-height:520px;width:auto;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 8px 10px rgba(0,0,0,.45)) brightness(.8);transition:filter .3s,transform .3s;animation:none!important;top:auto;right:auto}
 #historia .quadro .pers.fala{filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));transform:translateX(-50%) scale(1.05)}
 #historia .quadro .pers.vira{transform:translateX(-50%) scaleX(-1)}
@@ -558,6 +558,9 @@ img{-webkit-user-drag:none;user-select:none}
   .logo{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);margin:0;z-index:2}
 
   #historia .quadro > img{object-fit:contain;background:#0b1a3a}
+  #historia .cenaConv{width:auto;aspect-ratio:1/1;max-width:100%;box-shadow:0 0 30px rgba(0,0,0,.45)}
+  #historia .cenaConv > img:first-child{object-position:center 3%!important}
+  #historia .quadro .cenaConv .pers{height:52%}
   #historia .texto{padding-left:calc(50% - 320px);padding-right:calc(50% - 320px)}
 }
 /* telas baixas (notebook a 100%): tudo cabe sem rolar */
@@ -1899,8 +1902,8 @@ function mostrarCena() {
     $('hQuadro').innerHTML = `<img src="${IMG('cenas/' + c[0])}" alt="">`;
     $('hTexto').textContent = c[1];
   } else {
-    const n = c.quem.length, xs = n === 1 ? [50] : n === 2 ? [28, 72] : [20, 50, 80];
-    $('hQuadro').innerHTML = `<img src="${IMG('cenarios/' + c.fundo)}" alt="" style="object-fit:cover;filter:blur(14px) brightness(.7);transform:scale(1.1);animation:none">` + `<div class="cenaConv"><img src="${IMG('cenarios/' + c.fundo)}" alt="" style="object-position:center 30%;object-fit:cover">` +
+    const n = c.quem.length, xs = n === 1 ? [50] : n === 2 ? [24, 76] : [18, 50, 82];
+    $('hQuadro').innerHTML = `<img src="${IMG('cenarios/' + c.fundo)}" alt="" style="object-fit:cover;filter:blur(14px) brightness(.7);transform:scale(1.1);animation:none">` + `<div class="cenaConv"><img src="${IMG('cenarios/' + c.fundo)}" alt="" style="object-position:center 5%;object-fit:cover">` +
       c.quem.map((q, i) => `<img class="pers ${q === c.q ? 'fala' : ''} ${xs[i] > 50 ? 'vira' : ''}" src="${IMG('personagens/' + PERS[q])}" alt="${NOME_PERS[q]}" style="left:${xs[i]}%;${q === 'trolinho' ? 'height:34%;bottom:46%' : ''}">`).join('') + '</div>';
     $('hTexto').innerHTML = `<span class="quemFala">${NOME_PERS[c.q]}</span>${c.texto}`;
   }
