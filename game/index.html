@@ -152,12 +152,12 @@ img{-webkit-user-drag:none;user-select:none}
   repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.05) 0 18px,transparent 18px 46px),
   linear-gradient(#5fdcf0,#28b4dc 50%,#1a8fc6)}
 #mundo svg.rota{position:absolute;inset:0;pointer-events:none}
-.mIlha{position:absolute;width:400px;transform:translate(-50%,-50%);cursor:pointer}
+.mIlha{position:absolute;width:400px;transform:translateX(-50%);cursor:pointer}
 .mIlha .arte{position:relative;-webkit-mask-image:radial-gradient(ellipse 50% 48% at 50% 50%,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse 50% 48% at 50% 50%,#000 72%,transparent 100%);filter:drop-shadow(0 14px 10px rgba(0,40,80,.35))}
 .mIlha.fechada .arte{filter:grayscale(.85) brightness(.8) drop-shadow(0 14px 10px rgba(0,40,80,.35))}
 .mIlha .nevoa{position:absolute;inset:-6% -4%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.75),rgba(255,255,255,.45) 60%,transparent);pointer-events:none}
 .mIlha .cad{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:grid;place-items:center;width:92px;height:92px;border-radius:50%;background:rgba(20,30,60,.72);border:4px solid #ffd23f}
-.mIlha .placa{position:relative;margin:-26px auto 0;width:max-content;max-width:110%;text-align:center;background:linear-gradient(#ffe27a,#f5b400);border:4px solid #8a5a00;border-radius:16px;padding:4px 16px 6px;box-shadow:0 5px 0 #8a5a00;color:#fff}
+.mIlha .placa{position:relative;margin:-26px auto 0;transform:translateX(var(--px,0));width:max-content;max-width:110%;text-align:center;background:linear-gradient(#ffe27a,#f5b400);border:4px solid #8a5a00;border-radius:16px;padding:4px 16px 6px;box-shadow:0 5px 0 #8a5a00;color:#fff}
 .mIlha .placa b{display:block;font-family:"Lilita One";font-size:26px;text-shadow:0 2px 0 #8a5a00,1px 0 0 #8a5a00,-1px 0 0 #8a5a00;white-space:nowrap}
 .mIlha .placa span{display:inline-flex;gap:10px;font-weight:900;font-size:17px;color:#5a3400}
 .mIlha.fechada .placa{background:linear-gradient(#c9d3e2,#8d9ab0);border-color:#4a5568;box-shadow:0 5px 0 #4a5568}
@@ -169,7 +169,7 @@ img{-webkit-user-drag:none;user-select:none}
 .mIlha .voce{position:absolute;left:50%;top:-6%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;animation:pulo 1.1s ease-in-out infinite;z-index:3}
 .mIlha .voce img{width:92px;height:92px;border-radius:50%;border:5px solid #fff;background:#7cc4ff;box-shadow:0 4px 10px rgba(0,0,0,.35);object-fit:cover}
 .mIlha .voce i{font-style:normal;margin-top:-6px;background:#ff4d6d;color:#fff;font-weight:900;font-size:15px;border:3px solid #fff;border-radius:12px;padding:1px 10px}
-.mPonte{position:absolute;width:170px;transform:translate(-50%,-50%);pointer-events:none}
+.mPonte{position:absolute;pointer-events:none;transform-origin:50% 58%}
 .mPonte img{width:100%;display:block;filter:drop-shadow(0 6px 6px rgba(0,30,60,.35))}
 .mBarco{position:absolute;width:54px;opacity:.9;animation:boia 3s ease-in-out infinite}
 @keyframes boia{50%{transform:translateY(-6px) rotate(-3deg)}}
@@ -845,11 +845,24 @@ $('listaIlhas').onclick = e => {
 
 
 /* ================= MAPA DO REINO (mundo arrastável) ================= */
-const MW = 1500, MH = 2300;
-const POS_ILHA = [[330, 2040], [930, 1830], [1200, 1480], [640, 1280], [300, 960], [820, 740], [1200, 470], [620, 230]].map(([x, y]) => [x, y]);
-const BARCOS = [[120, 1700, 0], [1350, 1950, 1], [1000, 1100, 0], [150, 1350, 1], [1300, 900, 0], [420, 520, 1], [1380, 180, 1], [180, 160, 0]];
+const MW = 1200, MH = 1950;
+const POS_ILHA = Array.from({ length: 8 }, (_, i) => [i % 2 ? 770 : 430, 1720 - i * 212]);
+const BARCOS = [[110, 1760, 0], [1040, 1800, 1], [1050, 1230, 0], [120, 1300, 1], [1060, 760, 0], [130, 820, 1], [1030, 260, 1], [140, 230, 0], [600, 1880, 1]];
 const BARCO_SVG = v => `<svg viewBox="0 0 60 60"><path d="M8 40 H52 L44 52 H16 Z" fill="#a0522d" stroke="#5a2d0c" stroke-width="2.5"/><path d="M30 8 V40" stroke="#5a2d0c" stroke-width="2.5"/><path d="M31 10 L48 36 H31 Z" fill="${v ? '#fff' : '#ffe9a8'}" stroke="#7a8aa0" stroke-width="2"/><path d="M29 14 L16 36 H29 Z" fill="${v ? '#ff6b81' : '#7cc4ff'}" stroke="#7a8aa0" stroke-width="2"/></svg>`;
 const mv = { x: 0, y: 0, z: .7, ok: false };
+// geometria da arte da ilha (imagem 1280x714): o topo da ilha é uma elipse
+const ART_W = 400, ART_H = ART_W * 714 / 1280, ART_CY = .52, ILHA_RX = ART_W * .37, ILHA_RY = ART_H * .33;
+function bordaIlha(cx, cy, ux, uy) { const r = 1 / Math.hypot(ux / ILHA_RX, uy / ILHA_RY); return [cx + ux * r, cy + uy * r]; }
+function ponteEntre(i) {
+  const [x1, y1] = POS_ILHA[i], [x2, y2] = POS_ILHA[i + 1];
+  const d = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / d, uy = (y2 - y1) / d;
+  const [ax, ay] = bordaIlha(x1, y1, ux, uy), [bx, by] = bordaIlha(x2, y2, -ux, -uy);
+  const vao = Math.hypot(bx - ax, by - ay), entra = 34;            // o tabuleiro entra um pouco em cada ilha
+  const w = (vao + entra * 2) / .72, hgt = Math.min(w, 420) * 283 / 768; // 72% da imagem é o tabuleiro; as pontas são os apoios de grama
+  let ang = Math.atan2(by - ay, bx - ax) * 180 / Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+  const pf = ponteFeita(i);
+  return `<div class="mPonte" style="left:${(ax + bx) / 2}px;top:${(ay + by) / 2}px;width:${w}px;height:${hgt}px;transform:translate(-50%,-58%) rotate(${ang}deg)"><img src="${IMG(pf ? 'decor/ponte' : 'decor/ponte-quebrada')}" alt="" style="width:100%;height:100%"></div>`;
+}
 function mundoAplicar() {
   const V = $('mundoVista'), w = V.clientWidth, h = V.clientHeight;
   const zmin = Math.min(w / MW, h / MH) * .96; mv.z = Math.min(1.4, Math.max(zmin, mv.z));
@@ -871,21 +884,8 @@ function mundoZoom(f, px, py) {
 function renderMundo() {
   const atual = ilhaAtual();
   let h = `<div class="mar" style="width:${MW}px;height:${MH}px"></div>`;
-  // rota tracejada entre as ilhas
-  let rota = '';
-  for (let i = 0; i < NI - 1; i++) {
-    const [x1, y1] = POS_ILHA[i], [x2, y2] = POS_ILHA[i + 1], mx = (x1 + x2) / 2 + (i % 2 ? -90 : 90), my = (y1 + y2) / 2;
-    const feita = ponteFeita(i);
-    rota += `<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="${feita ? '#ffd23f' : 'rgba(255,255,255,.75)'}" stroke-width="${feita ? 14 : 10}" stroke-linecap="round" stroke-dasharray="${feita ? '2 26' : '18 18'}"/>`;
-  }
-  h += `<svg class="rota" viewBox="0 0 ${MW} ${MH}" width="${MW}" height="${MH}">${rota}</svg>`;
   BARCOS.forEach(([x, y, v], k) => { h += `<div class="mBarco" style="left:${x}px;top:${y}px;animation-delay:${k * .4}s">${BARCO_SVG(v)}</div>`; });
-  for (let i = 0; i < NI - 1; i++) {
-    const [x1, y1] = POS_ILHA[i], [x2, y2] = POS_ILHA[i + 1], mx = (x1 + x2) / 2 + (i % 2 ? -45 : 45), my = (y1 + y2) / 2;
-    const ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, a = Math.abs(ang) > 90 ? ang + 180 : ang;
-    const pf = ponteFeita(i);
-    h += `<div class="mPonte" style="left:${mx}px;top:${my}px;transform:translate(-50%,-50%) rotate(${a}deg)"><img src="${IMG(pf ? 'decor/ponte' : 'decor/ponte-quebrada')}" alt=""></div>`;
-  }
+  for (let i = 0; i < NI - 1; i++) h += ponteEntre(i);
   let totEst = 0, totFases = 0;
   ILHAS.forEach((I, i) => {
     const lib = ilhaLiberada(i), [x, y] = POS_ILHA[i];
@@ -894,7 +894,7 @@ function renderMundo() {
     totEst += est; totFases += feitas;
     const completa = feitas === QTD[i];
     const aviso = lib ? '' : S.prog >= INICIO[i] ? 'Construa a ponte' : 'Bloqueada';
-    h += `<div class="mIlha ${lib ? '' : 'fechada'} ${i === atual ? 'atual' : ''} ${completa ? 'completa' : ''}" data-mi="${i}" style="left:${x}px;top:${y}px">
+    h += `<div class="mIlha ${lib ? '' : 'fechada'} ${i === atual ? 'atual' : ''} ${completa ? 'completa' : ''}" data-mi="${i}" style="left:${x}px;top:${y - ART_H * ART_CY}px;--px:${i % 2 ? 95 : -95}px">
       <div class="arte">${ilhaSVG(i, I, S.cons[i], null)}${lib ? '' : `<div class="nevoa"></div><div class="cad">${IC.cadeado(54)}</div>`}</div>
       ${i === atual ? `<div class="voce"><img src="${IMG('personagens/leo-retrato')}" alt=""><i>Você</i></div>` : ''}
       <div class="placa"><b>${i + 1}. ${I.nome}</b><span>${lib ? `<em style="font-style:normal">★ ${est}/${QTD[i] * 3}</em><em style="font-style:normal">Fases ${feitas}/${QTD[i]}</em>` : `${IC.cadeado(18)} ${aviso}`}</span></div>
