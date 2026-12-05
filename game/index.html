@@ -12,7 +12,7 @@
    PICTURE: o tabuleiro de peças brilhantes numa moldura dourada, ilhas desenhadas e o Troll das Sombras.
    COLOUR and TYPE: céu azul vivo, ouro nas molduras, verde nos botões de ação; Lilita One nos títulos, Nunito no texto.
    LAYOUT: tela de celular em pé; no computador, a mesma coluna centralizada sobre o mar. */
-:root{color-scheme:light;--ouro:#ffd23f;--ouro2:#c98a00;--azul:#1f5fbf;--azul2:#123c80;--verde:#3fc22a;--verde2:#1d6b12;--tinta:#1d2440;--papel:#fff8e6}
+:root{color-scheme:light;--ouro:#ffd23f;--ouro2:#c98a00;--azul:#1f5fbf;--azul2:#123c80;--verde:#3fc22a;--verde2:#1d6b12;--tinta:#10295c;--papel:linear-gradient(#e3f3ff,#b8defd 55%,#9ccff8)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:#0f4c8a;font:16px/1.45 Nunito,system-ui,sans-serif;color:var(--tinta)}
 button{font:inherit;cursor:pointer;color:inherit}
@@ -31,7 +31,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--verde2)}
 .btn.azul{border-color:var(--azul2);background:linear-gradient(#7cc4ff,#2f86e8 55%,#1f5fbf);box-shadow:0 5px 0 var(--azul2),inset 0 2px 0 rgba(255,255,255,.6);text-shadow:0 2px 0 var(--azul2)}
 .btn.laranja{border-color:#8a4200;background:linear-gradient(#ffd27a,#ff9b2f 55%,#e8740c);box-shadow:0 5px 0 #8a4200,inset 0 2px 0 rgba(255,255,255,.6);text-shadow:0 2px 0 #8a4200}
-.btn.cinza{border-color:#59657a;background:linear-gradient(#e3e9f2,#aab6c7);box-shadow:0 5px 0 #59657a;text-shadow:0 2px 0 #59657a}
+.btn.cinza{border-color:#3a4458;background:linear-gradient(#9aa6ba,#6a7690);box-shadow:0 5px 0 #3a4458;text-shadow:0 2px 0 #3a4458}
 .btn[disabled]{filter:grayscale(.8);opacity:.7}
 .btn.peq{font-size:17px;min-height:40px;padding:6px 14px;border-radius:14px}
 .ilhaImg{position:relative;width:100%;aspect-ratio:1280/714;-webkit-mask-image:radial-gradient(ellipse 62% 64% at 50% 50%,#000 70%,transparent 100%);mask-image:radial-gradient(ellipse 62% 64% at 50% 50%,#000 70%,transparent 100%)}
@@ -123,7 +123,7 @@ img{-webkit-user-drag:none;user-select:none}
 .tarefa{display:flex;align-items:center;gap:8px;min-height:44px}
 .tarefa .miniImg{object-fit:contain;flex:none;width:44px;height:44px;background:#eaf6ff;border-radius:10px;border:2px solid #bcd9f2}
 .tarefa .nm{flex:1;font-weight:900;font-size:15px;line-height:1.2}
-.tarefa .nm small{display:block;font-weight:700;color:#6b7590;font-size:12.5px}
+.tarefa .nm small{display:block;font-weight:700;color:#2d3f6b;font-size:12.5px}
 #btFase{margin:12px auto 0;width:min(330px,88%);font-size:28px;min-height:62px;display:block}
 </style>
 <section id="sReino" class="tela">
@@ -163,7 +163,7 @@ img{-webkit-user-drag:none;user-select:none}
 .titReino{display:flex;align-items:center;gap:8px;padding:2px 2px 6px;border-bottom:2px dashed #e7d7a8;margin-bottom:2px}
 .titReino .estR{font-size:30px;line-height:1;color:#2f86e8;text-shadow:0 2px 0 #123c80}
 .titReino .tx{flex:1;display:flex;flex-direction:column}
-.titReino b{font-size:15px;color:#123c80}.titReino small{font-size:12px;font-weight:800;color:#6b7590}
+.titReino b{font-size:15px;color:#123c80}.titReino small{font-size:12px;font-weight:800;color:#2d3f6b}
 .titReino i{display:block;height:8px;border-radius:5px;background:#dde7fd;margin-top:3px;overflow:hidden}.titReino em{display:block;height:100%;background:linear-gradient(90deg,#5aa8ff,#1f5fbf)}
 #tarefas{max-height:42vh;overflow-y:auto}
 .tarefa.ponteT{background:linear-gradient(90deg,#fff1c2,transparent);border-radius:10px}
@@ -202,7 +202,7 @@ img{-webkit-user-drag:none;user-select:none}
 .abas button.on{background:linear-gradient(#ffe27a,#f5b400);color:#5a3a00;border-color:#8a5a00}
 .pagAlbum{flex:1;overflow-y:auto;margin:0 12px;background:var(--papel);border:3px solid #c98a00;border-radius:18px;box-shadow:0 5px 0 #8a5a00;padding:12px}
 .pagAlbum h3{margin:0;font-size:22px;color:var(--azul2)}
-.pagAlbum p.info{margin:2px 0 10px;font-size:14px;color:#55607a;font-weight:700}
+.pagAlbum p.info{margin:2px 0 10px;font-size:14px;color:#24365f;font-weight:700}
 .grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .slot{aspect-ratio:768/1376;border-radius:12px;border:3px dashed #c9b27a;background:#f3ead2;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px;font-weight:900;color:#9c8650;font-size:12px;position:relative;overflow:hidden}
 .slot b{font-family:"Lilita One";font-size:30px;font-weight:400;color:#c9b27a}
@@ -219,7 +219,7 @@ img{-webkit-user-drag:none;user-select:none}
 .item{background:var(--papel);border:3px solid #c98a00;border-radius:18px;box-shadow:0 5px 0 #8a5a00;padding:10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:4px}
 .item img,.item svg.ic{width:56px;height:56px}
 .item h4{margin:0;font-size:17px}
-.item p{margin:0;font-size:12.5px;color:#55607a;font-weight:700;line-height:1.25;flex:1}
+.item p{margin:0;font-size:12.5px;color:#24365f;font-weight:700;line-height:1.25;flex:1}
 .item .tem{font-size:12px;font-weight:900;color:#1f5fbf}
 .tituloSec{margin:8px 14px 2px;font-size:24px}
 </style>
@@ -309,14 +309,10 @@ img{-webkit-user-drag:none;user-select:none}
 .no .estNo{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:-1px;color:#ffd23f;text-shadow:0 1px 0 #7a4a00;white-space:nowrap}
 .no .estNo i{font-style:normal;color:rgba(255,255,255,.55)}
 .opcoes{display:grid;gap:9px;margin:12px 0 4px}
-.opcoes button{--c1:#5aa8ff;--c2:#1f5fbf;--c3:#123c80;position:relative;display:flex;align-items:center;gap:10px;border:3px solid var(--c3);border-radius:16px;background:linear-gradient(var(--c1),var(--c2));box-shadow:0 4px 0 var(--c3),inset 0 2px 0 rgba(255,255,255,.45);padding:8px 12px 8px 8px;text-align:left;font-weight:900;font-size:15px;line-height:1.25;min-height:50px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .08s}
+.opcoes button{--c1:#4a8ff0;--c2:#1f5fbf;--c3:#0c2a66;position:relative;display:flex;align-items:center;gap:10px;border:3px solid var(--c3);border-radius:16px;background:linear-gradient(var(--c1),var(--c2));box-shadow:0 4px 0 var(--c3),inset 0 2px 0 rgba(255,255,255,.45);padding:8px 12px 8px 8px;text-align:left;font-weight:900;font-size:15px;line-height:1.25;min-height:50px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);transition:transform .08s}
 .opcoes button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--c3)}
-.opcoes button .letra{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#fff;color:var(--c3);font-family:"Lilita One";font-size:19px;text-shadow:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}
-.opcoes button:nth-child(1){--c1:#ff8fa3;--c2:#e8435f;--c3:#8f1230}
-.opcoes button:nth-child(2){--c1:#7cc4ff;--c2:#2f86e8;--c3:#123c80}
-.opcoes button:nth-child(3){--c1:#ffd27a;--c2:#f59a1b;--c3:#8a4a00}
-.opcoes button:nth-child(4){--c1:#7fe3e6;--c2:#1aa3a8;--c3:#0b5a60}
-.opcoes button[disabled]{opacity:.45;filter:grayscale(.5)}
+.opcoes button .letra{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#fff3a0,#ffc21a);border:2px solid #8a5a00;color:#5a3400;font-family:"Lilita One";font-size:19px;text-shadow:none;box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.opcoes button[disabled]{opacity:.5}
 .opcoes button.certa{opacity:1;filter:none;--c1:#8bf06a;--c2:#2fa51e;--c3:#145a0c;animation:pulso .6s 2}
 .opcoes button.errada{opacity:1;filter:none;--c1:#c9ced8;--c2:#8a93a3;--c3:#4a5262}
 .opcoes button.certa::after{content:"✔";margin-left:auto;font-size:22px}
@@ -368,7 +364,7 @@ img{-webkit-user-drag:none;user-select:none}
 #modal{position:absolute;inset:0;z-index:20;background:rgba(8,20,50,.6);display:none;align-items:center;justify-content:center;padding:16px}
 #modal.on{display:flex;animation:fade .2s}
 @keyframes fade{from{opacity:0}}
-.card{width:min(440px,100%);max-height:94%;overflow-y:auto;overscroll-behavior:contain;background:var(--papel);border:4px solid #c98a00;border-radius:24px;box-shadow:0 8px 0 #8a5a00,0 20px 40px rgba(0,0,0,.4);padding:62px 16px 18px;position:relative;text-align:center;animation:pop .28s cubic-bezier(.3,1.5,.5,1)}
+.card{width:min(440px,100%);max-height:94%;overflow-y:auto;overscroll-behavior:contain;background:var(--papel);color:#10295c;border:4px solid #ffcf3f;outline:3px solid #1f5fbf;border-radius:24px;box-shadow:0 8px 0 #8a5a00,0 20px 40px rgba(0,0,0,.4);padding:62px 16px 18px;position:relative;text-align:center;animation:pop .28s cubic-bezier(.3,1.5,.5,1)}
 @keyframes pop{from{transform:scale(.7)}}
 .card .rib{position:absolute;left:50%;top:6px;transform:translateX(-50%);white-space:nowrap;background:linear-gradient(#5aa8ff,#1f5fbf);border:3px solid #123c80;border-radius:12px;padding:6px 22px;font-family:"Lilita One";font-size:26px;color:#fff;text-shadow:0 2px 0 #123c80;box-shadow:0 4px 0 #123c80}
 .card .rib.verde{background:linear-gradient(#8bf06a,#2fa51e);border-color:#1d6b12;text-shadow:0 2px 0 #1d6b12;box-shadow:0 4px 0 #1d6b12}
@@ -376,11 +372,11 @@ img{-webkit-user-drag:none;user-select:none}
 .card .x{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:3px solid #fff;background:#e8433a;color:#fff;font-weight:900;font-size:18px}
 .card h3{margin:0 0 6px;font-size:22px;color:var(--azul2)}
 .card p{margin:6px 0;font-size:15.5px}
-.card .caso{background:#eaf6ff;border:2px solid #bcd9f2;border-radius:14px;padding:10px 12px;text-align:left;font-weight:700}
+.card .caso{background:#ffffffd9;border:2px solid #4a8ff0;border-radius:14px;padding:10px 12px;text-align:left;font-weight:700}
 .linhaMetas{display:flex;justify-content:center;gap:10px;margin:8px 0;flex-wrap:wrap}
 .linhaMetas .meta{width:60px;height:auto}
 .preRef{display:flex;justify-content:center;gap:10px;margin:8px 0}
-.preRef button{position:relative;width:70px;height:70px;border-radius:18px;border:3px solid #9fb6d6;background:#fff}
+.preRef button{position:relative;width:70px;height:70px;border-radius:18px;border:3px solid #1f5fbf;background:linear-gradient(#ffffff,#d7ecff)}
 .preRef button img{width:48px;height:48px}
 .preRef button.sel{border-color:#2fa51e;background:#e6ffd9;box-shadow:0 0 0 3px #8bf06a}
 .preRef button .q{position:absolute;right:-6px;bottom:-6px;min-width:24px;height:24px;border-radius:12px;background:#1f5fbf;color:#fff;font-family:"Lilita One";font-size:14px;display:grid;place-items:center;border:2px solid #fff;padding:0 4px}
@@ -869,9 +865,9 @@ function preFase(L) {
   const seq = S.streak >= 3 ? 'Foguete + Dinamite + Bola da Amizade' : S.streak === 2 ? 'Foguete + Dinamite' : S.streak === 1 ? 'Foguete' : '';
   const ref = ['foguete', 'dinamite', 'bola'].map(k => `<button data-a="pre" data-k="${k}" class="${preSel[k] ? 'sel' : ''}" aria-label="${NOMES_REF[k]}"><img src="${URL_IC[{ foguete: 'rh', dinamite: 'tnt', bola: 'ball' }[k]]}" alt="">${preSel[k] ? `<span class="ck">${IC.check(24)}</span>` : ''}<span class="q">${S.inv[k] || 0}</span></button>`).join('');
   const fig = figDaFase(L);
-  janela(`<p style="margin-top:0;font-weight:900;color:#55607a">${ILHAS[i].nome}${F.troll ? ' · Desafio do Troll' : ''}</p>
+  janela(`<p style="margin-top:0;font-weight:900;color:#24365f">${ILHAS[i].nome}${F.troll ? ' · Desafio do Troll' : ''}</p>
     <div class="caso"><div class="retratoCaso">${rosto}</div><b style="display:block;color:#123c80">${F.nome}</b>${F.txt}<div style="clear:both"></div></div>
-    <div class="linhaMetas">${metas}</div><p style="font-size:13.5px;margin:0;font-weight:800;color:#55607a">${nomes}</p>
+    <div class="linhaMetas">${metas}</div><p style="font-size:13.5px;margin:0;font-weight:800;color:#24365f">${nomes}</p>
     <p style="font-weight:900;margin:12px 0 0">Reforços para começar</p><div class="preRef">${ref}</div>
     ${seq ? `<div class="sequencia">Sequência de ${S.streak} ${S.streak > 1 ? 'vitórias' : 'vitória'}: você ganha ${seq} de presente!</div>` : `<div class="sequencia">Vença fases seguidas para ganhar reforços de presente.</div>`}
     ${fig && !S.figs[fig] ? `<p style="font-size:14px;font-weight:900;color:#1f5fbf">Prêmio: figurinha ${fig} do álbum!</p>` : ''}
@@ -1394,9 +1390,9 @@ async function vitoria() {
   const ilhaNova = primeira && L + 1 < NF && ilhaDe(L + 1) !== ilhaDe(L);
   const estH = [1, 2, 3].map(k => `<span class="${k <= est ? 'on' : ''}" style="animation-delay:${.15 + k * .25}s">★</span>`).join('');
   [1, 2, 3].forEach(k => { if (k <= est) setTimeout(() => som('estrela'), 250 + k * 250); });
-  janela(`<div class="estGrandes">${estH}</div><p style="margin:0;font-weight:900;color:#55607a">${FASES[L].troll ? 'Você derrotou o Troll das Sombras!' : 'Muito bem!'}</p>
+  janela(`<div class="estGrandes">${estH}</div><p style="margin:0;font-weight:900;color:#24365f">${FASES[L].troll ? 'Você derrotou o Troll das Sombras!' : 'Muito bem!'}</p>
     <div class="premio"><span>${IC.cristal(30)}+${cristais}</span><span>${IC.moeda(30)}+${moedas}</span></div>
-    <p style="font-size:13px;margin:0;color:#55607a;font-weight:800">${sobra} jogada${sobra === 1 ? '' : 's'} sobrando viraram cristais para construir a ilha.</p>
+    <p style="font-size:13px;margin:0;color:#24365f;font-weight:800">${sobra} jogada${sobra === 1 ? '' : 's'} sobrando viraram cristais para construir a ilha.</p>
     ${ilhaNova ? `<p style="font-weight:900;color:#1d6b12">${ponteFeita(ilhaDe(L)) ? `Nova ilha liberada: ${ILHAS[ilhaDe(L + 1)].nome}!` : `Ilha concluída! Construa a ponte para a ${ILHAS[ilhaDe(L + 1)].nome} e siga viagem.`}</p>` : ''}
     ${falta ? `<div class="sabia"><b>Figurinha ${fig} em jogo!</b>Responda certo a uma pergunta dos simulados para garantir a figurinha desta fase.</div>
     <div class="botoes"><button class="btn" data-a="perg">Responder</button></div>` : `<div class="sabia vitSabia"><b>Você sabia?</b>${F.m}</div>
@@ -1457,7 +1453,7 @@ function certificado() {
   janela(`<div class="cert"><p style="margin:0;font-weight:900;color:#8a5a00">Certificado</p><h3 class="t" style="font-size:28px">Guardião(ã) do Respeito</h3>
     <input id="certNome" value="${(S.cert || '').replace(/[&<>"']/g, '')}" placeholder="Digite seu nome" aria-label="Seu nome" maxlength="40">
     <p>concluiu as 8 ilhas e as 50 fases do <b>Reino do Respeito</b>, derrotou o Troll das Sombras e mostrou que, na escola e na internet, o respeito vence.</p>
-    <p style="font-size:13px;color:#55607a">Game do álbum Combate ao Bullying e ao Cyberbullying · Prof. Carlos André Tavares de Lima</p></div>
+    <p style="font-size:13px;color:#24365f">Game do álbum Combate ao Bullying e ao Cyberbullying · Prof. Carlos André Tavares de Lima</p></div>
     <div class="botoes"><button class="btn" data-a="ok">Guardar nome</button></div>`,
     { rib: 'Parabéns!', ribCor: 'verde', acao: a => { if (a === 'ok') { S.cert = $('certNome').value.trim(); guardar(); toast('Nome guardado no certificado!'); } } });
   som('festa-final');
