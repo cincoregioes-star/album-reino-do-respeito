@@ -52,15 +52,29 @@
     [[41, 38], [66, 44], [52, 57]]
   ];
   /* ilha com os prédios: construídos aparecem prontos; os outros mostram a obra */
+  /* lugares de grama livre para os enfeites (estátua, fonte...) em cada ilha, em % da imagem */
+  const ENFEITES = [
+    [[41, 60], [62, 70], [74, 46]], [[48, 66], [74, 48], [33, 30]], [[49, 34], [64, 67], [40, 70]], [[72, 46], [36, 30], [66, 72]],
+    [[61, 68], [47, 58], [73, 40]], [[54, 40], [78, 50], [30, 42]], [[71, 41], [50, 56], [70, 60]], [[75, 53], [57, 72], [28, 45], [36, 64]]
+  ];
+  const caminho = c => c === 'ponte' ? 'decor/ponte' : c.startsWith('decor/') ? c : 'predios/' + c;
   function ilha(i, I, built, h, comCeu) {
-    const lotes = LOTES[i].map((p, k) => {
+    const pecas = [];
+    LOTES[i].forEach((p, k) => {
       const ok = built && built[k];
       const w = ok ? 25 : 17;
-      return `<img class="lote ${ok ? 'pronto' : 'obra'}" src="${img('predios/' + (ok ? I.cons[k][1] : 'construcao'))}" alt="${I.cons[k][0]}${ok ? '' : ' (em obra)'}" style="left:${p[0] - w / 2}%;top:${p[1] - w * 1.793 * .5}%;width:${w}%;z-index:${Math.round(p[1])}" draggable="false">`;
-    }).join('');
-    return `<div class="ilhaImg${comCeu ? ' ceu' : ''}" style="${h ? `height:${h}px;` : ''}"><img class="base" src="${img('ilhas/ilha-' + (i + 1))}" alt="${I.nome}" draggable="false">${lotes}</div>`;
+      pecas.push(`<img class="lote ${ok ? 'pronto' : 'obra'}" src="${img(caminho(ok ? I.cons[k][1] : 'construcao'))}" alt="${I.cons[k][0]}${ok ? '' : ' (em obra)'}" style="left:${p[0] - w / 2}%;top:${p[1] - w * 1.793 * .5}%;width:${w}%;z-index:${Math.round(p[1])}" draggable="false">`);
+    });
+    let e = 0;
+    I.cons.forEach((c, k) => {
+      if (c[3] !== 'enfeite') return;
+      const p = ENFEITES[i][e++]; if (!p || !(built && built[k])) return;
+      const w = 14;
+      pecas.push(`<img class="lote pronto enfeite" src="${img(caminho(c[1]))}" alt="${c[0]}" style="left:${p[0] - w / 2}%;top:${p[1] - w * 1.793 * .78}%;width:${w}%;z-index:${Math.round(p[1])}" draggable="false">`);
+    });
+    return `<div class="ilhaImg${comCeu ? ' ceu' : ''}" style="${h ? `height:${h}px;` : ''}"><img class="base" src="${img('ilhas/ilha-' + (i + 1))}" alt="${I.nome}" draggable="false">${pecas.join('')}</div>`;
   }
-  const predio = (c, w) => `<img class="miniImg" src="${img('predios/' + c)}" alt="" style="width:${px(w || 44)};height:${px(w || 44)}" draggable="false">`;
+  const predio = (c, w) => `<img class="miniImg" src="${img(caminho(c))}" alt="" style="width:${px(w || 44)};height:${px(w || 44)}" draggable="false">`;
 
   root.RRArte = Object.assign({}, A, { URL_IC: URL, makeSprites, TROLL, HEROI, IC, ilha, predio, IMG: img });
 })(window);

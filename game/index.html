@@ -144,6 +144,25 @@ img{-webkit-user-drag:none;user-select:none}
 .no.troll{width:56px;height:56px;border-color:#ffd23f}
 .no.troll::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:3px dashed #a47bff}
 @keyframes pulso{50%{transform:scale(1.1)}}
+#listaIlhas{background:linear-gradient(180deg,rgba(255,255,255,.0),rgba(0,60,120,.15));padding:6px 0 30px}
+.secIlha{position:relative;width:min(92%,520px);margin:0 auto}
+.secIlha.esq{transform:translateX(-5%)}.secIlha.dir{transform:translateX(5%)}
+.secIlha .rotIlha{position:relative;z-index:3;display:table;margin:0 auto -14px;background:linear-gradient(#ffe27a,#f5b400);border:3px solid #8a5a00;border-radius:12px;padding:2px 14px;font-size:19px;color:#fff;text-shadow:0 2px 0 #8a5a00,1px 0 0 #8a5a00,-1px 0 0 #8a5a00;box-shadow:0 3px 0 #8a5a00}
+.ilhaMapa{position:relative;cursor:pointer}
+.secIlha.fechada .ilhaMapa .ilhaImg{filter:grayscale(.75) brightness(.85)}
+.cadeadoMapa{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:4px;background:rgba(20,30,60,.72);color:#fff;font-weight:900;font-size:13px;text-align:center;padding:8px 12px;border-radius:14px;max-width:80%}
+.ponteMapa{position:relative;width:min(50%,280px);margin:16px auto 4px;cursor:pointer;z-index:2}
+.ponteMapa.esq{transform:rotate(9deg)}.ponteMapa.dir{transform:rotate(-9deg)}
+.ponteMapa img{width:100%;display:block;filter:drop-shadow(0 6px 6px rgba(0,30,60,.35))}
+.ponteMapa .selo{position:absolute;left:50%;top:-4px;transform:translateX(-50%) rotate(0);display:flex;align-items:center;gap:4px;white-space:nowrap;background:linear-gradient(#ff9b2f,#e8740c);border:2px solid #8a4200;border-radius:12px;padding:2px 10px;color:#fff;font-weight:900;font-size:12.5px;animation:pulso 1.2s ease-in-out infinite}
+.titReino{display:flex;align-items:center;gap:8px;padding:2px 2px 6px;border-bottom:2px dashed #e7d7a8;margin-bottom:2px}
+.titReino .estR{font-size:30px;line-height:1;color:#2f86e8;text-shadow:0 2px 0 #123c80}
+.titReino .tx{flex:1;display:flex;flex-direction:column}
+.titReino b{font-size:15px;color:#123c80}.titReino small{font-size:12px;font-weight:800;color:#6b7590}
+.titReino i{display:block;height:8px;border-radius:5px;background:#dde7fd;margin-top:3px;overflow:hidden}.titReino em{display:block;height:100%;background:linear-gradient(90deg,#5aa8ff,#1f5fbf)}
+#tarefas{max-height:42vh;overflow-y:auto}
+.tarefa.ponteT{background:linear-gradient(90deg,#fff1c2,transparent);border-radius:10px}
+.tarefa.feitasT .nm{font-size:13px;color:#1d6b12}
 .trancada{position:absolute;inset:0;border-radius:20px;background:rgba(20,30,60,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;text-align:center;gap:6px;padding:12px}
 </style>
 <section id="sMapa" class="tela"><div id="listaIlhas"></div></section>
@@ -489,7 +508,11 @@ const NOMES_REF = { foguete: 'Foguete', dinamite: 'Dinamite', bola: 'Bola da Ami
 const novo = () => ({ prog: 0, vidas: 5, vidaTs: 0, moedas: 500, cristais: 0, inv: { foguete: 2, dinamite: 2, bola: 1, martelo: 2, ariete: 1, broca: 1, varinha: 1 }, cons: ILHAS.map(() => [0, 0, 0]), bau: ILHAS.map(() => 0), figs: {}, streak: 0, som: 1, musica: 1, vista: 0, cert: '', cenas: {} });
 let S;
 try { S = Object.assign(novo(), JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) { S = novo(); }
-while (S.cons.length < ILHAS.length) S.cons.push([0, 0, 0]);
+while (S.cons.length < ILHAS.length) S.cons.push([]);
+S.cons.forEach((c, i) => { while (c.length < ILHAS[i].cons.length) c.push(0); });
+ILHAS.forEach((I, i) => { if (i < ILHAS.length - 1 && S.prog > INICIO[i + 1]) S.cons[i][I.cons.length - 1] = 1; });
+if (S.xp === undefined) { S.xp = 0; ILHAS.forEach((I, i) => I.cons.forEach((c, k) => { if (S.cons[i][k]) S.xp += ({ predio: 3, enfeite: 1, ponte: 2 })[c[3]]; })); }
+if (S.titulo === undefined) { const T = [0, 8, 20, 36, 56, 80, 105]; S.titulo = 0; T.forEach((v, k) => { if (S.xp >= v) S.titulo = k; }); }
 while (S.bau.length < ILHAS.length) S.bau.push(0);
 S.cenas = S.cenas || {};
 const guardar = () => { try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { } };
@@ -622,11 +645,30 @@ function telaCheia(ligar) {
     else if (!d.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => { });
   } catch (e) { }
 }
-$('btJogar').onclick = () => { if (ehPC()) telaCheia(true); carregarSons(); som('inicio-fase'); S.vista = ilhaDe(Math.min(S.prog, NF - 1)); mostrar('sReino'); if (!S.cenas.inicio) historia('inicio'); };
+$('btJogar').onclick = () => { if (ehPC()) telaCheia(true); carregarSons(); som('inicio-fase'); S.vista = ilhaAtual(); mostrar('sReino'); if (!S.cenas.inicio) historia('inicio'); };
 document.addEventListener('pointerdown', function primeira() { document.removeEventListener('pointerdown', primeira); if (telaAtual === 'sAbertura') tocarMusica('musica-abertura'); });
 
 /* ================= REINO ================= */
-const ilhaLiberada = i => S.prog >= INICIO[i];
+const ponteFeita = i => { const k = ILHAS[i].cons.findIndex(c => c[3] === 'ponte'); return k < 0 || !!S.cons[i][k]; };
+const ilhaLiberada = i => S.prog >= INICIO[i] && (i === 0 || ponteFeita(i - 1));
+/* estrelas do reino: cada tarefa construída dá estrelas e o título sobe */
+const XP_TIPO = { predio: 3, enfeite: 1, ponte: 2 };
+const TITULOS = [[0, 'Aprendiz'], [8, 'Ajudante'], [20, 'Colega Gentil'], [36, 'Amigo do Reino'], [56, 'Defensor'], [80, 'Protetor'], [105, 'Guardião do Respeito']];
+const tituloDe = xp => { let t = 0; TITULOS.forEach((x, k) => { if (xp >= x[0]) t = k; }); return t; };
+function ganharXp(n) {
+  S.xp += n; const t = tituloDe(S.xp);
+  if (t > S.titulo) {
+    S.titulo = t; S.moedas += 100; const r = ['foguete', 'dinamite', 'martelo', 'bola'][t % 4]; S.inv[r] = (S.inv[r] || 0) + 1; guardar();
+    setTimeout(() => { som('festa-final'); janela(`<div class="estGrandes"><span class="on">★</span></div><h3>Novo título: ${TITULOS[t][1]}!</h3><p>Você já tem <b>${S.xp} estrelas do reino</b>.</p><div class="premio"><span>${IC.moeda(30)}+100</span></div><p>+1 ${NOMES_REF[r]} de presente</p><div class="botoes"><button class="btn" data-a="fechar">Continuar</button></div>`, { rib: 'Subiu de nível!', ribCor: 'verde', aoFechar: () => { renderTopo(); renderReino(); } }); }, 700);
+  }
+}
+/* ilha para mostrar no reino: a da próxima fase, ou a anterior se a ponte ainda não foi construída */
+function ilhaAtual() { const i = ilhaDe(Math.min(S.prog, NF - 1)); return ilhaLiberada(i) ? i : i - 1; }
+function barraTitulo() {
+  const t = S.titulo, prox = TITULOS[t + 1];
+  const pct = prox ? 100 * (S.xp - TITULOS[t][0]) / (prox[0] - TITULOS[t][0]) : 100;
+  return `<div class="titReino"><span class="estR">★</span><div class="tx"><b>${TITULOS[t][1]}</b><small>${prox ? `${S.xp} estrelas · faltam ${prox[0] - S.xp} para ${prox[1]}` : `${S.xp} estrelas · título máximo!`}</small><i><em style="width:${pct}%"></em></i></div></div>`;
+}
 const ilhaCompleta = i => S.prog >= INICIO[i] + QTD[i];
 function renderReino() {
   const i = S.vista, I = ILHAS[i];
@@ -634,17 +676,24 @@ function renderReino() {
   $('ilAnt').disabled = i === 0; $('ilProx').disabled = i === NI - 1 || !ilhaLiberada(i + 1);
   $('cena').innerHTML = ilhaSVG(i, I, S.cons[i], null, true);
   const feitas = Math.max(0, Math.min(QTD[i], S.prog - INICIO[i]));
-  let h = '';
-  I.cons.forEach((c, k) => {
-    const pronto = S.cons[i][k];
-    const mini = predio(pronto ? c[1] : 'construcao', 44);
-    h += `<div class="tarefa">${mini}<div class="nm">${c[0]}<small>${pronto ? 'Construído!' : `Custa ${c[2]} cristais`}</small></div>${pronto ? IC.check(32) : `<button class="btn peq ${S.cristais >= c[2] ? '' : 'cinza'}" data-k="${k}">${IC.cristal(18)} ${c[2]}</button>`}</div>`;
+  let h = barraTitulo();
+  const ordem = I.cons.map((c, k) => k).sort((a, b) => (S.cons[i][a] - S.cons[i][b]) || (I.cons[a][3] === 'ponte') - (I.cons[b][3] === 'ponte') || I.cons[a][2] - I.cons[b][2]);
+  const feitasT = S.cons[i].filter(Boolean).length;
+  ordem.forEach(k => {
+    const c = I.cons[k], pronto = S.cons[i][k], ponte = c[3] === 'ponte';
+    if (pronto && !ponte) return;
+    const mini = predio(pronto || c[3] !== 'predio' ? c[1] : 'construcao', 44);
+    const xp = XP_TIPO[c[3]];
+    const info = pronto ? 'Pronta! A próxima ilha está liberada.' : ponte ? `Libera a próxima ilha · +${xp} ★` : `${c[3] === 'enfeite' ? 'Enfeite' : 'Prédio'} · +${xp} ★`;
+    h += `<div class="tarefa ${ponte ? 'ponteT' : ''}">${mini}<div class="nm">${c[0]}<small>${info}</small></div>${pronto ? IC.check(32) : `<button class="btn peq ${S.cristais >= c[2] ? '' : 'cinza'}" data-k="${k}">${IC.cristal(18)} ${c[2]}</button>`}</div>`;
   });
+  if (feitasT) h += `<div class="tarefa feitasT">${IC.check(28)}<div class="nm">${feitasT} de ${I.cons.length} tarefas prontas</div></div>`;
   const fig = figDoBau(i);
   const pode = S.cons[i].every(Boolean) && ilhaCompleta(i);
-  h += `<div class="tarefa">${IC.bau(44)}<div class="nm">Baú da ilha<small>${S.bau[i] ? 'Aberto!' : `Fases ${feitas}/${QTD[i]} · construções ${S.cons[i].filter(Boolean).length}/3${fig ? ' · tem figurinha!' : ''}`}</small></div>${S.bau[i] ? IC.check(32) : `<button class="btn peq laranja" data-bau="1" ${pode ? '' : 'disabled'}>Abrir</button>`}</div>`;
+  h += `<div class="tarefa">${IC.bau(44)}<div class="nm">Baú da ilha<small>${S.bau[i] ? 'Aberto!' : `Fases ${feitas}/${QTD[i]} · tarefas ${feitasT}/${I.cons.length}${fig ? ' · tem figurinha!' : ''}`}</small></div>${S.bau[i] ? IC.check(32) : `<button class="btn peq laranja" data-bau="1" ${pode ? '' : 'disabled'}>Abrir</button>`}</div>`;
   $('tarefas').innerHTML = h;
-  $('btFase').textContent = S.prog >= NF ? 'Jogo concluído!' : `Fase ${S.prog + 1}`;
+  const iProx = ilhaDe(Math.min(S.prog, NF - 1));
+  $('btFase').textContent = S.prog >= NF ? 'Jogo concluído!' : !ilhaLiberada(iProx) ? 'Construa a ponte' : `Fase ${S.prog + 1}`;
 }
 $('ilAnt').onclick = () => { som('click'); S.vista = Math.max(0, S.vista - 1); renderReino(); };
 $('ilProx').onclick = () => { som('click'); S.vista = Math.min(NI - 1, S.vista + 1); renderReino(); };
@@ -654,7 +703,9 @@ $('tarefas').onclick = e => {
   if (b.dataset.bau) { abrirBau(i); return; }
   const k = +b.dataset.k, c = ILHAS[i].cons[k];
   if (S.cristais < c[2]) { som('erro'); toast(`Faltam ${c[2] - S.cristais} cristais. Vença fases para ganhar mais!`); return; }
-  S.cristais -= c[2]; S.cons[i][k] = 1; guardar(); som('construir'); toast(`${c[0]} construído!`);
+  S.cristais -= c[2]; S.cons[i][k] = 1; guardar(); som('construir');
+  toast(c[3] === 'ponte' ? `Ponte pronta! ${ILHAS[i + 1].nome} liberada. +${XP_TIPO.ponte} ★` : `${c[0]} pronto! +${XP_TIPO[c[3]]} ★`);
+  ganharXp(XP_TIPO[c[3]]);
   renderTopo(); renderReino();
 };
 function abrirBau(i) {
@@ -667,25 +718,42 @@ function abrirBau(i) {
     <div class="botoes"><button class="btn" data-a="fechar">Continuar</button></div>`, { rib: 'Baú aberto!', ribCor: 'verde', aoFechar: () => { renderTopo(); renderReino(); } });
   if (fig) som('figurinha');
 }
-$('btFase').onclick = () => { som('click'); if (S.prog >= NF) { certificado(); return; } preFase(S.prog); };
+$('btFase').onclick = () => {
+  som('click'); if (S.prog >= NF) { certificado(); return; }
+  const i = ilhaDe(S.prog);
+  if (!ilhaLiberada(i)) { S.vista = i - 1; renderReino(); toast(`Construa a ${ILHAS[i - 1].cons.find(c => c[3] === 'ponte')[0]} para seguir!`); return; }
+  preFase(S.prog);
+};
 
 /* ================= MAPA ================= */
 function renderMapa() {
-  $('listaIlhas').innerHTML = ILHAS.map((I, i) => {
+  let h = '';
+  ILHAS.forEach((I, i) => {
+    const lib = ilhaLiberada(i);
     const nos = Array.from({ length: QTD[i] }, (_, k) => {
       const L = INICIO[i] + k, troll = !!FASES[L].troll;
-      const cls = L < S.prog ? 'feito' : L === S.prog ? 'atual' : '';
+      const cls = L < S.prog ? 'feito' : L === S.prog && lib ? 'atual' : '';
       const ne = (S.est || {})[L] || 0, estr = L < S.prog ? `<span class="estNo">${'★'.repeat(ne)}<i>${'★'.repeat(3 - ne)}</i></span>` : '';
-      return `<button class="no ${cls} ${troll ? 'troll' : ''}" data-l="${L}" ${L > S.prog ? 'disabled' : ''} aria-label="Fase ${L + 1}${troll ? ' contra o Troll' : ''}${ne ? `, ${ne} estrela${ne > 1 ? 's' : ''}` : ''}">${L + 1}${estr}</button>`;
+      return `<button class="no ${cls} ${troll ? 'troll' : ''}" data-l="${L}" ${L > S.prog || !lib ? 'disabled' : ''} aria-label="Fase ${L + 1}${troll ? ' contra o Troll' : ''}${ne ? `, ${ne} estrela${ne > 1 ? 's' : ''}` : ''}">${L + 1}${estr}</button>`;
     }).join('');
-    const lib = ilhaLiberada(i);
-    return `<div class="cardIlha" style="--c1:${I.ceu[0]};--c2:${I.ceu[1]}"><h3 class="t contorno">${I.nome}</h3><p class="sub">Ilha ${i + 1} · ${I.tema}</p>
-      <div data-ilha="${i}" style="cursor:pointer">${ilhaSVG(i, I, S.cons[i], 170)}</div><div class="nos">${nos}</div>
-      ${lib ? '' : `<div class="trancada">${IC.cadeado(44)}<span>Conclua a ${ILHAS[i - 1].nome} para liberar</span></div>`}</div>`;
-  }).join('');
+    const lado = i % 2 ? 'dir' : 'esq';
+    const aviso = lib ? '' : S.prog >= INICIO[i] ? `Construa a ponte na ${ILHAS[i - 1].nome}` : `Conclua a ${ILHAS[i - 1].nome}`;
+    h += `<section class="secIlha ${lado} ${lib ? '' : 'fechada'}" id="secIlha${i}" style="--c1:${I.ceu[0]}">
+      <div class="rotIlha t">${i + 1}. ${I.nome}</div>
+      <div class="ilhaMapa" data-ilha="${i}">${ilhaSVG(i, I, S.cons[i], null)}${lib ? '' : `<div class="cadeadoMapa">${IC.cadeado(40)}<span>${aviso}</span></div>`}</div>
+      <div class="nos">${nos}</div></section>`;
+    if (i < NI - 1) {
+      const pf = ponteFeita(i), k = I.cons.findIndex(c => c[3] === 'ponte');
+      h += `<div class="ponteMapa ${lado} ${pf ? 'feita' : ''}" data-ponte="${i}"><img src="${IMG(pf ? 'decor/ponte' : 'decor/ponte-quebrada')}" alt="${I.cons[k][0]}${pf ? '' : ' (quebrada)'}">${pf ? '' : `<span class="selo">${IC.cristal(16)} ${I.cons[k][2]} · construir</span>`}</div>`;
+    }
+  });
+  $('listaIlhas').innerHTML = h;
+  const alvo = $('secIlha' + ilhaDe(Math.min(S.prog, NF - 1)));
+  if (alvo) requestAnimationFrame(() => alvo.scrollIntoView({ block: 'center' }));
 }
 $('listaIlhas').onclick = e => {
   const n = e.target.closest('.no'); if (n && !n.disabled) { som('click'); preFase(+n.dataset.l); return; }
+  const pt = e.target.closest('[data-ponte]'); if (pt) { som('click'); S.vista = +pt.dataset.ponte; mostrar('sReino'); return; }
   const il = e.target.closest('[data-ilha]'); if (il) { som('click'); S.vista = +il.dataset.ilha; mostrar('sReino'); }
 };
 
@@ -743,6 +811,7 @@ function config(apagar) {
 /* ================= ANTES DA FASE ================= */
 let preSel = {};
 function preFase(L) {
+  if (!ilhaLiberada(ilhaDe(L))) { const i = ilhaDe(L); S.vista = i - 1; mostrar('sReino'); toast(`Construa a ponte na ${ILHAS[i - 1].nome} para seguir!`); return; }
   regenVidas();
   if (S.vidas <= 0) {
     janela(`<div style="display:flex;justify-content:center">${IC.coracao(70)}</div><h3>Sem vidas</h3><p>Uma nova vida chega em <b>${tempoVida()}</b>.</p>
@@ -1260,11 +1329,11 @@ async function vitoria() {
   som('vitoria'); aviso('Fase concluída!');
   const L = faseL, primeira = L === S.prog, sobra = G.moves;
   const est = estrelasFinais(sobra); S.est = S.est || {}; S.est[L] = Math.max(S.est[L] || 0, est);
-  const cristais = (primeira ? 15 + 2 * ilhaDe(L) : 4) + sobra, moedas = primeira ? 25 : 5;
+  const cristais = (primeira ? 18 + 2 * ilhaDe(L) : 4) + sobra, moedas = primeira ? 25 : 5;
   S.cristais += cristais; S.moedas += moedas; S.streak++;
   if (primeira) S.prog = L + 1;
   const fig = figDaFase(L); const falta = fig && !S.figs[fig];
-  S.vista = ilhaDe(Math.min(S.prog, NF - 1)); guardar();
+  S.vista = ilhaAtual(); guardar();
   if (FASES[L].troll) { som('troll-derrotado'); const v = document.querySelector('#castelo .vilaoGrande'); if (v) { const im = v.querySelector('img'); if (im) im.src = IMG('personagens/troll-derrotado'); v.style.transition = 'all .8s 1s'; v.style.opacity = '0'; v.style.transform = 'translateX(-50%) scale(.2) rotate(40deg)'; } }
   for (let i = 0; i < 40 && fx.voos.length; i++) await new Promise(r => setTimeout(r, 50));
   if (sobra > 0) { await new Promise(r => setTimeout(r, 500)); aviso('Festa final!'); som('festa-final'); await G.finale(Math.min(sobra, 15)); }
@@ -1276,7 +1345,7 @@ async function vitoria() {
   janela(`<div class="estGrandes">${estH}</div><p style="margin:0;font-weight:900;color:#55607a">${FASES[L].troll ? 'Você derrotou o Troll das Sombras!' : 'Muito bem!'}</p>
     <div class="premio"><span>${IC.cristal(30)}+${cristais}</span><span>${IC.moeda(30)}+${moedas}</span></div>
     <p style="font-size:13px;margin:0;color:#55607a;font-weight:800">${sobra} jogada${sobra === 1 ? '' : 's'} sobrando viraram cristais para construir a ilha.</p>
-    ${ilhaNova ? `<p style="font-weight:900;color:#1d6b12">Nova ilha liberada: ${ILHAS[ilhaDe(L + 1)].nome}!</p>` : ''}
+    ${ilhaNova ? `<p style="font-weight:900;color:#1d6b12">${ponteFeita(ilhaDe(L)) ? `Nova ilha liberada: ${ILHAS[ilhaDe(L + 1)].nome}!` : `Ilha concluída! Construa a ponte para a ${ILHAS[ilhaDe(L + 1)].nome} e siga viagem.`}</p>` : ''}
     ${falta ? `<div class="sabia"><b>Figurinha ${fig} em jogo!</b>Responda certo a uma pergunta dos simulados para garantir a figurinha desta fase.</div>
     <div class="botoes"><button class="btn" data-a="perg">Responder</button></div>` : `<div class="sabia vitSabia"><b>Você sabia?</b>${F.m}</div>
     <div class="botoes"><button class="btn" data-a="cont">Continuar</button></div>`}`,

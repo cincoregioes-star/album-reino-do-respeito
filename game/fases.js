@@ -16,21 +16,21 @@
 
   const ILHAS = [
     { nome: 'Escola Horizonte Azul', tema: 'O que é bullying na escola', ceu: ['#3aa7f4', '#a6defc'],
-      cons: [['Pátio Acolhedor', '1-patio', 25], ['Biblioteca', '1-biblioteca', 30], ['Mural do Respeito', '1-mural', 40]] },
+      cons: [['Pátio Acolhedor', '1-patio', 20, 'predio'], ['Biblioteca', '1-biblioteca', 25, 'predio'], ['Mural do Respeito', '1-mural', 30, 'predio'], ['Canteiro de Flores', 'decor/canteiro', 10, 'enfeite'], ['Bancos da Conversa', 'decor/bancos', 10, 'enfeite'], ['Estátua da Amizade', 'decor/estatua', 10, 'enfeite'], ['Ponte para a Vila das Diferenças', 'ponte', 10, 'ponte']] },
     { nome: 'Vila das Diferenças', tema: 'Preconceito e exclusão no bairro', ceu: ['#f2a65a', '#ffe0b0'],
-      cons: [['Praça das Culturas', '2-praca', 30], ['Ponto de Ônibus', '2-ponto-onibus', 35], ['Centro Comunitário', '2-centro-comunitario', 45]] },
+      cons: [['Praça das Culturas', '2-praca', 20, 'predio'], ['Ponto de Ônibus', '2-ponto-onibus', 25, 'predio'], ['Centro Comunitário', '2-centro-comunitario', 35, 'predio'], ['Fonte da Paz', 'decor/fonte', 10, 'enfeite'], ['Árvore do Abraço', 'decor/arvore', 10, 'enfeite'], ['Bancos da Conversa', 'decor/bancos', 10, 'enfeite'], ['Ponte para a Arena dos Esportes', 'ponte', 15, 'ponte']] },
     { nome: 'Arena dos Esportes', tema: 'Bullying no esporte', ceu: ['#3a9ff4', '#b7e3ff'],
-      cons: [['Quadra', '3-quadra', 35], ['Vestiário', '3-vestiario', 40], ['Arquibancada', '3-arquibancada', 50]] },
+      cons: [['Quadra', '3-quadra', 25, 'predio'], ['Vestiário', '3-vestiario', 30, 'predio'], ['Arquibancada', '3-arquibancada', 35, 'predio'], ['Estátua da Amizade', 'decor/estatua', 10, 'enfeite'], ['Canteiro de Flores', 'decor/canteiro', 10, 'enfeite'], ['Árvore do Abraço', 'decor/arvore', 10, 'enfeite'], ['Ponte para a Cidade Digital', 'ponte', 15, 'ponte']] },
     { nome: 'Cidade Digital', tema: 'Cyberbullying nas redes e nos grupos', ceu: ['#5a4cc0', '#b5a4ff'],
-      cons: [['Torre de Sinal Seguro', '4-torre-sinal', 40], ['Praça Wi-Fi', '4-praca-wifi', 45], ['Central de Ajuda', '4-central-ajuda', 50]] },
+      cons: [['Torre de Sinal Seguro', '4-torre-sinal', 25, 'predio'], ['Praça Wi-Fi', '4-praca-wifi', 30, 'predio'], ['Central de Ajuda', '4-central-ajuda', 40, 'predio'], ['Bancos da Conversa', 'decor/bancos', 10, 'enfeite'], ['Fonte da Paz', 'decor/fonte', 10, 'enfeite'], ['Canteiro de Flores', 'decor/canteiro', 10, 'enfeite'], ['Ponte para a Torre dos Games', 'ponte', 15, 'ponte']] },
     { nome: 'Torre dos Games', tema: 'Jogos online, perfis falsos e exposição', ceu: ['#3d1f73', '#8a5cff'],
-      cons: [['Arena Gamer', '5-arena-gamer', 40], ['Laboratório de Informática', '5-laboratorio', 50], ['Torre da Privacidade', '5-torre-privacidade', 55]] },
+      cons: [['Arena Gamer', '5-arena-gamer', 30, 'predio'], ['Laboratório de Informática', '5-laboratorio', 35, 'predio'], ['Torre da Privacidade', '5-torre-privacidade', 45, 'predio'], ['Árvore do Abraço', 'decor/arvore', 10, 'enfeite'], ['Estátua da Amizade', 'decor/estatua', 10, 'enfeite'], ['Fonte da Paz', 'decor/fonte', 10, 'enfeite'], ['Ponte para a Vale da Empatia', 'ponte', 15, 'ponte']] },
     { nome: 'Vale da Empatia', tema: 'Sinais de alerta e empatia', ceu: ['#f08fb3', '#ffe0ec'],
-      cons: [['Jardim do Cuidado', '6-jardim', 45], ['Sala de Escuta', '6-sala-escuta', 50], ['Ponte da Amizade', '6-ponte', 55]] },
+      cons: [['Jardim do Cuidado', '6-jardim', 30, 'predio'], ['Sala de Escuta', '6-sala-escuta', 35, 'predio'], ['Ponte da Amizade', '6-ponte', 45, 'predio'], ['Canteiro de Flores', 'decor/canteiro', 10, 'enfeite'], ['Árvore do Abraço', 'decor/arvore', 10, 'enfeite'], ['Bancos da Conversa', 'decor/bancos', 10, 'enfeite'], ['Ponte para a Porto da Proteção', 'ponte', 20, 'ponte']] },
     { nome: 'Porto da Proteção', tema: 'A rede de proteção', ceu: ['#2f8fd8', '#9fd4f7'],
-      cons: [['Farol da Proteção', '7-farol', 50], ['Sala da Coordenação', '7-coordenacao', 55], ['Casa da Família', '7-casa-familia', 60]] },
+      cons: [['Farol da Proteção', '7-farol', 35, 'predio'], ['Sala da Coordenação', '7-coordenacao', 45, 'predio'], ['Casa da Família', '7-casa-familia', 55, 'predio'], ['Fonte da Paz', 'decor/fonte', 15, 'enfeite'], ['Estátua da Amizade', 'decor/estatua', 15, 'enfeite'], ['Canteiro de Flores', 'decor/canteiro', 15, 'enfeite'], ['Ponte para a Castelo do Respeito', 'ponte', 20, 'ponte']] },
     { nome: 'Castelo do Respeito', tema: 'Cultura de paz e a batalha final', ceu: ['#f5a84a', '#ffe3a8'],
-      cons: [['Árvore da Paz', '8-arvore-paz', 55], ['Anfiteatro do Diálogo', '8-anfiteatro', 60], ['Castelo do Respeito', '8-castelo', 70]] }
+      cons: [['Árvore da Paz', '8-arvore-paz', 40, 'predio'], ['Anfiteatro do Diálogo', '8-anfiteatro', 45, 'predio'], ['Castelo do Respeito', '8-castelo', 60, 'predio'], ['Estátua da Amizade', 'decor/estatua', 15, 'enfeite'], ['Fonte da Paz', 'decor/fonte', 15, 'enfeite'], ['Árvore do Abraço', 'decor/arvore', 15, 'enfeite'], ['Coreto do Festival', 'decor/coreto', 25, 'enfeite']] }
   ];
   const QTD = [6, 6, 6, 6, 6, 6, 7, 7];
   const INICIO = QTD.reduce((a, q, i) => (a.push(i ? a[i - 1] + QTD[i - 1] : 0), a), []);
