@@ -774,6 +774,8 @@ const CARTA_CV = (() => {
   return c;
 })();
 const URL_CARTA = CARTA_CV.toDataURL();
+const ILHA_M = [5, 6, 7]; // Vale, Porto, Castelo: masculino
+const artI = (i, f, m) => ILHA_M.includes(i) ? m : f;
 function iconeMeta(g) {
   if (g.t === 'gigante') return `<img src="${IMG('personagens/troll-corpo')}" alt="Troll Gigante" style="object-fit:contain">`;
   if (g.t === 'carta') return `<img src="${URL_CARTA}" alt="Cartas de amizade">`;
@@ -913,7 +915,7 @@ function abrirBau(i) {
   S.bau[i] = 1; S.moedas += 200; S.inv.foguete++; S.inv.dinamite++; S.inv.martelo++;
   const fig = figDoBau(i); const nova = darFigurinha(fig); guardar(); som('bau');
   const F = fig ? figInfo(fig) : null;
-  janela(`<h3>Baú da ${ILHAS[i].nome}</h3><div class="premio"><span>${IC.moeda(30)}+200</span></div><p>+1 Foguete · +1 Dinamite · +1 Martelo</p>
+  janela(`<h3>Baú ${artI(i, 'da', 'do')} ${ILHAS[i].nome}</h3><div class="premio"><span>${IC.moeda(30)}+200</span></div><p>+1 Foguete · +1 Dinamite · +1 Martelo</p>
     ${fig ? `<img class="figGanha" src="${figImg(fig)}" alt="Figurinha ${fig}"><p><b>Figurinha ${fig}: ${F.t}</b>${nova ? '' : ' (você já tinha)'}</p><div class="sabia"><b>Você sabia?</b>${F.m}</div>` : `<p><b>${i === NI - 1 ? 'Você reconstruiu todas as ilhas do Reino do Respeito!' : 'Ilha reconstruída! Siga para a próxima.'}</b></p>`}
     <div class="botoes"><button class="btn" data-a="fechar">Continuar</button></div>`, { rib: 'Baú aberto!', ribCor: 'verde', aoFechar: () => { renderTopo(); renderReino(); } });
   if (fig) som('figurinha');
@@ -938,7 +940,7 @@ function renderMapa() {
       return `<button class="no ${cls} ${troll ? 'troll' : ''} ${FASES[L].dif === 2 ? 'sdif' : FASES[L].dif ? 'dif' : ''}" data-l="${L}" ${L > S.prog || !lib ? 'disabled' : ''} aria-label="Fase ${L + 1}${troll ? ' contra o Troll' : ''}${ne ? `, ${ne} estrela${ne > 1 ? 's' : ''}` : ''}">${L + 1}${estr}</button>`;
     }).join('');
     const lado = i % 2 ? 'dir' : 'esq';
-    const aviso = lib ? '' : S.prog >= INICIO[i] ? `Construa a ponte na ${ILHAS[i - 1].nome}` : `Conclua a ${ILHAS[i - 1].nome}`;
+    const aviso = lib ? '' : S.prog >= INICIO[i] ? `Construa a ponte ${artI(i - 1, 'na', 'no')} ${ILHAS[i - 1].nome}` : `Conclua ${artI(i - 1, 'a', 'o')} ${ILHAS[i - 1].nome}`;
     h += `<section class="secIlha ${lado} ${lib ? '' : 'fechada'}" id="secIlha${i}" style="--c1:${I.ceu[0]}">
       <div class="rotIlha t">${i + 1}. ${I.nome}</div>
       <div class="ilhaMapa" data-ilha="${i}">${ilhaSVG(i, I, S.cons[i], null)}${lib ? '' : `<div class="cadeadoMapa">${IC.cadeado(40)}<span>${aviso}</span></div>`}</div>
@@ -1247,7 +1249,7 @@ function janelaVolume() {
 /* ================= ANTES DA FASE ================= */
 let preSel = {};
 function preFase(L) {
-  if (!ilhaLiberada(ilhaDe(L))) { const i = ilhaDe(L); S.vista = i - 1; mostrar('sReino'); toast(`Construa a ponte na ${ILHAS[i - 1].nome} para seguir!`); return; }
+  if (!ilhaLiberada(ilhaDe(L))) { const i = ilhaDe(L); S.vista = i - 1; mostrar('sReino'); toast(`Construa a ponte ${artI(i - 1, 'na', 'no')} ${ILHAS[i - 1].nome} para seguir!`); return; }
   regenVidas();
   if (S.vidas <= 0) {
     janela(`<div style="display:flex;justify-content:center">${IC.coracao(70)}</div><h3>Sem vidas</h3><p>Uma nova vida chega em <b>${tempoVida()}</b>.</p>
@@ -1889,7 +1891,7 @@ async function vitoria() {
   janela(`<div class="estGrandes">${estH}</div><p style="margin:0;font-weight:900;color:#24365f">${FASES[L].troll ? 'Você derrotou o Troll das Sombras!' : 'Muito bem!'}</p>
     <div class="premio"><span>${IC.cristal(30)}+${cristais}</span><span>${IC.moeda(30)}+${moedas}</span>${chaves ? `<span class="chavesGanhas">${CHAVE(30)}+${chaves}</span>` : ''}</div>${relH}
     <p style="font-size:13px;margin:0;color:#24365f;font-weight:800">${sobra} jogada${sobra === 1 ? '' : 's'} sobrando viraram cristais para construir a ilha.</p>
-    ${ilhaNova ? `<p style="font-weight:900;color:#1d6b12">${ponteFeita(ilhaDe(L)) ? `Nova ilha liberada: ${ILHAS[ilhaDe(L + 1)].nome}!` : `Ilha concluída! Construa a ponte para a ${ILHAS[ilhaDe(L + 1)].nome} e siga viagem.`}</p>` : ''}
+    ${ilhaNova ? `<p style="font-weight:900;color:#1d6b12">${ponteFeita(ilhaDe(L)) ? `Nova ilha liberada: ${ILHAS[ilhaDe(L + 1)].nome}!` : `Ilha concluída! Construa a ponte para ${artI(ilhaDe(L + 1), 'a', 'o')} ${ILHAS[ilhaDe(L + 1)].nome} e siga viagem.`}</p>` : ''}
     ${falta ? `<div class="sabia"><b>Figurinha ${fig} em jogo!</b>Responda certo a uma pergunta dos simulados para garantir a figurinha desta fase.</div>
     <div class="botoes"><button class="btn" data-a="perg">Responder</button></div>` : `<div class="sabia vitSabia"><b>Você sabia?</b>${F.m}</div>
     <div class="botoes"><button class="btn" data-a="cont">Continuar</button>${ALBUM_URL ? '<button class="btn laranja peq" data-a="album">📖 Voltar ao álbum</button>' : ''}</div>`}`,
