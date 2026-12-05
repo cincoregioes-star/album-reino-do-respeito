@@ -472,7 +472,7 @@ img{-webkit-user-drag:none;user-select:none}
   .navIlha{width:min(640px,100%);margin:0 auto}
   .abas{justify-content:center}
   #nav{padding-left:calc(50% - 300px);padding-right:calc(50% - 300px)}
-  #sAbertura{background:url("img/cenas/01-reino.webp") center/cover}
+  #sAbertura{background:url("img/cenas/01-reino.webp") center/cover;justify-content:flex-end}
   #sJogo{background-size:auto 100%!important;background-position:center top!important}
   #sJogo::before{content:"";position:absolute;inset:-30px;background:var(--fundo) center/cover no-repeat;filter:blur(16px) brightness(.85) saturate(1.1);z-index:0}
   #sJogo::after{content:"";position:absolute;top:0;bottom:0;left:50%;width:calc(100vh * 714 / 1280);transform:translateX(-50%);background:var(--fundo) center top/100% 100% no-repeat;z-index:0;box-shadow:0 0 60px rgba(0,0,0,.35)}
@@ -483,7 +483,7 @@ img{-webkit-user-drag:none;user-select:none}
   #castelo{top:var(--hudH);bottom:0}
   #castelo .vilaoGrande{left:max(120px,calc(50% - var(--meia) - 140px));bottom:22%;width:min(240px,calc(50% - var(--meia) - 30px))}
   #heroIlha{display:none}
-  .logo{margin-top:3vh}
+  .logo{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);margin:0;z-index:2}
 
   #historia .quadro > img{object-fit:contain;background:#0b1a3a}
   #historia .texto{padding-left:calc(50% - 320px);padding-right:calc(50% - 320px)}
