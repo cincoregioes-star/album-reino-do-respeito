@@ -353,6 +353,20 @@ img{-webkit-user-drag:none;user-select:none}
 @media (pointer:fine) and (min-aspect-ratio:5/4){
   #app{max-width:none;box-shadow:none}
   #sJogo.comTorres #tabWrap{align-items:flex-end}
+  #hud{position:absolute;left:18px;top:50%;transform:translateY(-50%);width:250px;grid-template-columns:1fr;justify-items:stretch;gap:12px;padding:16px 14px 18px!important;border:4px solid #ffcf3f;border-radius:26px;box-shadow:0 6px 0 #8a5a00,0 14px 24px rgba(0,0,0,.35)}
+  #hud #retrato{justify-self:center;margin-bottom:0;width:110px;height:110px}
+  #hud .painel{min-height:84px}
+  #hud #jog b{font-size:46px}
+  #estBar{grid-column:auto;margin:6px 4px 0}
+  #barra{position:absolute;right:18px;top:50%;transform:translateY(-50%);flex-direction:column;margin:0;padding:14px 12px!important;width:auto;border:4px solid #4e2a0c;border-radius:26px;box-shadow:0 6px 0 #2a1a08,0 14px 24px rgba(0,0,0,.35)}
+  #reforcos{flex-direction:column;gap:12px}
+  #dicaRef{bottom:auto;top:calc(100% + 8px);left:50%;right:auto;transform:translateX(-50%);width:200px}
+  #tabWrap{margin-top:0}
+  #faseTag{top:14px}
+  #trollBar{top:14px;right:120px}
+  #castelo{top:0}
+  #sJogo #castelo .vilaoGrande{left:calc(50% + var(--meia) + 130px)!important;bottom:14%!important;width:min(230px,calc(50% - var(--meia) - 150px))!important}
+
   #hud{padding-left:max(8px,calc(50% - 330px));padding-right:max(8px,calc(50% - 330px))}
   #barra{padding-left:calc(50% - 330px);padding-right:calc(50% - 330px)}
   #topo{padding-left:max(10px,calc(50% - 330px));padding-right:max(10px,calc(50% - 330px))}
@@ -529,9 +543,9 @@ musica.addEventListener('error', () => { if (musicaReserva && musicaAtual !== mu
 function musicaDaFase(L) {
   const i = ilhaDe(L), k = L - INICIO[i];
   if (FASES[L].troll) return ['musica-troll', 'musica-troll'];
-  const ordem = [i, (i + 3) % 8, (i + 5) % 8];
-  const propria = 'musica-ilha-' + (ordem[k % 3] + 1);
-  return k % 2 === 1 ? ['musica-extra-' + (((i * 2 + k) % 8) + 1), propria] : [propria, 'musica-ilha-' + (i + 1)];
+  const propria = 'musica-ilha-' + (i + 1);
+  if (k % 3 === 0) return [propria, propria];
+  return ['musica-extra-' + (((L * 2 + (k % 3 === 2 ? 7 : 0)) % 15) + 1), propria];
 }
 function tocarMusica(n, reserva) {
   musicaReserva = reserva || '';
@@ -776,11 +790,12 @@ function medir() {
   dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   const pc = ehPC() && matchMedia('(min-aspect-ratio:5/4)').matches;
   const comT = !!(G && G.torres && G.torres.length);
-  let livreV = sj.clientHeight - $('hud').offsetHeight - $('barra').offsetHeight - (pc ? 26 : 96);
-  if (comT) livreV = (sj.clientHeight - $('hud').offsetHeight - $('barra').offsetHeight - 24) / (1 + 3.9 / 8.5);
-  const lado = Math.max(220, Math.min(sj.clientWidth - 10, livreV, 600));
+  const ocup = pc ? 0 : $('hud').offsetHeight + $('barra').offsetHeight;
+  let livreV = sj.clientHeight - ocup - (pc ? 30 : 96);
+  if (comT) livreV = (sj.clientHeight - ocup - 24) / (1 + 3.9 / 8.5);
+  const lado = Math.max(220, Math.min(pc ? sj.clientWidth - 600 : sj.clientWidth - 10, livreV, pc ? 900 : 600));
   cel = Math.floor(lado / 8.5); PAD = Math.round(cel * .25); W = cel * 8; Hh = cel * 8;
-  sj.style.setProperty('--hudH', $('hud').offsetHeight + 'px'); sj.style.setProperty('--meia', Math.round(W / 2 + PAD) + 'px');
+  sj.style.setProperty('--hudH', (pc ? 0 : $('hud').offsetHeight) + 'px'); sj.style.setProperty('--meia', Math.round(W / 2 + PAD) + 'px');
   const tw = W + PAD * 2, th = Hh + PAD * 2;
   cv.style.width = tw + 'px'; cv.style.height = th + 'px';
   cv.width = Math.round(tw * dpr); cv.height = Math.round(th * dpr);
