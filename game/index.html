@@ -855,7 +855,7 @@ function torreAtingida(t) {
   el.classList.remove('batida'); void el.offsetWidth; el.classList.add('batida');
   som('caixa');
   if (t.mostra <= 0 && !el.classList.contains('caiu')) {
-    el.classList.add('caiu'); som('bomba'); tremor = agora(); tremorF = 4;
+    el.classList.add('caiu'); som('torre-caindo'); tremor = agora(); tremorF = 4;
     if (t.quem) {
       const d = document.createElement('div'); d.className = 'livre';
       d.innerHTML = `<b>${NOMES_AMIGO[t.quem]} livre!</b><img src="${IMG('personagens/' + ARQ_AMIGO[t.quem])}" alt="">`;
