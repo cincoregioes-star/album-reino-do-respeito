@@ -50,6 +50,7 @@ img{-webkit-user-drag:none;user-select:none}
 @keyframes zoomLento{from{transform:scale(1.12)}to{transform:scale(1)}}
 #historia .texto{background:var(--papel);border-top:4px solid #c98a00;padding:16px 18px max(18px,env(safe-area-inset-bottom));text-align:center}
 #historia .texto p{margin:0 0 12px;font-size:17px;font-weight:800;line-height:1.4}
+#historia .hAlbum{right:auto;left:12px}
 #historia .pulo{position:absolute;right:12px;top:max(12px,env(safe-area-inset-top));z-index:2;border:2px solid #fff;border-radius:14px;background:rgba(0,0,0,.45);color:#fff;font-weight:900;padding:6px 14px;min-height:40px}
 #historia .quadro .pers{position:absolute;bottom:3%;height:60%;max-height:520px;width:auto;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 8px 10px rgba(0,0,0,.45)) brightness(.8);transition:filter .3s,transform .3s;animation:none!important;top:auto;right:auto}
 #historia .quadro .pers.fala{filter:drop-shadow(0 8px 10px rgba(0,0,0,.45));transform:translateX(-50%) scale(1.05)}
@@ -96,10 +97,14 @@ img{-webkit-user-drag:none;user-select:none}
 .pill{display:flex;align-items:center;gap:6px;background:rgba(18,40,90,.72);border:2px solid rgba(255,255,255,.55);border-radius:30px;padding:3px 12px 3px 4px;color:#fff;font-family:"Lilita One";font-size:19px;min-height:38px}
 .pill small{font-family:Nunito;font-weight:900;font-size:12px;opacity:.9;margin-left:2px}
 .pill svg,.pill img{flex:none}
+#btAlbumTopo{margin-left:auto;display:flex;align-items:center;gap:4px;height:44px;padding:0 12px;border-radius:22px;border:2px solid #ffcf3f;background:linear-gradient(#7cc4ff,#1f5fbf);color:#fff;font-family:"Lilita One";font-size:16px;box-shadow:0 3px 0 #123c80}
+#btAlbumTopo + #btConfig{margin-left:6px}
+@media (max-width:440px){#btAlbumTopo span{display:none}#btAlbumTopo{padding:0 10px;font-size:20px}.pill small{display:none}}
 #btConfig{margin-left:auto;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(18,40,90,.72);display:grid;place-items:center}
 </style>
 <div id="topo">
   <div class="pill" id="pVidas"></div><div class="pill" id="pMoedas"></div><div class="pill" id="pCristais"></div>
+  <button id="btAlbumTopo" aria-label="Voltar ao álbum" style="display:none">📖<span>Álbum</span></button>
   <button id="btConfig" aria-label="Configurações"></button>
 </div>
 
@@ -163,6 +168,28 @@ img{-webkit-user-drag:none;user-select:none}
 #tarefas{max-height:42vh;overflow-y:auto}
 .tarefa.ponteT{background:linear-gradient(90deg,#fff1c2,transparent);border-radius:10px}
 .tarefa.feitasT .nm{font-size:13px;color:#1d6b12}
+/* painel de tarefas no estilo do jogo: painel azul, cartões de pergaminho, selos de estrela */
+#tarefas{background:linear-gradient(#3f86e8,#1f5fbf 40%,#163f86);border:4px solid #ffcf3f;border-radius:22px;box-shadow:0 6px 0 #8a5a00,0 12px 20px rgba(0,30,80,.35),inset 0 2px 0 rgba(255,255,255,.35);padding:8px;gap:7px;scrollbar-width:thin;scrollbar-color:#ffcf3f transparent}
+.tarefa{position:relative;background:linear-gradient(#fffdf5,#f6e3b8);border:2px solid #c98a00;border-radius:16px;padding:6px 8px 6px 6px;box-shadow:0 3px 0 #8a5a00,inset 0 2px 0 #fff;min-height:58px;gap:10px}
+.tarefa > .miniImg,.tarefa > .icImg{width:52px!important;height:52px!important;border-radius:50%;background:radial-gradient(circle at 50% 40%,#ffffff,#cfe9ff 60%,#8cc4f2);border:3px solid #fff;box-shadow:0 0 0 2px #2f86e8,0 3px 6px rgba(0,0,0,.25);padding:3px}
+.tarefa .nm{font-family:"Lilita One",Nunito,sans-serif;font-weight:400;font-size:16.5px;color:#3a2400;letter-spacing:.2px}
+.tarefa .nm small{display:flex;gap:5px;flex-wrap:wrap;margin-top:2px;font-family:Nunito,sans-serif}
+.chip{display:inline-flex;align-items:center;gap:2px;border-radius:10px;padding:0 8px;font-size:11.5px;font-weight:900;line-height:18px;color:#fff;border:2px solid rgba(0,0,0,.18)}
+.chip.xp{background:linear-gradient(#ffe14d,#f5a400);color:#6a3d00;border-color:#b86f00}
+.chip.tp-predio{background:linear-gradient(#ff8fa3,#e8435f)}.chip.tp-enfeite{background:linear-gradient(#a6e87a,#3fae2a)}.chip.tp-ponte{background:linear-gradient(#ffb15a,#e8740c)}
+.chip.ok{background:linear-gradient(#8bf06a,#2fa51e)}
+.tarefa .btn.peq{min-width:72px;min-height:42px;font-size:18px;border-radius:14px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.tarefa.ponteT{background:linear-gradient(#fff4c8,#ffd27a);border-color:#e8740c;box-shadow:0 3px 0 #8a4200,0 0 12px rgba(255,190,60,.8),inset 0 2px 0 #fff}
+.tarefa.ponteT > .miniImg{box-shadow:0 0 0 2px #e8740c,0 3px 6px rgba(0,0,0,.25)}
+.tarefa.feitasT{background:linear-gradient(#e9ffd9,#c6efaa);border-color:#2fa51e;box-shadow:0 3px 0 #1d6b12;min-height:40px}
+.tarefa.feitasT .nm{font-size:14.5px;color:#145a0c}
+.tarefa.bauT{background:linear-gradient(#ffe9c2,#f4c27a);border-color:#8a4a00}
+.titReino{background:linear-gradient(90deg,#7b4dff,#4a2bb8);border:2px solid #2a0d61;border-radius:16px;padding:6px 10px;margin-bottom:2px;box-shadow:0 3px 0 #2a0d61;border-bottom:2px solid #2a0d61}
+.titReino .estR{font-size:36px;color:#ffd23f;text-shadow:0 2px 0 #8a5a00,0 0 10px rgba(255,230,120,.8)}
+.titReino b{font-family:"Lilita One",sans-serif;font-weight:400;font-size:18px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.titReino small{color:#e6dcff}
+.titReino i{height:10px;background:#2a0d61;border:1px solid rgba(255,255,255,.4)}
+.titReino em{background:linear-gradient(90deg,#fff3a0,#ffc21a,#f59a1b)}
 .trancada{position:absolute;inset:0;border-radius:20px;background:rgba(20,30,60,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;text-align:center;gap:6px;padding:12px}
 </style>
 <section id="sMapa" class="tela"><div id="listaIlhas"></div></section>
@@ -265,6 +292,7 @@ img{-webkit-user-drag:none;user-select:none}
 .ref.sel{background:linear-gradient(#fff3a0,#f5b400);border-color:#7a4a00;box-shadow:0 0 0 4px #fff,0 4px 0 #2a1a08;animation:pulso .8s infinite}
 .ref .q{position:absolute;right:-7px;bottom:-7px;min-width:26px;height:26px;border-radius:13px;background:linear-gradient(#ff6b81,#d8163f);border:2px solid #fff;color:#fff;font-family:"Lilita One";font-size:15px;display:grid;place-items:center;padding:0 4px}
 .ref .q.mais{background:linear-gradient(#8bf06a,#2fa51e)}
+#btSair{width:50px;height:50px;border-radius:50%;border:3px solid #ffcf3f;background:radial-gradient(circle at 35% 30%,#ff8fa3,#d8163f);box-shadow:0 4px 0 #2a1a08;color:#fff;font-size:24px;font-weight:900;display:grid;place-items:center;flex:none}
 #btPausa{width:50px;height:50px;border-radius:50%;border:3px solid #ffcf3f;background:radial-gradient(circle at 35% 30%,#5aa0ff,#1f4fa8);box-shadow:0 4px 0 #2a1a08;display:grid;place-items:center}
 #dicaRef{position:absolute;left:0;right:0;bottom:calc(100% + 6px);text-align:center;color:#fff;font-weight:900;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #fxTop{position:absolute;inset:0;pointer-events:none;z-index:6}
@@ -329,7 +357,7 @@ img{-webkit-user-drag:none;user-select:none}
   <div id="palco"><div id="castelo"></div><div id="faseTag"></div>
     <div id="trollBar"><div class="hp"><div class="nm"><span>Troll das Sombras</span><span id="trollNum"></span></div><div class="barra"><i id="trollHp"></i></div><div class="fr" id="trollFraco"></div></div></div></div>
   <div id="tabWrap"><canvas id="tab"></canvas></div>
-  <div id="barra"><div id="dicaRef"></div><div id="reforcos"></div><button id="btPausa" aria-label="Pausar"></button></div>
+  <div id="barra"><div id="dicaRef"></div><button id="btSair" aria-label="Sair da fase">✕</button><div id="reforcos"></div><button id="btPausa" aria-label="Pausar"></button></div>
   <div id="torres"></div>
   <canvas id="fxTop"></canvas>
   <div id="aviso"></div>
@@ -432,7 +460,9 @@ img{-webkit-user-drag:none;user-select:none}
   #cena{min-height:90px}
   #tarefas{padding:5px 8px;gap:2px}
   .tarefa{min-height:34px;gap:6px}
-  .tarefa .miniImg,.tarefa .icImg{width:32px!important;height:32px!important}
+  .tarefa > .miniImg,.tarefa > .icImg{width:40px!important;height:40px!important}
+  .tarefa{min-height:46px;padding:4px 6px}
+  .tarefa .nm{font-size:14.5px}
   .tarefa .nm{font-size:13.5px}.tarefa .nm small{font-size:11.5px}
   .tarefa .btn.peq{min-height:32px;font-size:15px;padding:3px 10px}
   #btFase{margin-top:8px;min-height:50px;font-size:24px}
@@ -479,7 +509,7 @@ img{-webkit-user-drag:none;user-select:none}
 }
 </style>
 <div id="modal"><div class="card" id="mCard"></div></div>
-<div id="historia" role="dialog" aria-label="História"><button class="pulo" id="hPular">Pular</button><div class="quadro" id="hQuadro"></div><div class="texto"><div class="pontos" id="hPontos"></div><p id="hTexto"></p><button class="btn" id="hBtn" style="width:min(300px,90%)">Continuar</button></div></div>
+<div id="historia" role="dialog" aria-label="História"><button class="pulo" id="hPular">Pular</button><button class="pulo hAlbum" id="hAlbum" style="display:none">📖 Álbum</button><div class="quadro" id="hQuadro"></div><div class="texto"><div class="pontos" id="hPontos"></div><p id="hTexto"></p><button class="btn" id="hBtn" style="width:min(300px,90%)">Continuar</button></div></div>
 <div id="toast"></div>
 </div>
 
@@ -493,6 +523,7 @@ img{-webkit-user-drag:none;user-select:none}
 /* ================= CONFIGURAÇÃO ================= */
 const BASE_FIG = window.RR_FIG_BASE || '../figurinhas/';
 const BASE_AUD = window.RR_AUDIO_BASE || 'audio/';
+const ALBUM_URL = window.RR_ALBUM_URL || '../index.html';
 const ALBUM_KEY = 'album_reino_respeito_50_v1';
 const SAVE_KEY = 'rr_album_game_v1';
 const FIGS = [{"n": 1, "t": "Primeiro dia", "p": 1, "m": "A escola assume publicamente o compromisso de ser um lugar seguro, onde ninguém é humilhado, ameaçado ou excluído.", "r": "O que faz você se sentir seguro(a) na sua escola, e o que ainda precisa melhorar?"}, {"n": 2, "t": "Não é brincadeira", "p": 1, "m": "Uma brincadeira só é brincadeira quando todos se divertem. Se alguém se sente humilhado, com medo ou excluído, é violência.", "r": "Você já viu uma \"brincadeira\" em que só um lado estava rindo? O que poderia ter sido feito?"}, {"n": 3, "t": "Todo dia de novo", "p": 1, "m": "O bullying é marcado pela repetição: a mesma pessoa é alvo de ataques intencionais, dia após dia.", "r": "Por que a repetição torna o bullying tão grave, mesmo quando cada ataque parece \"pequeno\"?"}, {"n": 4, "t": "Mais forte contra mais fraco", "p": 1, "m": "No bullying, quem agride usa alguma vantagem: força física, número de pessoas, popularidade ou poder sobre o grupo.", "r": "Que tipo de \"poder\" você percebe nas situações de bullying que já viu?"}, {"n": 5, "t": "A plateia", "p": 1, "m": "O bullying envolve quem agride, quem é alvo e quem assiste. O espectador tem um papel enorme: pode alimentar ou interromper a violência.", "r": "Em uma situação de bullying, qual atitude de quem assiste ajudaria mais a vítima?"}, {"n": 6, "t": "O Troll das Sombras", "p": 1, "m": "Respeitar não é concordar com tudo nem gostar de todo mundo. É reconhecer que cada pessoa tem direito à dignidade.", "r": "Como você demonstra respeito por alguém de quem você não é amigo(a)?"}, {"n": 7, "t": "Apelidos na praça", "p": 2, "m": "Apelidos maldosos, xingamentos e piadas repetidas ferem tanto quanto um empurrão, mesmo sem deixar marcas visíveis.", "r": "Qual apelido \"comum\" na escola pode estar machucando alguém sem que a turma perceba?"}, {"n": 8, "t": "O ônibus escolar", "p": 2, "m": "Negar um lugar, virar as costas e fingir que a pessoa não existe também machuca. Acolher é um gesto simples que muda o dia de alguém.", "r": "O que você pode fazer quando percebe que um colega está sempre sozinho?"}, {"n": 9, "t": "Fora da festa", "p": 2, "m": "Deixar alguém sempre de fora, combinar de não falar com a pessoa e espalhar boatos também é bullying.", "r": "Na hora de formar grupos, como garantir que ninguém fique sempre sobrando?"}, {"n": 10, "t": "Sotaque não é defeito", "p": 2, "m": "Cada pessoa é única no jeito de ser, de aprender, de falar e de se vestir. A diferença é o que torna a turma rica.", "r": "Qual característica sua já foi alvo de comentário e hoje você enxerga como uma qualidade?"}, {"n": 11, "t": "Preconceito não é piada", "p": 2, "m": "Quando o bullying ataca a cor da pele, a deficiência, o corpo, a religião, a origem ou a orientação de alguém, ele também é discriminação.", "r": "Que \"piadas\" circulam na escola que, na verdade, carregam preconceito?"}, {"n": 12, "t": "Piadas que ferem", "p": 2, "m": "Dá para ser engraçado sem humilhar ninguém. Quando a graça depende de diminuir alguém, a piada vira agressão.", "r": "Que tipo de humor deixa todo mundo rindo junto, sem ninguém sair machucado?"}, {"n": 13, "t": "O último escolhido", "p": 3, "m": "Ser sempre o último escolhido, sob risadas, é uma forma de exclusão. No time, todo mundo tem algo a contribuir.", "r": "Como formar times de um jeito que ninguém se sinta humilhado?"}, {"n": 14, "t": "Xingamentos na arquibancada", "p": 3, "m": "Torcer é apoiar o seu time, não ofender o outro. Xingamentos da torcida contra um jogador também são violência.", "r": "Que gritos de torcida animam o time sem ofender ninguém?"}, {"n": 15, "t": "O vestiário", "p": 3, "m": "Esconder, quebrar, rabiscar ou tomar os objetos de alguém repetidamente é bullying material.", "r": "Por que mexer nas coisas de alguém de propósito pode virar uma forma de humilhação?"}, {"n": 16, "t": "Menina joga, sim", "p": 3, "m": "Esporte é para todo mundo. Dizer que alguém não pode jogar \"porque é menina\" é preconceito e exclusão.", "r": "Você já viu alguém ser impedido de participar de algo por causa do gênero? O que poderia ser feito?"}, {"n": 17, "t": "Espírito esportivo", "p": 3, "m": "Davi entrou no time e defendeu o Rafa. Ganhar humilhando não é vitória: espírito esportivo é respeitar colegas e adversários.", "r": "Qual atitude de jogo limpo você já viu e admirou?"}, {"n": 18, "t": "O Troll da arquibancada", "p": 3, "m": "O Troll quer transformar o jogo numa guerra. No esporte, rival não é inimigo: depois do apito, todos continuam colegas.", "r": "Como a sua turma pode torcer com alegria sem transformar o jogo numa briga?"}, {"n": 19, "t": "Mensagens de madrugada", "p": 4, "m": "O cyberbullying é a intimidação feita pelo celular, redes sociais, jogos on-line e grupos de mensagens.", "r": "Por que o cyberbullying pode parecer \"sem fim\" para quem sofre?"}, {"n": 20, "t": "O grupo da turma", "p": 4, "m": "Criar grupos para zombar de alguém, remover a pessoa de propósito ou encher o grupo de figurinhas ofensivas também é cyberbullying.", "r": "O que você pode fazer quando um grupo da turma começa a atacar alguém?"}, {"n": 21, "t": "Figurinha de deboche", "p": 4, "m": "Filmar, fotografar ou criar montagens e memes de alguém sem permissão para ridicularizar é cyberbullying.", "r": "Antes de compartilhar o vídeo de um colega, que perguntas você deveria fazer a si mesmo(a)?"}, {"n": 22, "t": "Comentários de ódio", "p": 4, "m": "Comentários cruéis numa postagem não são \"opinião\": são ataques. Quando muita gente comenta junto, a dor de quem é alvo se multiplica.", "r": "O que você pode escrever para apoiar alguém que está recebendo comentários de ódio?"}, {"n": 23, "t": "Não compartilhe", "p": 4, "m": "Antes de postar, comentar ou encaminhar, pergunte: é verdade? É gentil? É necessário? Eu gostaria que fizessem isso comigo?", "r": "Qual destas perguntas você vai usar antes de postar a partir de hoje?"}, {"n": 24, "t": "O Troll das notificações", "p": 4, "m": "Tudo o que é postado pode ser copiado, salvo e compartilhado. Apagar depois não desfaz o estrago.", "r": "Que tipo de postagem você não gostaria que aparecesse sobre você daqui a 10 anos?"}, {"n": 25, "t": "Xingamentos na partida", "p": 5, "m": "Errar uma jogada faz parte do jogo. Xingar e humilhar quem erra, no chat ou na voz, é cyberbullying.", "r": "Como você reage quando alguém da sua equipe erra numa partida?"}, {"n": 26, "t": "Expulso da equipe", "p": 5, "m": "Tirar alguém do grupo ou da equipe de propósito, só para humilhar, é exclusão, mesmo que aconteça dentro de um jogo.", "r": "O que você faria se visse um colega sendo expulso da equipe só para ser humilhado?"}, {"n": 27, "t": "Perfil falso", "p": 5, "m": "Criar perfis falsos para se passar por alguém ou para atacar escondido é uma forma grave de cyberbullying.", "r": "Por que alguém se esconde atrás de um perfil falso para agredir?"}, {"n": 28, "t": "Senha é segredo", "p": 5, "m": "Senha não se empresta, nem para o melhor amigo. Com a sua senha, alguém pode postar ofensas em seu nome.", "r": "Suas senhas são fortes e só você sabe? O que pode melhorar?"}, {"n": 29, "t": "Vídeo sem permissão", "p": 5, "m": "Filmar alguém num momento constrangedor e espalhar o vídeo sem permissão viola o direito à imagem e pode ser crime.", "r": "Antes de filmar ou compartilhar um colega, que pergunta você deveria fazer a ele?"}, {"n": 30, "t": "O perfil falso do Léo", "p": 5, "m": "Ser vítima de um perfil falso não é culpa sua. Guarde provas, denuncie o perfil na plataforma e conte a um adulto de confiança.", "r": "Por que é tão importante não enfrentar um ataque online sozinho?"}, {"n": 31, "t": "Léo se isola", "p": 6, "m": "Isolamento, mudança de humor, falta de apetite, desculpas para não ir à escola e objetos sumindo podem ser sinais de bullying.", "r": "Quais mudanças em um colega fariam você perguntar: \"Está tudo bem com você?\""}, {"n": 32, "t": "Medo de ir à escola", "p": 6, "m": "Muitas vítimas passam a faltar, chegar atrasadas ou inventar dores para evitar o lugar onde são agredidas.", "r": "O que a escola pode fazer para que um estudante volte a se sentir seguro ao entrar pelo portão?"}, {"n": 33, "t": "Os amigos percebem", "p": 6, "m": "Empatia é tentar sentir como o outro se sente. Quem pratica empatia pensa duas vezes antes de rir, julgar ou compartilhar.", "r": "Lembre-se de um momento em que você se sentiu excluído(a). Como gostaria de ter sido tratado(a)?"}, {"n": 34, "t": "A conversa com a avó", "p": 6, "m": "A família ajuda quando escuta sem julgar, observa mudanças, acompanha o uso do celular e procura a escola.", "r": "O que facilitaria você contar em casa que algo ruim está acontecendo na escola?"}, {"n": 35, "t": "Pedir ajuda é coragem", "p": 6, "m": "Contar a um professor, coordenador, familiar ou outro adulto de confiança é o caminho mais seguro para interromper o bullying.", "r": "Quem são os adultos da escola com quem você se sente à vontade para conversar?"}, {"n": 36, "t": "O Troll do Silêncio", "p": 6, "m": "O bullying cresce quando ninguém fala nada. Contar o que está acontecendo, para um amigo ou um adulto, é o começo da solução.", "r": "Com quem você conversaria se estivesse passando por algo difícil?"}, {"n": 37, "t": "Guardar provas", "p": 7, "m": "No cyberbullying: não responda ao agressor, faça prints com data, bloqueie, denuncie na plataforma e mostre a um adulto.", "r": "Por que responder a um ataque on-line com outro ataque costuma piorar a situação?"}, {"n": 38, "t": "Bloquear e denunciar", "p": 7, "m": "Toda rede social tem um botão de denúncia. Bloquear protege você; denunciar ajuda a parar o ataque contra outras pessoas.", "r": "Você sabe onde fica o botão de denúncia nas redes e nos jogos que usa?"}, {"n": 39, "t": "A escola age", "p": 7, "m": "Professores podem mediar conflitos, ouvir os envolvidos e transformar a situação em aprendizagem para toda a turma.", "r": "Como uma conversa mediada pode ajudar quem agrediu a entender o impacto do que fez?"}, {"n": 40, "t": "Família junto", "p": 7, "m": "Quando a família e a escola conversam e fazem um plano juntas, quem sofre bullying fica mais protegido.", "r": "O que facilitaria a conversa entre a sua família e a sua escola?"}, {"n": 41, "t": "Conselho Tutelar", "p": 7, "m": "Situações graves podem ser comunicadas à escola, ao Conselho Tutelar, ao Disque 100 e, no caso de crimes on-line, à Central de Denúncias da SaferNet.", "r": "Você sabe quais canais de ajuda existem na sua cidade e na sua escola?"}, {"n": 42, "t": "Bullying é crime", "p": 7, "m": "Desde 2024, a Lei 14.811 incluiu o bullying e o cyberbullying no Código Penal (art. 146-A). A lei existe para proteger, e a escola continua sendo o primeiro lugar para resolver.", "r": "Por que você acha que o cyberbullying tem uma pena maior do que o bullying presencial?"}, {"n": 43, "t": "O Troll do Porto", "p": 7, "m": "Com colegas, família, escola e canais de denúncia unidos, o Troll perde força. A rede de proteção funciona quando cada um faz a sua parte.", "r": "Quem faz parte da sua rede de proteção?"}, {"n": 44, "t": "Círculo de diálogo", "p": 8, "m": "Rodas de conversa e práticas restaurativas ajudam a turma a falar sobre conflitos, reparar danos e reconstruir a convivência.", "r": "Que assunto a sua turma precisaria conversar numa roda de diálogo?"}, {"n": 45, "t": "Combinados de convivência", "p": 8, "m": "Regras criadas pela própria turma, como não usar apelidos ofensivos e não compartilhar imagens sem permissão, são mais respeitadas.", "r": "Que combinado você proporia para a sua turma contra o bullying e o cyberbullying?"}, {"n": 46, "t": "Campanha dos estudantes", "p": 8, "m": "Estudantes podem liderar campanhas, criar conteúdos, acolher novatos e ser referência de respeito na escola.", "r": "Que ação você e seus colegas poderiam liderar para combater o bullying?"}, {"n": 47, "t": "Cidadania digital", "p": 8, "m": "Ser cidadão digital é usar a internet com ética: respeitar, proteger dados, checar informações e defender quem é atacado.", "r": "Como você pode usar as redes para apoiar alguém em vez de atacar?"}, {"n": 48, "t": "Trolinhos em fuga", "p": 8, "m": "Fofoca e boato ferem e se espalham rápido. Quando um boato chega até você, ele pode parar em você.", "r": "O que você faz quando recebe uma fofoca sobre um colega?"}, {"n": 49, "t": "O portão do castelo", "p": 8, "m": "Uma escola sem bullying é construída todos os dias por estudantes, professores, gestão, funcionários e famílias.", "r": "Qual é a sua parte no compromisso de uma escola sem bullying?"}, {"n": 50, "t": "O Grande Troll das Sombras", "p": 8, "m": "Cultura de paz é escolher o diálogo, o respeito e a solidariedade, dentro e fora da escola, no mundo real e no digital.", "r": "Que gesto de paz você vai praticar ainda hoje?"}];
@@ -693,13 +724,14 @@ function renderReino() {
     if (pronto && !ponte) return;
     const mini = predio(pronto || c[3] !== 'predio' ? c[1] : 'construcao', 44);
     const xp = XP_TIPO[c[3]];
-    const info = pronto ? 'Pronta! A próxima ilha está liberada.' : ponte ? `Libera a próxima ilha · +${xp} ★` : `${c[3] === 'enfeite' ? 'Enfeite' : 'Prédio'} · +${xp} ★`;
-    h += `<div class="tarefa ${ponte ? 'ponteT' : ''}">${mini}<div class="nm">${c[0]}<small>${info}</small></div>${pronto ? IC.check(32) : `<button class="btn peq ${S.cristais >= c[2] ? '' : 'cinza'}" data-k="${k}">${IC.cristal(18)} ${c[2]}</button>`}</div>`;
+    const tipo = { predio: 'Prédio', enfeite: 'Enfeite', ponte: 'Libera a próxima ilha' }[c[3]];
+    const info = pronto ? `<span class="chip ok">Pronta! Ilha liberada</span>` : `<span class="chip tp-${c[3]}">${tipo}</span><span class="chip xp">+${xp} ★</span>`;
+    h += `<div class="tarefa ${ponte ? 'ponteT' : ''}">${mini}<div class="nm">${c[0]}<small>${info}</small></div>${pronto ? IC.check(34) : `<button class="btn peq ${S.cristais >= c[2] ? 'laranja' : 'cinza'}" data-k="${k}">${IC.cristal(20)}${c[2]}</button>`}</div>`;
   });
   if (feitasT) h += `<div class="tarefa feitasT">${IC.check(28)}<div class="nm">${feitasT} de ${I.cons.length} tarefas prontas</div></div>`;
   const fig = figDoBau(i);
   const pode = S.cons[i].every(Boolean) && ilhaCompleta(i);
-  h += `<div class="tarefa">${IC.bau(44)}<div class="nm">Baú da ilha<small>${S.bau[i] ? 'Aberto!' : `Fases ${feitas}/${QTD[i]} · tarefas ${feitasT}/${I.cons.length}${fig ? ' · tem figurinha!' : ''}`}</small></div>${S.bau[i] ? IC.check(32) : `<button class="btn peq laranja" data-bau="1" ${pode ? '' : 'disabled'}>Abrir</button>`}</div>`;
+  h += `<div class="tarefa bauT">${IC.bau(44)}<div class="nm">Baú da ilha<small>${S.bau[i] ? 'Aberto!' : `Fases ${feitas}/${QTD[i]} · tarefas ${feitasT}/${I.cons.length}${fig ? ' · tem figurinha!' : ''}`}</small></div>${S.bau[i] ? IC.check(32) : `<button class="btn peq laranja" data-bau="1" ${pode ? '' : 'disabled'}>Abrir</button>`}</div>`;
   $('tarefas').innerHTML = h;
   const iProx = ilhaDe(Math.min(S.prog, NF - 1));
   $('btFase').textContent = S.prog >= NF ? 'Jogo concluído!' : !ilhaLiberada(iProx) ? 'Construa a ponte' : `Fase ${S.prog + 1}`;
@@ -1111,6 +1143,17 @@ $('btPausa').onclick = () => {
     } });
 };
 
+$('btSair').onclick = () => {
+  som('click');
+  janela(`<p style="font-weight:900;margin-top:0">Quer sair desta fase?</p><p style="font-size:14px">Se sair agora, você perde 1 vida. Seu progresso no reino e no álbum continua salvo.</p>
+    <div class="botoes"><button class="btn" data-a="fechar">Continuar jogando</button><button class="btn azul peq" data-a="reino">Voltar ao reino</button>${ALBUM_URL ? '<button class="btn laranja peq" data-a="album">📖 Voltar ao álbum</button>' : ''}</div>`,
+    { rib: 'Sair', acao: a => {
+      if (a === 'reino') { perderVida(); fecharJanela(); G = null; mostrar('sReino'); }
+      else if (a === 'album') { perderVida(); guardar(); location.href = ALBUM_URL; }
+    } });
+};
+if (ALBUM_URL) { $('btAlbumTopo').style.display = ''; $('btAlbumTopo').onclick = () => { som('click'); guardar(); location.href = ALBUM_URL; }; }
+
 /* ----- entrada ----- */
 function celulaEm(ev) {
   const r = cv.getBoundingClientRect();
@@ -1357,8 +1400,8 @@ async function vitoria() {
     ${ilhaNova ? `<p style="font-weight:900;color:#1d6b12">${ponteFeita(ilhaDe(L)) ? `Nova ilha liberada: ${ILHAS[ilhaDe(L + 1)].nome}!` : `Ilha concluída! Construa a ponte para a ${ILHAS[ilhaDe(L + 1)].nome} e siga viagem.`}</p>` : ''}
     ${falta ? `<div class="sabia"><b>Figurinha ${fig} em jogo!</b>Responda certo a uma pergunta dos simulados para garantir a figurinha desta fase.</div>
     <div class="botoes"><button class="btn" data-a="perg">Responder</button></div>` : `<div class="sabia vitSabia"><b>Você sabia?</b>${F.m}</div>
-    <div class="botoes"><button class="btn" data-a="cont">Continuar</button></div>`}`,
-    { rib: 'Vitória!', ribCor: 'verde', fechar: false, acao: a => { if (a === 'cont') depoisDaVitoria(L, primeira); else if (a === 'perg') pergunta(L, primeira, 0); } });
+    <div class="botoes"><button class="btn" data-a="cont">Continuar</button>${ALBUM_URL ? '<button class="btn laranja peq" data-a="album">📖 Voltar ao álbum</button>' : ''}</div>`}`,
+    { rib: 'Vitória!', ribCor: 'verde', fechar: false, acao: a => { if (a === 'cont') depoisDaVitoria(L, primeira); else if (a === 'perg') pergunta(L, primeira, 0); else if (a === 'album') { guardar(); location.href = ALBUM_URL; } } });
 }
 function depoisDaVitoria(L, primeira) {
   fecharJanela(); G = null; mostrar('sReino');
@@ -1381,8 +1424,8 @@ function pergunta(L, primeira, tent) {
         if (ok) {
           som('acerto'); const nova = darFigurinha(fig); const F = figInfo(fig);
           setTimeout(() => {
-            janela(`<img class="figGanha" src="${figImg(fig)}" alt="Figurinha ${fig}"><p><b>${nova ? 'Nova figurinha' : 'Figurinha'} ${fig}: ${F.t}</b></p><div class="sabia vitSabia"><b>Você sabia?</b>${F.m}</div><div class="botoes"><button class="btn" data-a="cont">Continuar</button></div>`,
-              { rib: 'Resposta certa!', ribCor: 'verde', fechar: false, acao: a2 => { if (a2 === 'cont') depoisDaVitoria(L, primeira); } });
+            janela(`<img class="figGanha" src="${figImg(fig)}" alt="Figurinha ${fig}"><p><b>${nova ? 'Nova figurinha' : 'Figurinha'} ${fig}: ${F.t}</b></p><div class="sabia vitSabia"><b>Você sabia?</b>${F.m}</div><div class="botoes"><button class="btn" data-a="cont">Continuar</button>${ALBUM_URL ? '<button class="btn laranja peq" data-a="album">📖 Colar no álbum</button>' : ''}</div>`,
+              { rib: 'Resposta certa!', ribCor: 'verde', fechar: false, acao: a2 => { if (a2 === 'cont') depoisDaVitoria(L, primeira); else if (a2 === 'album') { guardar(); location.href = ALBUM_URL; } } });
             som('figurinha');
           }, 900);
         } else {
@@ -1407,8 +1450,8 @@ function semJogadas() {
 function derrota() {
   const L = faseL; G = null;
   janela(`<div style="display:flex;justify-content:center">${IC.coracao(64)}</div><p>Você perdeu uma vida. Restam <b>${S.vidas}</b>.</p><p>Toda pessoa merece uma nova chance. Tente de novo!</p>
-    <div class="botoes"><button class="btn" data-a="de-novo" ${S.vidas > 0 ? '' : 'disabled'}>Tentar de novo</button><button class="btn azul peq" data-a="voltar">Voltar ao reino</button></div>`,
-    { rib: 'Fim da fase', fechar: false, acao: a => { fecharJanela(); if (a === 'de-novo') preFase(L); else mostrar('sReino'); } });
+    <div class="botoes"><button class="btn" data-a="de-novo" ${S.vidas > 0 ? '' : 'disabled'}>Tentar de novo</button><button class="btn azul peq" data-a="voltar">Voltar ao reino</button>${ALBUM_URL ? '<button class="btn laranja peq" data-a="album">📖 Voltar ao álbum</button>' : ''}</div>`,
+    { rib: 'Fim da fase', fechar: false, acao: a => { if (a === 'album') { guardar(); location.href = ALBUM_URL; return; } fecharJanela(); if (a === 'de-novo') preFase(L); else mostrar('sReino'); } });
 }
 function certificado() {
   janela(`<div class="cert"><p style="margin:0;font-weight:900;color:#8a5a00">Certificado</p><h3 class="t" style="font-size:28px">Guardião(ã) do Respeito</h3>
@@ -1495,6 +1538,7 @@ function mostrarCena() {
 function fimHistoria() { $('historia').classList.remove('on'); if (telaAtual !== 'sJogo') tocarMusica('musica-mapa'); const d = hDepois; hDepois = null; if (d) d(); }
 $('hBtn').onclick = () => { som('click'); if (++hPos < hLista.length) mostrarCena(); else fimHistoria(); };
 $('hPular').onclick = () => { som('click'); fimHistoria(); };
+if (ALBUM_URL) { $('hAlbum').style.display = ''; $('hAlbum').onclick = () => { som('click'); guardar(); location.href = ALBUM_URL; }; }
 [1, 2, 3, 4, 5, 6, 7, 8].forEach(n => { const im = new Image(); im.src = IMG('ilhas/ilha-' + n); });
 
 window.addEventListener('visibilitychange', () => { if (document.hidden) musica.pause(); else if (S.musica && telaAtual !== 'sAbertura') musica.play().catch(() => { }); });
