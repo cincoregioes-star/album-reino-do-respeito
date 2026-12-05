@@ -70,7 +70,7 @@
     }
     const newPiece = (col, sp, r, c, y) => ({ id: G.pid++, col, sp: sp || null, x: c, y: y === undefined ? r : y, s: 1 });
     const rc = () => Math.floor(rng() * G.ncol);
-    const swappable = x => !!(x && x.on && !x.block && !x.lock && x.p);
+    const swappable = x => !!(x && x.on && !x.block && !x.lock && x.p && !x.p.item);
     G.swappable = swappable;
     function colorAt(r, c) { const x = at(r, c); if (!x || !x.on || x.block || !x.p || x.p.sp) return -1; return x.p.col; }
 
@@ -136,7 +136,7 @@
     G.findGroups = findGroups;
 
     function damageBlock(y) {
-      if (!y.block) return;
+      if (!y.block || y.block.t === 'fogo') return;
       y.block.hp--;
       H.blockHit(y);
       if (y.block.t === 'gelo' && y.block.hp > 0) H.sound('gelo-rachando');
@@ -267,38 +267,45 @@
       await runQueue();
     }
 
-    /* gotas d'água: descem com as peças; ao chegar ao fundo da coluna, apagam um fogo */
+    /* fogo da raiva: ocupa a última casa da coluna. A gota d'água cai na mesma coluna;
+       quando chega logo acima do fogo, apaga o fogo e a casa fica livre. */
     const fundo = []; for (let c = 0; c < COLS; c++) { let r = ROWS - 1; while (r >= 0 && !cells[r][c].on) r--; fundo.push(r); }
     G.fundo = fundo;
+    for (const f of G.fogos) { f.r = fundo[f.c]; const y = at(f.r, f.c); if (y) { y.block = { t: 'fogo', hp: 1, max: 1 }; y.lock = 0; } }
     const gotasNoTab = () => ALL.filter(x => x.p && x.p.item === 'agua').length;
     function novaPeca(r, c, y) { return newPiece(rc(), null, r, c, y); }
-    /* depois de cada jogada, se faltar gota no tabuleiro, uma peça do meio vira gota (a nuvem da paz deixa cair) */
+    /* depois de cada jogada, cada fogo aceso sem gota na sua coluna ganha uma gota no alto da coluna (até 2 de cada vez) */
+    function caminhoLivre(r, c, ate) { for (let rr = r + 1; rr < ate; rr++) { const y = at(rr, c); if (!y || !y.on || y.block || y.lock) return false; } return true; }
     function reporGotas(ini) {
-      const acesos = G.fogos.filter(f => f.aceso).length;
-      if (!acesos) return;
-      let n = gotasNoTab();
-      const usadas = new Set(ALL.filter(x => x.p && x.p.item).map(x => x.c));
-      while (n < Math.min(2, acesos)) {
-        const cand = ALL.filter(x => x.on && !x.block && !x.lock && x.p && !x.p.item && !x.p.sp && x.r >= 2 && x.r <= 3 && x.r < fundo[x.c] - 2 && !usadas.has(x.c));
-        if (!cand.length) break;
-        const x = cand[Math.floor(rng() * cand.length)]; usadas.add(x.c);
+      const acesos = G.fogos.filter(f => f.aceso);
+      if (!acesos.length) return;
+      const colAcesa = new Set(acesos.map(f => f.c));
+      const comGota = new Set(ALL.filter(x => x.p && x.p.item === 'agua' && colAcesa.has(x.c)).map(x => x.c));
+      let n = comGota.size;
+      const livres = acesos.filter(f => !comGota.has(f.c));
+      while (n < Math.min(2, acesos.length) && livres.length) {
+        const f = livres.splice(Math.floor(rng() * livres.length), 1)[0];
+        const cand = ALL.filter(x => x.c === f.c && x.on && !x.block && !x.lock && x.p && !x.p.item && !x.p.sp && x.r <= f.r - 3 && caminhoLivre(x.r, f.c, f.r)).sort((a, b) => Math.abs(a.r - 3) - Math.abs(b.r - 3));
+        if (!cand.length) continue;
+        const x = cand[0];
         x.p.item = 'agua'; x.p.col = -1; n++;
         if (!ini) { H.spawn(x.p); H.sound('agua-gota'); }
       }
     }
     function coletarAgua() {
       let achou = false;
-      for (let c = 0; c < COLS; c++) {
-        // a gota é coletada ao chegar à penúltima casa da coluna (o fogo fica na última)
+      for (const f of G.fogos) {
+        if (!f.aceso) continue;
+        // a gota pinga no fogo quando está a até 2 casas acima dele
         let x = null;
-        for (const r of [fundo[c] - 1, fundo[c]]) { const y = at(r, c); if (y && y.on && y.p && y.p.item === 'agua') { x = y; break; } }
+        for (const r of [f.r - 1, f.r - 2]) { const y = at(r, f.c); if (y && y.on && y.p && y.p.item === 'agua' && caminhoLivre(r, f.c, f.r)) { x = y; break; } }
         if (!x) continue;
         const p = x.p; x.p = null; p.dead = true; achou = true;
-        let alvo = G.fogos.find(f => f.aceso && f.c === c);
-        if (!alvo) { let best = 99; for (const f of G.fogos) if (f.aceso && Math.abs(f.c - c) < best) { best = Math.abs(f.c - c); alvo = f; } }
-        if (alvo) { alvo.aceso = false; goal('fogo', null, 1, x); ponto(150); H.sound('fogo-apagando'); H.agua && H.agua(p, x, alvo); }
-        else H.pop(p, x, true);
+        f.aceso = false; const y = at(f.r, f.c); if (y) y.block = null;
+        goal('fogo', null, 1, y || x); ponto(150); H.sound('fogo-apagando'); H.agua && H.agua(p, x, f);
       }
+      // gota que escorregou para uma coluna sem fogo e chegou ao fundo: some
+      for (let c = 0; c < COLS; c++) { const x = at(fundo[c], c); if (x && x.p && x.p.item === 'agua') { const p = x.p; x.p = null; p.dead = true; achou = true; H.pop(p, x, true); } }
       return achou;
     }
     G.coletarAgua = coletarAgua;
@@ -321,7 +328,7 @@
           if (s.block || s.lock) {
             for (const dc of (rng() < .5 ? [-1, 1] : [1, -1])) {
               const d = at(r - 1, c + dc);
-              if (!(d && d.on && d.p && !d.block && !d.lock)) continue;
+              if (!(d && d.on && d.p && !d.p.item && !d.block && !d.lock)) continue;
               const below = at(r, c + dc);
               if (below && below.on && !below.block && !below.p) continue;
               x.p = d.p; d.p = null; any = true; break;

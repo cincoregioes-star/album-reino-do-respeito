@@ -81,7 +81,7 @@ img{-webkit-user-drag:none;user-select:none}
 .cred{font-size:13px;color:#fff;font-weight:800;text-shadow:0 1px 2px rgba(0,0,0,.5);margin-top:12px}
 </style>
 <section id="sAbertura" class="tela on">
-  <div class="logo"><h1 style="margin:0"><img src="img/interface/logo.webp" alt="Reino do Respeito: Combate ao Bullying e ao Cyberbullying" style="width:min(400px,88vw);height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))"></h1></div>
+  <div class="logo"><h1 style="margin:0"><img src="img/interface/logo.webp" alt="Reino do Respeito: Combate ao Bullying e ao Cyberbullying" style="width:min(600px,94vw);height:auto;filter:drop-shadow(0 8px 10px rgba(0,0,0,.3))"></h1></div>
   <div id="heroIlha"></div>
   <div style="width:100%">
     <div class="pecasLinha" id="pecasLinha"></div>
@@ -437,7 +437,7 @@ img{-webkit-user-drag:none;user-select:none}
   #castelo{top:var(--hudH);bottom:0}
   #castelo .vilaoGrande{left:max(120px,calc(50% - var(--meia) - 140px));bottom:22%;width:min(240px,calc(50% - var(--meia) - 30px))}
   #heroIlha{display:none}
-  .logo{margin-top:8vh}
+  .logo{margin-top:3vh}
 
   #historia .quadro > img{object-fit:contain;background:#0b1a3a}
   #historia .texto{padding-left:calc(50% - 320px);padding-right:calc(50% - 320px)}
@@ -480,7 +480,7 @@ img{-webkit-user-drag:none;user-select:none}
   .preRef button{width:58px;height:58px}
   .preRef button img{width:40px;height:40px}
   .retratoCaso{width:52px;height:52px}
-  .logo img{width:min(330px,80vw,42vh)!important}
+  .logo img{width:min(560px,94vw,60vh)!important}
   #heroIlha{max-width:min(470px,62vh)}
   .pecasLinha img{width:36px;height:36px}
   #btJogar{min-height:54px!important;font-size:26px!important}
@@ -1032,7 +1032,7 @@ const Hk = {
   },
   agua: (p, cell, fogo) => {
     fx.dying.push({ p, t: agora(), x: cell.c, y: cell.r });
-    const r = G.fundo[fogo.c];
+    const r = fogo.r;
     for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, v = 2 + Math.random() * 4; fx.part.push({ x: fogo.c + .5, y: r + .5, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, t: agora(), col: i % 2 ? '#9fd8ff' : '#e8f4ff', r: .06 + Math.random() * .08 }); }
     fx.textos.push({ t: 'Apagou!', x: fogo.c + .5, y: r + .2, t0: agora() }); hudSujo = true;
   },
@@ -1082,6 +1082,7 @@ function iniciarFase(L) {
   tocarMusica(...musicaDaFase(L)); som('inicio-fase');
   ultimaAcao = agora(); refSel = null; selCel = null;
   setTimeout(() => aviso(F.troll ? 'Derrote o Troll!' : 'Vamos lá!'), 300);
+  if (F.agua) setTimeout(() => toast('Faça a gota descer até o fogo da coluna dela!'), 1500);
 }
 let estMax = 1, estLim = [0, 0, 0];
 function montarEstrelas(F) {
@@ -1234,17 +1235,23 @@ function desenhar(t) {
     g.addColorStop(0, `rgba(255,255,255,${.85 * (1 - k)})`); g.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = g; x.fillRect(f.x * cel - cel, f.y * cel - cel, cel * 2, cel * 2);
   }
-  // fogos no fundo das colunas (atrás das peças)
+  // fogo da raiva: ocupa a última casa da coluna; linha pontilhada liga a gota ao fogo
   if (G.fogos && G.fogos.length) for (const f of G.fogos) {
-    const r = G.fundo[f.c]; if (r < 0) continue;
-    if (f.aceso) {
-      const fl = 1 + Math.sin(t / 90 + f.c) * .06, img = SP.fogo;
-      x.save(); const g = x.createRadialGradient((f.c + .5) * cel, (r + .7) * cel, 0, (f.c + .5) * cel, (r + .7) * cel, cel * .8);
-      g.addColorStop(0, 'rgba(255,150,40,.55)'); g.addColorStop(1, 'rgba(255,90,0,0)'); x.fillStyle = g; x.fillRect(f.c * cel - cel * .3, r * cel - cel * .3, cel * 1.6, cel * 1.6); x.restore();
-    } else { x.save(); x.globalAlpha = .35; x.fillStyle = '#5aa0d8'; x.beginPath(); x.roundRect(f.c * cel + 4, r * cel + 4, cel - 8, cel - 8, 8); x.fill(); x.restore(); }
+    if (!f.aceso) continue; const r = f.r;
+    let gr = -1; for (let rr = r - 1; rr >= 0; rr--) { const y = G.cells[rr][f.c]; if (y.p && y.p.item === 'agua') { gr = rr; break; } }
+    if (gr >= 0) {
+      x.save(); x.strokeStyle = 'rgba(120,200,255,.85)'; x.lineWidth = Math.max(3, cel * .07); x.setLineDash([cel * .1, cel * .14]); x.lineDashOffset = -t / 40;
+      x.beginPath(); x.moveTo((f.c + .5) * cel, (gr + .85) * cel); x.lineTo((f.c + .5) * cel, (r + .15) * cel); x.stroke(); x.restore();
+    }
+    const cx = (f.c + .5) * cel, cy = (r + .5) * cel;
+    x.save(); x.fillStyle = '#4a1606'; x.beginPath(); x.roundRect(f.c * cel + 3, r * cel + 3, cel - 6, cel - 6, 10); x.fill();
+    const g = x.createRadialGradient(cx, cy + cel * .2, 0, cx, cy + cel * .2, cel * .6);
+    g.addColorStop(0, 'rgba(255,170,40,.9)'); g.addColorStop(1, 'rgba(200,40,0,.2)'); x.fillStyle = g; x.fill();
+    x.lineWidth = 3; x.strokeStyle = '#ff7a1a'; x.stroke(); x.restore();
+    if (SP.fogo) { const fl = 1 + Math.sin(t / 90 + f.c * 1.7) * .07; x.save(); x.translate(cx, (r + 1.02) * cel); x.scale(1, fl); x.drawImage(SP.fogo, -cel * .6, -cel * 1.15, cel * 1.2, cel * 1.2); x.restore(); }
   }
   // obstáculos
-  for (const row of G.cells) for (const c of row) if (c.block) {
+  for (const row of G.cells) for (const c of row) if (c.block && c.block.t !== 'fogo') {
     const k = c.block.t === 'caixa' ? 'caixa' + Math.min(2, c.block.hp) : c.block.t === 'gelo' ? 'gelo' + Math.min(3, c.block.hp) : 'celular' + Math.min(2, c.block.hp);
     if (SP[k]) x.drawImage(SP[k], c.c * cel - cel * .02, c.r * cel - cel * .02, cel * 1.04, cel * 1.04);
     if (c.block.troll) { x.save(); x.globalAlpha = .38; x.fillStyle = '#6b2fd6'; x.beginPath(); x.roundRect(c.c * cel + 3, c.r * cel + 3, cel - 6, cel - 6, 8); x.fill(); x.restore(); }
@@ -1266,11 +1273,6 @@ function desenhar(t) {
     x.save(); x.globalAlpha = 1 - k * k; desenharPeca(x, d.p, d.x * cel, d.y * cel, 1 + Math.sin(k * Math.PI) * .35 - k * .4, 1, 1, t); x.restore();
   }
   x.restore();
-  if (G.fogos && G.fogos.length && SP.fogo) for (const f of G.fogos) {
-    if (!f.aceso) continue; const r = G.fundo[f.c]; if (r < 0) continue;
-    const fl = 1 + Math.sin(t / 90 + f.c * 1.7) * .08;
-    x.save(); x.translate((f.c + .5) * cel, (r + 1) * cel + PAD * .55); x.scale(1, fl); x.drawImage(SP.fogo, -cel * .36, -cel * .72, cel * .72, cel * .72); x.restore();
-  }
   for (const row of G.cells) for (const c of row) if (c.lock && SP.corrente) x.drawImage(SP.corrente, c.c * cel, c.r * cel, cel, cel);
   // foguetes voando pela linha/coluna
   for (let i = fx.beams.length - 1; i >= 0; i--) {
@@ -1337,6 +1339,18 @@ function desenhar(t) {
 }
 function desenharPeca(x, p, px, py, esc, sx, sy, t) {
   const img = p.item ? SP.gota : p.sp ? SP[p.sp] : SP['p' + p.col]; if (!img) return;
+  if (p.item) {
+    // gota d'água: bolha azul brilhante, maior que as peças comuns
+    const cx = px + cel / 2, cy = py + cel / 2, pul = 1 + .05 * Math.sin(t / 160);
+    x.save(); const g = x.createRadialGradient(cx, cy, 0, cx, cy, cel * .5 * pul);
+    g.addColorStop(0, 'rgba(200,240,255,.95)'); g.addColorStop(.7, 'rgba(90,180,255,.75)'); g.addColorStop(1, 'rgba(40,120,230,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, cel * .5 * pul, 0, 6.29); x.fill(); x.restore();
+    const s2 = cel * 1.05 * esc * pul; x.drawImage(img, cx - s2 / 2, cy - s2 / 2, s2, s2);
+    // setinha para baixo
+    x.save(); x.fillStyle = '#ffffff'; x.strokeStyle = '#1f5fbf'; x.lineWidth = 2; const ay = py + cel * .98 + Math.sin(t / 200) * cel * .04;
+    x.beginPath(); x.moveTo(cx - cel * .12, ay - cel * .08); x.lineTo(cx + cel * .12, ay - cel * .08); x.lineTo(cx, ay + cel * .06); x.closePath(); x.fill(); x.stroke(); x.restore();
+    return;
+  }
   const s = cel * 1.04 * esc, o = (cel - s) / 2;
   if (p.sp) {
     x.save(); const pul = .5 + .25 * Math.sin(t / 180);
