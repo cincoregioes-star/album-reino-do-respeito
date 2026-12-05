@@ -138,6 +138,46 @@ img{-webkit-user-drag:none;user-select:none}
 <!-- ======== MAPA DAS ILHAS ======== -->
 <style>
 #sMapa{padding-top:62px;padding-bottom:84px;overflow-y:auto}
+/* ===== mapa do reino (mundo arrastável) ===== */
+#sMundo{overflow:hidden;background:#2fb8d8}
+#mundoVista{position:absolute;left:0;right:0;top:0;bottom:var(--navH,78px);overflow:hidden;touch-action:none;cursor:grab;background:linear-gradient(#5fdcf0,#28b4dc 50%,#1a8fc6)}
+#mundoVista.arrastando{cursor:grabbing}
+#mundo{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#mundo .mar{position:absolute;inset:0;background:
+  radial-gradient(ellipse 60px 10px at 20% 30%,rgba(255,255,255,.35),transparent 70%),
+  radial-gradient(ellipse 80px 12px at 70% 12%,rgba(255,255,255,.3),transparent 70%),
+  radial-gradient(ellipse 70px 10px at 85% 60%,rgba(255,255,255,.3),transparent 70%),
+  radial-gradient(ellipse 90px 12px at 10% 75%,rgba(255,255,255,.28),transparent 70%),
+  radial-gradient(ellipse 60px 9px at 45% 88%,rgba(255,255,255,.3),transparent 70%),
+  repeating-radial-gradient(circle at 50% 50%,rgba(255,255,255,.05) 0 18px,transparent 18px 46px),
+  linear-gradient(#5fdcf0,#28b4dc 50%,#1a8fc6)}
+#mundo svg.rota{position:absolute;inset:0;pointer-events:none}
+.mIlha{position:absolute;width:400px;transform:translate(-50%,-50%);cursor:pointer}
+.mIlha .arte{position:relative;-webkit-mask-image:radial-gradient(ellipse 50% 48% at 50% 50%,#000 72%,transparent 100%);mask-image:radial-gradient(ellipse 50% 48% at 50% 50%,#000 72%,transparent 100%);filter:drop-shadow(0 14px 10px rgba(0,40,80,.35))}
+.mIlha.fechada .arte{filter:grayscale(.85) brightness(.8) drop-shadow(0 14px 10px rgba(0,40,80,.35))}
+.mIlha .nevoa{position:absolute;inset:-6% -4%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.75),rgba(255,255,255,.45) 60%,transparent);pointer-events:none}
+.mIlha .cad{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);display:grid;place-items:center;width:92px;height:92px;border-radius:50%;background:rgba(20,30,60,.72);border:4px solid #ffd23f}
+.mIlha .placa{position:relative;margin:-26px auto 0;width:max-content;max-width:110%;text-align:center;background:linear-gradient(#ffe27a,#f5b400);border:4px solid #8a5a00;border-radius:16px;padding:4px 16px 6px;box-shadow:0 5px 0 #8a5a00;color:#fff}
+.mIlha .placa b{display:block;font-family:"Lilita One";font-size:26px;text-shadow:0 2px 0 #8a5a00,1px 0 0 #8a5a00,-1px 0 0 #8a5a00;white-space:nowrap}
+.mIlha .placa span{display:inline-flex;gap:10px;font-weight:900;font-size:17px;color:#5a3400}
+.mIlha.fechada .placa{background:linear-gradient(#c9d3e2,#8d9ab0);border-color:#4a5568;box-shadow:0 5px 0 #4a5568}
+.mIlha.fechada .placa b{text-shadow:0 2px 0 #4a5568,1px 0 0 #4a5568,-1px 0 0 #4a5568}
+.mIlha.fechada .placa span{color:#2a3346}
+.mIlha.completa .placa::after{content:"✔ Completa";position:absolute;right:-14px;top:-16px;background:#2fa84f;border:3px solid #fff;border-radius:12px;padding:1px 8px;font-size:14px;font-weight:900;transform:rotate(8deg)}
+.mIlha.atual .arte::before{content:"";position:absolute;left:8%;right:8%;top:12%;bottom:8%;border-radius:50%;box-shadow:0 0 0 8px rgba(255,230,90,.85),0 0 40px 18px rgba(255,230,90,.7);animation:pulsoMundo 1.4s ease-in-out infinite}
+@keyframes pulsoMundo{50%{opacity:.45}}
+.mIlha .voce{position:absolute;left:50%;top:-6%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;animation:pulo 1.1s ease-in-out infinite;z-index:3}
+.mIlha .voce img{width:92px;height:92px;border-radius:50%;border:5px solid #fff;background:#7cc4ff;box-shadow:0 4px 10px rgba(0,0,0,.35);object-fit:cover}
+.mIlha .voce i{font-style:normal;margin-top:-6px;background:#ff4d6d;color:#fff;font-weight:900;font-size:15px;border:3px solid #fff;border-radius:12px;padding:1px 10px}
+.mPonte{position:absolute;width:170px;transform:translate(-50%,-50%);pointer-events:none}
+.mPonte img{width:100%;display:block;filter:drop-shadow(0 6px 6px rgba(0,30,60,.35))}
+.mBarco{position:absolute;width:54px;opacity:.9;animation:boia 3s ease-in-out infinite}
+@keyframes boia{50%{transform:translateY(-6px) rotate(-3deg)}}
+#mundoCtl{position:absolute;right:12px;bottom:calc(var(--navH,78px) + 12px);display:flex;flex-direction:column;gap:8px;z-index:4}
+#mundoCtl button{width:52px;height:52px;border-radius:50%;border:3px solid #ffd23f;background:linear-gradient(#4a8ff0,#1f5fbf);color:#fff;font-family:"Lilita One";font-size:28px;box-shadow:0 4px 0 #0c2a66;display:grid;place-items:center}
+#mundoDica{position:absolute;left:50%;top:66px;transform:translateX(-50%);z-index:4;background:rgba(16,41,92,.82);color:#fff;font-weight:800;font-size:14px;padding:6px 14px;border-radius:16px;border:2px solid #ffd23f;width:max-content;max-width:92%;text-align:center;pointer-events:none;transition:opacity .6s}
+#mundoResumo{position:absolute;left:12px;bottom:calc(var(--navH,78px) + 12px);z-index:4;background:linear-gradient(#e3f3ff,#9ccff8);border:3px solid #ffd23f;outline:2px solid #1f5fbf;border-radius:16px;padding:6px 12px;color:#10295c;font-weight:900;font-size:14px;line-height:1.35}
+
 .cardIlha{margin:10px 12px 16px;border-radius:22px;padding:10px 10px 12px;background:linear-gradient(var(--c1),var(--c2));border:3px solid rgba(255,255,255,.8);box-shadow:0 6px 0 rgba(0,40,90,.35);position:relative}
 .cardIlha h3{margin:0 0 0 6px;font-size:22px}
 .cardIlha .sub{margin:0 0 0 6px;font-weight:900;font-size:13px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
@@ -193,6 +233,11 @@ img{-webkit-user-drag:none;user-select:none}
 .trancada{position:absolute;inset:0;border-radius:20px;background:rgba(20,30,60,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:900;text-align:center;gap:6px;padding:12px}
 </style>
 <section id="sMapa" class="tela"><div id="listaIlhas"></div></section>
+<section id="sMundo" class="tela"><div id="mundoVista"><div id="mundo"></div></div>
+  <div id="mundoDica">Arraste para ver todas as ilhas · toque numa ilha para visitá-la</div>
+  <div id="mundoResumo"></div>
+  <div id="mundoCtl"><button id="mzMais" aria-label="Aproximar">+</button><button id="mzMenos" aria-label="Afastar">−</button><button id="mzCentro" aria-label="Ir para a ilha atual"><svg viewBox="0 0 24 24" width="26" height="26"><circle cx="12" cy="12" r="7" fill="none" stroke="#fff" stroke-width="2.6"/><circle cx="12" cy="12" r="2.6" fill="#fff"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4" stroke="#fff" stroke-width="2.6"/></svg></button></div>
+</section>
 
 <!-- ======== ÁLBUM ======== -->
 <style>
@@ -227,7 +272,7 @@ img{-webkit-user-drag:none;user-select:none}
 
 <!-- ======== NAVEGAÇÃO ======== -->
 <style>
-#nav{position:absolute;left:0;right:0;bottom:0;z-index:5;display:none;grid-template-columns:repeat(4,1fr);gap:4px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:linear-gradient(#2a64c4,#163f86);border-top:3px solid #ffd23f}
+#nav{position:absolute;left:0;right:0;bottom:0;z-index:5;display:none;grid-template-columns:repeat(5,1fr);gap:4px;padding:6px 8px max(8px,env(safe-area-inset-bottom));background:linear-gradient(#2a64c4,#163f86);border-top:3px solid #ffd23f}
 #nav.on{display:grid}
 #nav button{border:0;background:none;color:#cfe3ff;font-weight:900;font-size:12.5px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:60px;border-radius:14px}
 #nav button.on{background:rgba(255,255,255,.16);color:#fff}
@@ -235,7 +280,8 @@ img{-webkit-user-drag:none;user-select:none}
 </style>
 <nav id="nav">
   <button data-t="sReino"><span class="ic" id="nvReino"></span>Reino</button>
-  <button data-t="sMapa"><span class="ic" id="nvMapa"></span>Ilhas</button>
+  <button data-t="sMundo"><span class="ic" id="nvMundo"></span>Mapa</button>
+  <button data-t="sMapa"><span class="ic" id="nvMapa"></span>Fases</button>
   <button data-t="sAlbum"><span class="ic" id="nvAlbum"></span>Álbum</button>
   <button data-t="sLoja"><span class="ic" id="nvLoja"></span>Loja</button>
 </nav>
@@ -445,6 +491,7 @@ img{-webkit-user-drag:none;user-select:none}
 /* telas baixas (notebook a 100%): tudo cabe sem rolar */
 @media (max-height:720px){
   #sReino,#sMapa,#sAlbum,#sLoja{padding-top:54px;padding-bottom:64px}
+  #sMundo{--navH:62px}
   #topo{padding-top:6px;padding-bottom:4px}
   .pill{min-height:32px;font-size:16px}
   .pill img{width:24px!important;height:24px!important}
@@ -634,11 +681,12 @@ let telaAtual = 'sAbertura';
 function mostrar(t) {
   document.querySelectorAll('.tela').forEach(e => e.classList.toggle('on', e.id === t));
   telaAtual = t;
-  const reino = ['sReino', 'sMapa', 'sAlbum', 'sLoja'].includes(t);
+  const reino = ['sReino', 'sMundo', 'sMapa', 'sAlbum', 'sLoja'].includes(t);
   $('topo').classList.toggle('on', reino); $('nav').classList.toggle('on', reino);
   document.querySelectorAll('#nav button').forEach(b => b.classList.toggle('on', b.dataset.t === t));
   if (t === 'sReino') renderReino();
   if (t === 'sMapa') renderMapa();
+  if (t === 'sMundo') renderMundo();
   if (t === 'sAlbum') renderAlbum();
   if (t === 'sLoja') renderLoja();
   if (reino) { renderTopo(); tocarMusica('musica-mapa'); }
@@ -646,6 +694,7 @@ function mostrar(t) {
 $('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { som('click'); mostrar(b.dataset.t); } });
 $('nvReino').innerHTML = `<svg viewBox="0 0 48 48" width="32" height="32"><path d="M6 40 V18 L14 22 L24 8 L34 22 L42 18 V40 Z" fill="#ffd23f" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><circle cx="24" cy="28" r="4" fill="#ff4d6d"/></svg>`;
 $('nvMapa').innerHTML = `<svg viewBox="0 0 48 48" width="32" height="32"><ellipse cx="24" cy="32" rx="20" ry="10" fill="#f7d58e" stroke="#8a5a00" stroke-width="3"/><ellipse cx="24" cy="28" rx="15" ry="7" fill="#6cc24a" stroke="#2f7a22" stroke-width="3"/><path d="M24 26 V10 L34 14 L24 18" fill="#ff4d6d" stroke="#7d0a25" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+$('nvMundo').innerHTML = `<svg viewBox="0 0 48 48" width="32" height="32"><path d="M5 11 L17 6 L31 11 L43 6 V37 L31 42 L17 37 L5 42 Z" fill="#f7e3a8" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><path d="M17 6 V37 M31 11 V42" stroke="#8a5a00" stroke-width="2.5"/><path d="M10 30 Q18 20 24 26 T38 16" fill="none" stroke="#e8402a" stroke-width="3" stroke-dasharray="3 3"/><circle cx="38" cy="16" r="3.5" fill="#e8402a"/></svg>`;
 $('nvAlbum').innerHTML = `<svg viewBox="0 0 48 48" width="32" height="32"><rect x="6" y="8" width="36" height="32" rx="4" fill="#4fd8ff" stroke="#0b4a7a" stroke-width="3"/><rect x="11" y="13" width="11" height="15" rx="2" fill="#fff" stroke="#0b4a7a" stroke-width="2"/><rect x="26" y="13" width="11" height="15" rx="2" fill="#ffd23f" stroke="#0b4a7a" stroke-width="2"/><path d="M11 34 H37" stroke="#0b4a7a" stroke-width="3"/></svg>`;
 $('nvLoja').innerHTML = IC.bau(34);
 $('btConfig').innerHTML = IC.engrenagem(28);
@@ -793,6 +842,90 @@ $('listaIlhas').onclick = e => {
   const pt = e.target.closest('[data-ponte]'); if (pt) { som('click'); S.vista = +pt.dataset.ponte; mostrar('sReino'); return; }
   const il = e.target.closest('[data-ilha]'); if (il) { som('click'); S.vista = +il.dataset.ilha; mostrar('sReino'); }
 };
+
+
+/* ================= MAPA DO REINO (mundo arrastável) ================= */
+const MW = 1500, MH = 2300;
+const POS_ILHA = [[330, 2040], [930, 1830], [1200, 1480], [640, 1280], [300, 960], [820, 740], [1200, 470], [620, 230]].map(([x, y]) => [x, y]);
+const BARCOS = [[120, 1700, 0], [1350, 1950, 1], [1000, 1100, 0], [150, 1350, 1], [1300, 900, 0], [420, 520, 1], [1380, 180, 1], [180, 160, 0]];
+const BARCO_SVG = v => `<svg viewBox="0 0 60 60"><path d="M8 40 H52 L44 52 H16 Z" fill="#a0522d" stroke="#5a2d0c" stroke-width="2.5"/><path d="M30 8 V40" stroke="#5a2d0c" stroke-width="2.5"/><path d="M31 10 L48 36 H31 Z" fill="${v ? '#fff' : '#ffe9a8'}" stroke="#7a8aa0" stroke-width="2"/><path d="M29 14 L16 36 H29 Z" fill="${v ? '#ff6b81' : '#7cc4ff'}" stroke="#7a8aa0" stroke-width="2"/></svg>`;
+const mv = { x: 0, y: 0, z: .7, ok: false };
+function mundoAplicar() {
+  const V = $('mundoVista'), w = V.clientWidth, h = V.clientHeight;
+  const zmin = Math.min(w / MW, h / MH) * .96; mv.z = Math.min(1.4, Math.max(zmin, mv.z));
+  const ww = MW * mv.z, hh = MH * mv.z;
+  mv.x = ww <= w ? (w - ww) / 2 : Math.min(0, Math.max(w - ww, mv.x));
+  mv.y = hh <= h ? (h - hh) / 2 : Math.min(0, Math.max(h - hh, mv.y));
+  $('mundo').style.transform = `translate(${mv.x}px,${mv.y}px) scale(${mv.z})`;
+}
+function mundoCentrar(i, suave) {
+  const V = $('mundoVista'), [cx, cy] = POS_ILHA[i];
+  mv.x = V.clientWidth / 2 - cx * mv.z; mv.y = V.clientHeight / 2 - cy * mv.z;
+  const m = $('mundo'); m.style.transition = suave ? 'transform .5s ease' : ''; mundoAplicar(); if (suave) setTimeout(() => m.style.transition = '', 520);
+}
+function mundoZoom(f, px, py) {
+  const V = $('mundoVista'); if (px == null) { px = V.clientWidth / 2; py = V.clientHeight / 2; }
+  const z0 = mv.z, z1 = Math.min(1.4, Math.max(.1, z0 * f));
+  mv.x = px - (px - mv.x) * z1 / z0; mv.y = py - (py - mv.y) * z1 / z0; mv.z = z1; mundoAplicar();
+}
+function renderMundo() {
+  const atual = ilhaAtual();
+  let h = `<div class="mar" style="width:${MW}px;height:${MH}px"></div>`;
+  // rota tracejada entre as ilhas
+  let rota = '';
+  for (let i = 0; i < NI - 1; i++) {
+    const [x1, y1] = POS_ILHA[i], [x2, y2] = POS_ILHA[i + 1], mx = (x1 + x2) / 2 + (i % 2 ? -90 : 90), my = (y1 + y2) / 2;
+    const feita = ponteFeita(i);
+    rota += `<path d="M${x1} ${y1} Q${mx} ${my} ${x2} ${y2}" fill="none" stroke="${feita ? '#ffd23f' : 'rgba(255,255,255,.75)'}" stroke-width="${feita ? 14 : 10}" stroke-linecap="round" stroke-dasharray="${feita ? '2 26' : '18 18'}"/>`;
+  }
+  h += `<svg class="rota" viewBox="0 0 ${MW} ${MH}" width="${MW}" height="${MH}">${rota}</svg>`;
+  BARCOS.forEach(([x, y, v], k) => { h += `<div class="mBarco" style="left:${x}px;top:${y}px;animation-delay:${k * .4}s">${BARCO_SVG(v)}</div>`; });
+  for (let i = 0; i < NI - 1; i++) {
+    const [x1, y1] = POS_ILHA[i], [x2, y2] = POS_ILHA[i + 1], mx = (x1 + x2) / 2 + (i % 2 ? -45 : 45), my = (y1 + y2) / 2;
+    const ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI, a = Math.abs(ang) > 90 ? ang + 180 : ang;
+    const pf = ponteFeita(i);
+    h += `<div class="mPonte" style="left:${mx}px;top:${my}px;transform:translate(-50%,-50%) rotate(${a}deg)"><img src="${IMG(pf ? 'decor/ponte' : 'decor/ponte-quebrada')}" alt=""></div>`;
+  }
+  let totEst = 0, totFases = 0;
+  ILHAS.forEach((I, i) => {
+    const lib = ilhaLiberada(i), [x, y] = POS_ILHA[i];
+    let feitas = 0, est = 0;
+    for (let k = 0; k < QTD[i]; k++) { const L = INICIO[i] + k; if (L < S.prog) feitas++; est += (S.est || {})[L] || 0; }
+    totEst += est; totFases += feitas;
+    const completa = feitas === QTD[i];
+    const aviso = lib ? '' : S.prog >= INICIO[i] ? 'Construa a ponte' : 'Bloqueada';
+    h += `<div class="mIlha ${lib ? '' : 'fechada'} ${i === atual ? 'atual' : ''} ${completa ? 'completa' : ''}" data-mi="${i}" style="left:${x}px;top:${y}px">
+      <div class="arte">${ilhaSVG(i, I, S.cons[i], null)}${lib ? '' : `<div class="nevoa"></div><div class="cad">${IC.cadeado(54)}</div>`}</div>
+      ${i === atual ? `<div class="voce"><img src="${IMG('personagens/leo-retrato')}" alt=""><i>Você</i></div>` : ''}
+      <div class="placa"><b>${i + 1}. ${I.nome}</b><span>${lib ? `<em style="font-style:normal">★ ${est}/${QTD[i] * 3}</em><em style="font-style:normal">Fases ${feitas}/${QTD[i]}</em>` : `${IC.cadeado(18)} ${aviso}`}</span></div>
+    </div>`;
+  });
+  $('mundo').style.width = MW + 'px'; $('mundo').style.height = MH + 'px';
+  $('mundo').innerHTML = h;
+  const libs = ILHAS.filter((_, i) => ilhaLiberada(i)).length;
+  $('mundoResumo').innerHTML = `Ilhas liberadas: ${libs}/${NI}<br>Fases: ${totFases}/${NF} · ★ ${totEst}/${NF * 3}`;
+  const d = $('mundoDica'); d.style.opacity = 1; clearTimeout(d._t); d._t = setTimeout(() => d.style.opacity = 0, 4000);
+  requestAnimationFrame(() => { const V = $('mundoVista'); if (!mv.ok) { mv.z = Math.min(1, Math.max(.55, V.clientWidth / 720)); mv.ok = true; } mundoCentrar(atual); });
+}
+(() => {
+  const V = $('mundoVista'), pts = new Map(); let mov = 0, ini = null, pinch = null;
+  V.addEventListener('pointerdown', e => { V.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); mov = 0; ini = [e.clientX, e.clientY, mv.x, mv.y];
+    if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: mv.z }; } });
+  V.addEventListener('pointermove', e => {
+    if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()], r = V.getBoundingClientRect(); const d = Math.hypot(a[0] - b[0], a[1] - b[1]); mundoZoom(pinch.z * d / pinch.d / mv.z, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); mov = 99; return; }
+    const dx = e.clientX - ini[0], dy = e.clientY - ini[1]; mov = Math.max(mov, Math.hypot(dx, dy));
+    if (mov > 6) { V.classList.add('arrastando'); mv.x = ini[2] + dx; mv.y = ini[3] + dy; mundoAplicar(); }
+  });
+  const fim = e => { pts.delete(e.pointerId); if (pts.size < 2) pinch = null; if (pts.size === 1) { const [p] = [...pts.values()]; ini = [p[0], p[1], mv.x, mv.y]; } V.classList.remove('arrastando');
+    if (e.type === 'pointerup' && mov <= 6 && !pts.size) { const el = document.elementFromPoint(e.clientX, e.clientY), il = el && el.closest('[data-mi]'); if (il) { som('click'); S.vista = +il.dataset.mi; mostrar('sReino'); } } };
+  V.addEventListener('pointerup', fim); V.addEventListener('pointercancel', fim);
+  V.addEventListener('wheel', e => { e.preventDefault(); const r = V.getBoundingClientRect(); mundoZoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  $('mzMais').onclick = () => { som('click'); mundoZoom(1.25); };
+  $('mzMenos').onclick = () => { som('click'); mundoZoom(1 / 1.25); };
+  $('mzCentro').onclick = () => { som('click'); mundoCentrar(ilhaAtual(), true); };
+  addEventListener('resize', () => { if (telaAtual === 'sMundo') mundoAplicar(); });
+})();
 
 /* ================= ÁLBUM ================= */
 let pagAlbum = 0;
