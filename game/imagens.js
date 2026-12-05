@@ -4,13 +4,14 @@
   const PECA = ['respeito', 'empatia', 'amizade', 'dialogo', 'protecao', 'paz'];
   const ARQ = {
     rh: 'especiais/foguete', rv: 'especiais/foguete', tnt: 'especiais/dinamite', spin: 'especiais/helice', ball: 'especiais/bola',
-    caixa1: 'obstaculos/caixa1', caixa2: 'obstaculos/caixa2', celular1: 'obstaculos/celular1', celular2: 'obstaculos/celular2', corrente: 'obstaculos/corrente'
+    caixa1: 'obstaculos/caixa1', caixa2: 'obstaculos/caixa2', celular1: 'obstaculos/celular1', celular2: 'obstaculos/celular2', corrente: 'obstaculos/corrente',
+    gelo1: 'obstaculos/gelo1', gelo2: 'obstaculos/gelo2', gelo3: 'obstaculos/gelo3', gota: 'especiais/gota', fogo: 'obstaculos/fogo'
   };
   PECA.forEach((n, i) => ARQ['p' + i] = 'pecas/' + n);
   const img = c => B + c + '.webp';
   const URL = {}; for (const k in ARQ) URL[k] = img(ARQ[k]);
   // tamanho de cada imagem dentro da casa do tabuleiro
-  const ESC = { caixa1: 1, caixa2: 1, celular1: .98, celular2: .98, corrente: 1.04, rh: .96, rv: .96 };
+  const ESC = { gelo1: 1.02, gelo2: 1.02, gelo3: 1.02, gota: .78, fogo: .95, caixa1: 1, caixa2: 1, celular1: .98, celular2: .98, corrente: 1.04, rh: .96, rv: .96 };
 
   function makeSprites(px) {
     const out = {};

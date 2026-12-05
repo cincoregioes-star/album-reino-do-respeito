@@ -137,7 +137,7 @@ img{-webkit-user-drag:none;user-select:none}
 .cardIlha h3{margin:0 0 0 6px;font-size:22px}
 .cardIlha .sub{margin:0 0 0 6px;font-weight:900;font-size:13px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .cardIlha .ilhaImg{margin:4px auto 0;width:auto;max-width:100%}
-.nos{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:-4px}
+.nos{display:flex;justify-content:center;flex-wrap:wrap;gap:14px 8px;margin-top:-4px;padding-bottom:8px}
 .no{width:48px;height:48px;border-radius:50%;border:3px solid #fff;font-family:"Lilita One";font-size:20px;color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 rgba(0,0,0,.25);background:linear-gradient(#b9c4d4,#7d8aa0);text-shadow:0 2px 0 rgba(0,0,0,.3);position:relative}
 .no.feito{background:linear-gradient(#ffe27a,#f0a500)}
 .no.atual{background:linear-gradient(#8bf06a,#2fa51e);animation:pulso 1.2s ease-in-out infinite}
@@ -249,6 +249,24 @@ img{-webkit-user-drag:none;user-select:none}
 #btPausa{width:50px;height:50px;border-radius:50%;border:3px solid #ffcf3f;background:radial-gradient(circle at 35% 30%,#5aa0ff,#1f4fa8);box-shadow:0 4px 0 #2a1a08;display:grid;place-items:center}
 #dicaRef{position:absolute;left:0;right:0;bottom:calc(100% + 6px);text-align:center;color:#fff;font-weight:900;font-size:14px;text-shadow:0 1px 3px rgba(0,0,0,.8)}
 #fxTop{position:absolute;inset:0;pointer-events:none;z-index:6}
+#estBar{grid-column:2/4;position:relative;height:18px;margin:2px 4px -4px}
+#estBar .trilho{position:absolute;left:0;right:0;top:5px;height:10px;border-radius:6px;background:#3a0d10;border:2px solid #ffcf3f;overflow:hidden}
+#estBar .trilho i{display:block;height:100%;width:0;background:linear-gradient(#fff3a0,#ffc21a 60%,#e08a00);transition:width .35s}
+#estBar .e{position:absolute;top:-4px;transform:translateX(-50%);font-size:22px;line-height:1;color:#7a4a3a;text-shadow:0 1px 0 #3a0d10,1px 0 0 #3a0d10,-1px 0 0 #3a0d10,0 -1px 0 #3a0d10;transition:color .3s,transform .3s}
+#estBar .e.on{color:#ffd23f;transform:translateX(-50%) scale(1.25);text-shadow:0 0 6px #fff3a0,0 1px 0 #7a4a00,1px 0 0 #7a4a00,-1px 0 0 #7a4a00}
+.estGrandes{display:flex;justify-content:center;gap:4px;margin:-2px 0 2px}
+.estGrandes span{font-size:44px;line-height:1;color:#d9cfb3;text-shadow:0 2px 0 #8a6a3a;transform:scale(.3);opacity:0;animation:estrela .45s cubic-bezier(.3,1.6,.5,1) forwards}
+.estGrandes span.on{color:#ffd23f;text-shadow:0 3px 0 #b86f00,0 0 14px #fff3a0}
+.estGrandes span:nth-child(2){font-size:54px;margin-top:-8px}
+@keyframes estrela{to{transform:scale(1);opacity:1}}
+.no .estNo{position:absolute;bottom:-12px;left:50%;transform:translateX(-50%);font-size:12px;letter-spacing:-1px;color:#ffd23f;text-shadow:0 1px 0 #7a4a00;white-space:nowrap}
+.no .estNo i{font-style:normal;color:rgba(255,255,255,.55)}
+.opcoes{display:grid;gap:8px;margin:10px 0 4px}
+.opcoes button{border:3px solid #9fb6d6;border-radius:14px;background:#fff;padding:9px 12px;text-align:left;font-weight:800;font-size:15px;line-height:1.3;min-height:46px}
+.opcoes button:hover{border-color:#1f5fbf}
+.opcoes button.certa{border-color:#2fa51e;background:#e6ffd9}
+.opcoes button.errada{border-color:#d8163f;background:#ffe3e8}
+.perg{font-weight:900;font-size:16.5px;color:#123c80;text-align:left;margin:4px 0 0}
 #torres{position:absolute;z-index:3;pointer-events:none;display:none}
 #torres::before{content:"";position:absolute;left:-6px;right:-6px;bottom:-4px;height:62%;border-radius:22px 22px 6px 6px;background:radial-gradient(ellipse at 50% 30%,rgba(120,200,90,.95),rgba(58,130,48,.95) 70%);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.3)}
 .torre.f1 .tHp{bottom:auto;top:-6px}
@@ -276,8 +294,9 @@ img{-webkit-user-drag:none;user-select:none}
   <div id="muro"></div>
   <div id="hud">
     <div id="retrato"></div>
-    <div class="painel"><span class="tab">Metas</span><div id="metas"></div></div>
+    <div class="painel"><span class="tab" id="tabFase">Metas</span><div id="metas"></div></div>
     <div class="painel" id="jog"><span class="tab">Jogadas</span><b id="nJog">0</b></div>
+    <div id="estBar" aria-label="Estrelas"><div class="trilho"><i id="estFill"></i></div><span class="e" id="e1">★</span><span class="e" id="e2">★</span><span class="e" id="e3">★</span></div>
   </div>
   <div id="palco"><div id="castelo"></div><div id="faseTag"></div>
     <div id="trollBar"><div class="hp"><div class="nm"><span>Troll das Sombras</span><span id="trollNum"></span></div><div class="barra"><i id="trollHp"></i></div><div class="fr" id="trollFraco"></div></div></div></div>
@@ -426,6 +445,7 @@ img{-webkit-user-drag:none;user-select:none}
 <script src="imagens.js"></script>
 <script src="fases.js"></script>
 <script src="core.js"></script>
+<script src="perguntas.js"></script>
 <script>
 {
 /* ================= CONFIGURAÇÃO ================= */
@@ -487,20 +507,34 @@ const figImg = n => BASE_FIG + String(n).padStart(2, '0') + '.webp';
 const figInfo = n => FIGS.find(f => f.n === n) || { t: 'Figurinha ' + n, m: '', r: '' };
 
 /* ================= SONS ================= */
-const SONS = {}, RESERVA = { fogos: 'festa-final', brilho: 'coletar', abertura: 'inicio-fase', troll: 'troll-risada' };
+const SONS = {}, ALIAS = { fogos: 'festa-final', brilho: 'coletar', abertura: 'inicio-fase', troll: 'troll-risada' };
+/* sons novos: se o arquivo ainda não estiver na pasta audio, toca o som parecido */
+const RESERVA = { 'gelo-rachando': 'caixa', 'gelo-quebrando': 'bomba', 'agua-gota': 'coletar', 'fogo-apagando': 'coletar', 'estrela': 'moeda', 'acerto': 'figurinha', 'erro-resposta': 'erro', 'torre-caindo': 'bomba' };
 const LISTA_SONS = ['troca', 'erro', 'combinar', 'combo-medio', 'combo-grande', 'especial', 'foguete', 'bomba', 'helice', 'bola', 'caixa', 'corrente', 'celular', 'coletar', 'embaralhar', 'poucas-jogadas', 'troll-risada', 'troll-dano', 'troll-derrotado', 'click', 'janela', 'inicio-fase', 'vitoria', 'derrota', 'festa-final', 'moeda', 'bau', 'construir', 'figurinha'];
 const VOL = { coletar: .45, troca: .5, click: .5, 'poucas-jogadas': .6 };
-function carregarSons() { for (const n of LISTA_SONS.concat(Object.keys(RESERVA))) if (!(n in SONS)) { if (RESERVA[n]) { SONS[n] = null; continue; } const a = new Audio(); a.preload = 'auto'; a.onerror = () => { SONS[n] = null; }; a.src = BASE_AUD + n + '.mp3'; SONS[n] = a; } }
+function carregarSons() { for (const n of LISTA_SONS.concat(Object.keys(RESERVA))) if (!(n in SONS)) { const a = new Audio(); a.preload = 'auto'; a.onerror = () => { SONS[n] = null; }; a.src = BASE_AUD + n + '.mp3'; SONS[n] = a; } }
 let ultimoSom = {};
 function som(n, vol) {
   if (!S.som) return;
+  if (ALIAS[n]) { som(ALIAS[n], vol); return; }
   const a = SONS[n];
   if (!a) { if (RESERVA[n]) som(RESERVA[n], vol); return; }
   const t = performance.now(); if (ultimoSom[n] && t - ultimoSom[n] < 60) return; ultimoSom[n] = t;
   try { const c = a.cloneNode(); c.volume = vol || VOL[n] || .7; c.play().catch(() => { }); } catch (e) { }
 }
 const musica = new Audio(); musica.loop = true; musica.volume = .28; let musicaAtual = '';
-function tocarMusica(n) {
+let musicaReserva = '';
+musica.addEventListener('error', () => { if (musicaReserva && musicaAtual !== musicaReserva) { const r = musicaReserva; musicaReserva = ''; musicaAtual = ''; tocarMusica(r); } });
+/* cada fase da ilha toca uma música diferente (as faixas extras entram quando estiverem na pasta audio) */
+function musicaDaFase(L) {
+  const i = ilhaDe(L), k = L - INICIO[i];
+  if (FASES[L].troll) return ['musica-troll', 'musica-troll'];
+  const ordem = [i, (i + 3) % 8, (i + 5) % 8];
+  const propria = 'musica-ilha-' + (ordem[k % 3] + 1);
+  return k % 2 === 1 ? ['musica-extra-' + (((i * 2 + k) % 8) + 1), propria] : [propria, 'musica-ilha-' + (i + 1)];
+}
+function tocarMusica(n, reserva) {
+  musicaReserva = reserva || '';
   if (!S.musica) { musica.pause(); return; }
   if (musicaAtual !== n) { musicaAtual = n; musica.src = BASE_AUD + n + '.mp3'; }
   musica.play().catch(() => { });
@@ -515,10 +549,12 @@ function iconeMeta(g) {
   if (g.t === 'caixa') return `<img src="${URL_IC.caixa1}" alt="Caixas de fofoca">`;
   if (g.t === 'celular') return `<img src="${URL_IC.celular2}" alt="Celulares tóxicos">`;
   if (g.t === 'corrente') return `<img src="${URL_IC.corrente}" alt="Correntes do silêncio">`;
+  if (g.t === 'gelo') return `<img src="${URL_IC.gelo3}" alt="Blocos de gelo">`;
+  if (g.t === 'fogo') return `<img src="${URL_IC.fogo}" alt="Fogos da raiva">`;
   if (g.t === 'torre') return `<img src="${IMG('predios/troll-torre')}" alt="Torres da Fofoca" style="object-fit:contain">`;
   return `<img src="${urlTroll}" alt="Troll das Sombras" style="border-radius:50%">`;
 }
-const NOME_META = { torre: 'Torres da Fofoca', caixa: 'Caixas de fofoca', celular: 'Celulares tóxicos', corrente: 'Correntes do silêncio', troll: 'Troll das Sombras' };
+const NOME_META = { gelo: 'Blocos de gelo', fogo: 'Fogos da raiva', torre: 'Torres da Fofoca', caixa: 'Caixas de fofoca', celular: 'Celulares tóxicos', corrente: 'Correntes do silêncio', troll: 'Troll das Sombras' };
 
 /* ================= NAVEGAÇÃO ================= */
 let telaAtual = 'sAbertura';
@@ -552,7 +588,7 @@ setInterval(() => { if ($('topo').classList.contains('on')) renderTopo(); }, 100
 /* ================= JANELAS ================= */
 function janela(html, opts) {
   opts = opts || {};
-  som('janela'); $('mCard').innerHTML = (opts.rib ? `<div class="rib t ${opts.ribCor || ''}">${opts.rib}</div>` : '') + (opts.fechar !== false ? `<button class="x" data-a="fechar" aria-label="Fechar">✕</button>` : '') + html;
+  som('janela'); delete $('mCard').dataset.resp; $('mCard').innerHTML = (opts.rib ? `<div class="rib t ${opts.ribCor || ''}">${opts.rib}</div>` : '') + (opts.fechar !== false ? `<button class="x" data-a="fechar" aria-label="Fechar">✕</button>` : '') + html;
   $('modal').classList.add('on');
   $('mCard').onclick = e => { const b = e.target.closest('[data-a]'); if (!b) return; som('click'); if (b.dataset.a === 'fechar') { fecharJanela(); opts.aoFechar && opts.aoFechar(); } else opts.acao && opts.acao(b.dataset.a, b); };
 }
@@ -625,7 +661,8 @@ function renderMapa() {
     const nos = Array.from({ length: QTD[i] }, (_, k) => {
       const L = INICIO[i] + k, troll = !!FASES[L].troll;
       const cls = L < S.prog ? 'feito' : L === S.prog ? 'atual' : '';
-      return `<button class="no ${cls} ${troll ? 'troll' : ''}" data-l="${L}" ${L > S.prog ? 'disabled' : ''} aria-label="Fase ${L + 1}${troll ? ' contra o Troll' : ''}">${L + 1}</button>`;
+      const ne = (S.est || {})[L] || 0, estr = L < S.prog ? `<span class="estNo">${'★'.repeat(ne)}<i>${'★'.repeat(3 - ne)}</i></span>` : '';
+      return `<button class="no ${cls} ${troll ? 'troll' : ''}" data-l="${L}" ${L > S.prog ? 'disabled' : ''} aria-label="Fase ${L + 1}${troll ? ' contra o Troll' : ''}${ne ? `, ${ne} estrela${ne > 1 ? 's' : ''}` : ''}">${L + 1}${estr}</button>`;
     }).join('');
     const lib = ilhaLiberada(i);
     return `<div class="cardIlha" style="--c1:${I.ceu[0]};--c2:${I.ceu[1]}"><h3 class="t contorno">${I.nome}</h3><p class="sub">Ilha ${i + 1} · ${I.tema}</p>
@@ -703,7 +740,7 @@ function preFase(L) {
   if (L === NF - 1 && !S.cenas.batalha) { historia('batalha', () => preFase(L)); return; }
   if (CENA_ANTES[L] && L === S.prog && !S.cenas[CENA_ANTES[L]]) { historia(CENA_ANTES[L], () => preFase(L)); return; }
   const rosto = F.troll ? TROLL('100%', 'retrato') : HEROI('100%', i === 5 && L < INICIO[5] + 3 ? 'triste' : 'retrato');
-  const metas = F.goals.map(g => `<div class="meta">${iconeMeta(g)}<b>${g.t === 'cor' ? g.n : g.t === 'troll' ? 'Troll' : g.t === 'torre' ? F.torres.length : ''}</b></div>`).join('');
+  const metas = F.goals.map(g => `<div class="meta">${iconeMeta(g)}<b>${g.t === 'cor' ? g.n : g.t === 'troll' ? 'Troll' : g.t === 'torre' ? F.torres.length : g.t === 'fogo' ? F.agua.fogos.length : g.t === 'gelo' ? F.obs.join('').split('g').length - 1 : ''}</b></div>`).join('');
   const nomes = F.goals.map(g => g.t === 'cor' ? `${g.n} ${PECAS[g.c].nome}` : NOME_META[g.t]).join(' · ');
   const seq = S.streak >= 3 ? 'Foguete + Dinamite + Bola da Amizade' : S.streak === 2 ? 'Foguete + Dinamite' : S.streak === 1 ? 'Foguete' : '';
   const ref = ['foguete', 'dinamite', 'bola'].map(k => `<button data-a="pre" data-k="${k}" class="${preSel[k] ? 'sel' : ''}" aria-label="${NOMES_REF[k]}"><img src="${URL_IC[{ foguete: 'rh', dinamite: 'tnt', bola: 'ball' }[k]]}" alt="">${preSel[k] ? `<span class="ck">${IC.check(24)}</span>` : ''}<span class="q">${S.inv[k] || 0}</span></button>`).join('');
@@ -858,7 +895,7 @@ const Hk = {
   },
   spawn: p => { p.s = .2; p.brilha = agora(); },
   unlock: c => { for (let i = 0; i < 10; i++) fx.part.push({ x: c.c + .5, y: c.r + .5, vx: (Math.random() - .5) * 7, vy: (Math.random() - .9) * 7, t: agora(), col: '#dfe6ee', r: .07 }); },
-  blockHit: c => { tremor = agora(); tremorF = 2.5; for (let i = 0; i < 12; i++) fx.part.push({ x: c.c + .5, y: c.r + .5, vx: (Math.random() - .5) * 8, vy: (Math.random() - .9) * 8, t: agora(), col: c.block && c.block.t === 'celular' ? '#5b3a8c' : ['#c4702a', '#8e4e1c', '#f6b36a'][i % 3], r: .06 + Math.random() * .06, lasca: true }); },
+  blockHit: c => { tremor = agora(); tremorF = 2.5; const gelo = c.block && c.block.t === 'gelo' || (!c.block && fx.ultimoGelo === c); for (let i = 0; i < 12; i++) fx.part.push({ x: c.c + .5, y: c.r + .5, vx: (Math.random() - .5) * 8, vy: (Math.random() - .9) * 8, t: agora(), col: gelo ? ['#e8f8ff', '#9fd8ff', '#ffffff'][i % 3] : c.block && c.block.t === 'celular' ? '#5b3a8c' : ['#c4702a', '#8e4e1c', '#f6b36a'][i % 3], r: .06 + Math.random() * .06, lasca: true }); },
   goal: (o, cell) => {
     hudSujo = true;
     const k = G.goals.indexOf(o);
@@ -871,6 +908,12 @@ const Hk = {
     const de = posCasa(cell), ate = centroTorre(t);
     if (!ate || fx.tiros.length > 40) { torreAtingida(t); return; }
     fx.tiros.push({ t0: agora() + Math.random() * 90, de, ate, torre: t, dur: 340 + Math.random() * 80 });
+  },
+  agua: (p, cell, fogo) => {
+    fx.dying.push({ p, t: agora(), x: cell.c, y: cell.r });
+    const r = G.fundo[fogo.c];
+    for (let i = 0; i < 18; i++) { const a = Math.random() * 6.28, v = 2 + Math.random() * 4; fx.part.push({ x: fogo.c + .5, y: r + .5, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, t: agora(), col: i % 2 ? '#9fd8ff' : '#e8f4ff', r: .06 + Math.random() * .08 }); }
+    fx.textos.push({ t: 'Apagou!', x: fogo.c + .5, y: r + .2, t0: agora() }); hudSujo = true;
   },
   troll: () => { hudSujo = true; som('troll-dano'); const t = document.querySelector('#castelo .vilaoGrande'); if (t) { t.classList.remove('dano'); void t.offsetWidth; t.classList.add('dano'); } },
   beam: (d, r, c) => { fx.beams.push({ d, r, c, t: agora() }); tremor = agora(); tremorF = 3; },
@@ -908,14 +951,32 @@ function iniciarFase(L) {
   $('retrato').classList.toggle('vilao', !!F.troll);
   $('castelo').innerHTML = F.troll ? `<div class="vilaoGrande">${TROLL('100%')}</div>` : '';
   $('faseTag').textContent = `Fase ${L + 1} · ${I.nome}`;
+  $('tabFase').textContent = `Fase ${L + 1}`;
+  montarEstrelas(F);
   $('faseTag').style.display = F.troll || F.torres ? 'none' : '';
   $('trollBar').classList.toggle('on', !!F.troll);
   if (F.troll) $('trollFraco').innerHTML = `Ponto fraco: <img src="${URL_IC['p' + F.troll.fraco]}" alt="">${PECAS[F.troll.fraco].nome} (dano em dobro)`;
   metasHTML(); renderRef();
   mostrar('sJogo'); montarTorres(); medir();
-  tocarMusica(F.troll ? 'musica-troll' : 'musica-ilha-' + (i + 1)); som('inicio-fase');
+  tocarMusica(...musicaDaFase(L)); som('inicio-fase');
   ultimaAcao = agora(); refSel = null; selCel = null;
   setTimeout(() => aviso(F.troll ? 'Derrote o Troll!' : 'Vamos lá!'), 300);
+}
+let estMax = 1, estLim = [0, 0, 0];
+function montarEstrelas(F) {
+  const e = F.estrelas || [1500, 2200];
+  estMax = e[1] * 1.12; estLim = [Math.round(e[0] * .45), e[0], e[1]];
+  [1, 2, 3].forEach(k => { const el = $('e' + k); el.style.left = Math.min(97, 100 * estLim[k - 1] / estMax) + '%'; el.classList.remove('on'); });
+  $('estFill').style.width = '0';
+}
+function atualizarEstrelas() {
+  if (!G) return;
+  $('estFill').style.width = Math.min(100, 100 * G.pontos / estMax) + '%';
+  [1, 2, 3].forEach(k => { const el = $('e' + k), on = G.pontos >= estLim[k - 1]; if (on && !el.classList.contains('on')) { el.classList.add('on'); som('estrela'); } });
+}
+function estrelasFinais(sobra) {
+  const pts = G.pontos + sobra * 60, e = FASES[faseL].estrelas || [1500, 2200];
+  return 1 + (pts >= e[0] ? 1 : 0) + (pts >= e[1] ? 1 : 0);
 }
 function metasHTML() {
   $('metas').innerHTML = G.goals.map((g, k) => `<div class="meta" id="mt${k}">${iconeMeta(g)}<b>${g.t === 'troll' ? g.left : g.left}</b></div>`).join('');
@@ -930,6 +991,7 @@ function atualizarHud() {
     el.querySelector('b').innerHTML = v > 0 ? v : '&nbsp;';
     if (v <= 0 && !el.querySelector('.ok')) el.insertAdjacentHTML('beforeend', `<span class="ok">${IC.check(22)}</span>`);
   });
+  atualizarEstrelas();
   if (G.troll) { $('trollHp').style.width = (100 * G.troll.hp / G.troll.max) + '%'; $('trollNum').textContent = `${G.troll.hp}/${G.troll.max}`; }
 }
 function renderRef() {
@@ -1040,9 +1102,18 @@ function desenhar(t) {
     g.addColorStop(0, `rgba(255,255,255,${.85 * (1 - k)})`); g.addColorStop(1, 'rgba(255,255,255,0)');
     x.fillStyle = g; x.fillRect(f.x * cel - cel, f.y * cel - cel, cel * 2, cel * 2);
   }
+  // fogos no fundo das colunas (atrás das peças)
+  if (G.fogos && G.fogos.length) for (const f of G.fogos) {
+    const r = G.fundo[f.c]; if (r < 0) continue;
+    if (f.aceso) {
+      const fl = 1 + Math.sin(t / 90 + f.c) * .06, img = SP.fogo;
+      x.save(); const g = x.createRadialGradient((f.c + .5) * cel, (r + .7) * cel, 0, (f.c + .5) * cel, (r + .7) * cel, cel * .8);
+      g.addColorStop(0, 'rgba(255,150,40,.55)'); g.addColorStop(1, 'rgba(255,90,0,0)'); x.fillStyle = g; x.fillRect(f.c * cel - cel * .3, r * cel - cel * .3, cel * 1.6, cel * 1.6); x.restore();
+    } else { x.save(); x.globalAlpha = .35; x.fillStyle = '#5aa0d8'; x.beginPath(); x.roundRect(f.c * cel + 4, r * cel + 4, cel - 8, cel - 8, 8); x.fill(); x.restore(); }
+  }
   // obstáculos
   for (const row of G.cells) for (const c of row) if (c.block) {
-    const k = c.block.t === 'caixa' ? 'caixa' + Math.min(2, c.block.hp) : 'celular' + Math.min(2, c.block.hp);
+    const k = c.block.t === 'caixa' ? 'caixa' + Math.min(2, c.block.hp) : c.block.t === 'gelo' ? 'gelo' + Math.min(3, c.block.hp) : 'celular' + Math.min(2, c.block.hp);
     if (SP[k]) x.drawImage(SP[k], c.c * cel - cel * .02, c.r * cel - cel * .02, cel * 1.04, cel * 1.04);
     if (c.block.troll) { x.save(); x.globalAlpha = .38; x.fillStyle = '#6b2fd6'; x.beginPath(); x.roundRect(c.c * cel + 3, c.r * cel + 3, cel - 6, cel - 6, 8); x.fill(); x.restore(); }
   }
@@ -1063,6 +1134,11 @@ function desenhar(t) {
     x.save(); x.globalAlpha = 1 - k * k; desenharPeca(x, d.p, d.x * cel, d.y * cel, 1 + Math.sin(k * Math.PI) * .35 - k * .4, 1, 1, t); x.restore();
   }
   x.restore();
+  if (G.fogos && G.fogos.length && SP.fogo) for (const f of G.fogos) {
+    if (!f.aceso) continue; const r = G.fundo[f.c]; if (r < 0) continue;
+    const fl = 1 + Math.sin(t / 90 + f.c * 1.7) * .08;
+    x.save(); x.translate((f.c + .5) * cel, (r + 1) * cel + PAD * .55); x.scale(1, fl); x.drawImage(SP.fogo, -cel * .36, -cel * .72, cel * .72, cel * .72); x.restore();
+  }
   for (const row of G.cells) for (const c of row) if (c.lock && SP.corrente) x.drawImage(SP.corrente, c.c * cel, c.r * cel, cel, cel);
   // foguetes voando pela linha/coluna
   for (let i = fx.beams.length - 1; i >= 0; i--) {
@@ -1128,7 +1204,7 @@ function desenhar(t) {
   }
 }
 function desenharPeca(x, p, px, py, esc, sx, sy, t) {
-  const img = p.sp ? SP[p.sp] : SP['p' + p.col]; if (!img) return;
+  const img = p.item ? SP.gota : p.sp ? SP[p.sp] : SP['p' + p.col]; if (!img) return;
   const s = cel * 1.04 * esc, o = (cel - s) / 2;
   if (p.sp) {
     x.save(); const pul = .5 + .25 * Math.sin(t / 180);
@@ -1168,10 +1244,11 @@ function desenharTopo(t) {
 async function vitoria() {
   som('vitoria'); aviso('Fase concluída!');
   const L = faseL, primeira = L === S.prog, sobra = G.moves;
+  const est = estrelasFinais(sobra); S.est = S.est || {}; S.est[L] = Math.max(S.est[L] || 0, est);
   const cristais = (primeira ? 15 + 2 * ilhaDe(L) : 4) + sobra, moedas = primeira ? 25 : 5;
   S.cristais += cristais; S.moedas += moedas; S.streak++;
   if (primeira) S.prog = L + 1;
-  const fig = figDaFase(L); const nova = darFigurinha(fig);
+  const fig = figDaFase(L); const falta = fig && !S.figs[fig];
   S.vista = ilhaDe(Math.min(S.prog, NF - 1)); guardar();
   if (FASES[L].troll) { som('troll-derrotado'); const v = document.querySelector('#castelo .vilaoGrande'); if (v) { const im = v.querySelector('img'); if (im) im.src = IMG('personagens/troll-derrotado'); v.style.transition = 'all .8s 1s'; v.style.opacity = '0'; v.style.transform = 'translateX(-50%) scale(.2) rotate(40deg)'; } }
   for (let i = 0; i < 40 && fx.voos.length; i++) await new Promise(r => setTimeout(r, 50));
@@ -1179,15 +1256,50 @@ async function vitoria() {
   await new Promise(r => setTimeout(r, 700));
   const F = fig ? figInfo(fig) : figInfo(1 + Math.floor(Math.random() * 36));
   const ilhaNova = primeira && L + 1 < NF && ilhaDe(L + 1) !== ilhaDe(L);
-  janela(`<div class="vitRetrato" style="display:flex;justify-content:center;margin:-4px 0 4px"><div class="retratoCaso" style="float:none;width:84px;height:84px;margin:0">${HEROI('100%', 'feliz')}</div></div><p style="margin:0;font-weight:900;color:#55607a">${FASES[L].troll ? 'Você derrotou o Troll das Sombras!' : 'Muito bem!'}</p>
+  const estH = [1, 2, 3].map(k => `<span class="${k <= est ? 'on' : ''}" style="animation-delay:${.15 + k * .25}s">★</span>`).join('');
+  [1, 2, 3].forEach(k => { if (k <= est) setTimeout(() => som('estrela'), 250 + k * 250); });
+  janela(`<div class="estGrandes">${estH}</div><p style="margin:0;font-weight:900;color:#55607a">${FASES[L].troll ? 'Você derrotou o Troll das Sombras!' : 'Muito bem!'}</p>
     <div class="premio"><span>${IC.cristal(30)}+${cristais}</span><span>${IC.moeda(30)}+${moedas}</span></div>
     <p style="font-size:13px;margin:0;color:#55607a;font-weight:800">${sobra} jogada${sobra === 1 ? '' : 's'} sobrando viraram cristais para construir a ilha.</p>
-    ${nova ? `<img class="figGanha" src="${figImg(fig)}" alt="Figurinha ${fig}"><p><b>Nova figurinha ${fig}: ${F.t}</b></p>` : ''}
-    <div class="sabia vitSabia"><b>Você sabia?</b>${F.m}</div>
     ${ilhaNova ? `<p style="font-weight:900;color:#1d6b12">Nova ilha liberada: ${ILHAS[ilhaDe(L + 1)].nome}!</p>` : ''}
-    <div class="botoes"><button class="btn" data-a="cont">Continuar</button></div>`,
-    { rib: 'Vitória!', ribCor: 'verde', fechar: false, acao: a => { if (a === 'cont') { fecharJanela(); G = null; mostrar('sReino'); const cena = primeira && CENA_APOS[L] && !S.cenas[CENA_APOS[L]] ? CENA_APOS[L] : null; if (cena) historia(cena, L === NF - 1 ? certificado : null); else if (L === NF - 1 && primeira) certificado(); } } });
-  if (nova) som('figurinha');
+    ${falta ? `<div class="sabia"><b>Figurinha ${fig} em jogo!</b>Responda certo a uma pergunta dos simulados para garantir a figurinha desta fase.</div>
+    <div class="botoes"><button class="btn" data-a="perg">Responder</button></div>` : `<div class="sabia vitSabia"><b>Você sabia?</b>${F.m}</div>
+    <div class="botoes"><button class="btn" data-a="cont">Continuar</button></div>`}`,
+    { rib: 'Vitória!', ribCor: 'verde', fechar: false, acao: a => { if (a === 'cont') depoisDaVitoria(L, primeira); else if (a === 'perg') pergunta(L, primeira, 0); } });
+}
+function depoisDaVitoria(L, primeira) {
+  fecharJanela(); G = null; mostrar('sReino');
+  const cena = primeira && CENA_APOS[L] && !S.cenas[CENA_APOS[L]] ? CENA_APOS[L] : null;
+  if (cena) historia(cena, L === NF - 1 ? certificado : null); else if (L === NF - 1 && primeira) certificado();
+}
+/* pergunta dos simulados: acertar libera a figurinha; errar mostra a certa e traz outra pergunta */
+function pergunta(L, primeira, tent) {
+  const P = window.RRPerguntas || [];
+  const fig = figDaFase(L);
+  if (!P.length) { darFigurinha(fig); depoisDaVitoria(L, primeira); return; }
+  const q = P[(L * 7 + tent * 13) % P.length];
+  const ordem = q[1].map((t, i) => i).sort(() => Math.random() - .5);
+  janela(`<p class="perg">${q[0]}</p><div class="opcoes">${ordem.map(i => `<button data-a="r${i}">${q[1][i]}</button>`).join('')}</div><p id="pergMsg" style="min-height:1.2em;font-weight:900;margin:4px 0"></p><div class="botoes" id="pergBt"></div>`,
+    { rib: `Figurinha ${fig}`, fechar: false, acao: (a, b) => {
+      if (a[0] === 'r' && !$('mCard').dataset.resp) {
+        $('mCard').dataset.resp = '1';
+        const i = +a.slice(1), ok = i === q[2];
+        $('mCard').querySelectorAll('.opcoes button').forEach(x => { const j = +x.dataset.a.slice(1); if (j === q[2]) x.classList.add('certa'); else if (j === i) x.classList.add('errada'); x.disabled = true; });
+        if (ok) {
+          som('acerto'); const nova = darFigurinha(fig); const F = figInfo(fig);
+          setTimeout(() => {
+            janela(`<img class="figGanha" src="${figImg(fig)}" alt="Figurinha ${fig}"><p><b>${nova ? 'Nova figurinha' : 'Figurinha'} ${fig}: ${F.t}</b></p><div class="sabia vitSabia"><b>Você sabia?</b>${F.m}</div><div class="botoes"><button class="btn" data-a="cont">Continuar</button></div>`,
+              { rib: 'Resposta certa!', ribCor: 'verde', fechar: false, acao: a2 => { if (a2 === 'cont') depoisDaVitoria(L, primeira); } });
+            som('figurinha');
+          }, 900);
+        } else {
+          som('erro-resposta');
+          $('pergMsg').textContent = 'Quase! A resposta certa está em verde.'; $('pergMsg').style.color = '#b5122f';
+          $('pergBt').innerHTML = `<button class="btn" data-a="outra">Tentar outra pergunta</button>`;
+        }
+      } else if (a === 'outra') { delete $('mCard').dataset.resp; pergunta(L, primeira, tent + 1); }
+    } });
+  delete $('mCard').dataset.resp;
 }
 function semJogadas() {
   som('derrota');

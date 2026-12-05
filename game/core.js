@@ -7,7 +7,7 @@
   function makeGame(L, H, rng) {
     H = H || NOOP;
     rng = rng || Math.random;
-    const G = { L, moves: L.moves, movesUsed: 0, goals: [], cells: [], busy: false, state: 'play', troll: null, torres: [], pid: 1, combo: 0, ncol: L.cores, ROWS, COLS };
+    const G = { L, moves: L.moves, movesUsed: 0, goals: [], cells: [], busy: false, state: 'play', troll: null, torres: [], fogos: [], aguaResta: 0, pontos: 0, pid: 1, combo: 0, ncol: L.cores, ROWS, COLS };
     const cells = G.cells;
     for (let r = 0; r < ROWS; r++) {
       const row = [];
@@ -20,6 +20,7 @@
           else if (o === 'C') cell.block = { t: 'caixa', hp: 2, max: 2 };
           else if (o === 'p') cell.block = { t: 'celular', hp: 2, max: 2 };
           else if (o === 'k') cell.lock = 1;
+          else if (o === 'g') cell.block = { t: 'gelo', hp: 3, max: 3 };
         }
         row.push(cell);
       }
@@ -37,11 +38,15 @@
       else if (g.t === 'caixa') o.n = ALL.filter(x => x.block && x.block.t === 'caixa').length;
       else if (g.t === 'celular') o.n = ALL.filter(x => x.block && x.block.t === 'celular').length;
       else if (g.t === 'corrente') o.n = ALL.filter(x => x.lock).length;
+      else if (g.t === 'gelo') o.n = ALL.filter(x => x.block && x.block.t === 'gelo').length;
+      else if (g.t === 'fogo') { G.fogos = (L.agua ? L.agua.fogos : []).map(c => ({ c, aceso: true })); o.n = G.fogos.length; G.aguaResta = o.n + 2; }
       else if (g.t === 'torre') { G.torres = (L.torres || []).map((t, i) => ({ id: i, c0: t.c0, c1: t.c1, fila: t.fila || 0, tipo: t.tipo || 'torre', quem: t.quem || null, hp: t.hp, max: t.hp })); o.n = G.torres.length; }
       else if (g.t === 'troll') { o.n = L.troll.hp; G.troll = { hp: L.troll.hp, max: L.troll.hp, cada: L.troll.cada, qtd: L.troll.qtd, fraco: L.troll.fraco }; }
       o.left = o.n;
       G.goals.push(o);
     }
+    const ponto = n => { G.pontos += n; };
+    G.ponto = ponto;
     function goal(t, c, amt, cell) {
       for (const o of G.goals) if (o.t === t && (t !== 'cor' || o.c === c) && o.left > 0) { o.left = Math.max(0, o.left - (amt || 1)); H.goal(o, cell); }
     }
@@ -54,7 +59,7 @@
       if (!alvo) return;
       alvo.hp--;
       H.torre && H.torre(alvo, cell);
-      if (alvo.hp <= 0) goal('torre', null, 1, null);
+      if (alvo.hp <= 0) { goal('torre', null, 1, null); ponto(300); }
     }
     G.torreDmg = torreDmg;
     function trollDmg(n, cell) {
@@ -134,9 +139,10 @@
       if (!y.block) return;
       y.block.hp--;
       H.blockHit(y);
+      if (y.block.t === 'gelo' && y.block.hp > 0) H.sound('gelo-rachando');
       if (y.block.hp <= 0) {
-        const b = y.block; y.block = null;
-        H.sound(b.t === 'celular' ? 'celular' : 'caixa');
+        const b = y.block; y.block = null; ponto(40);
+        H.sound(b.t === 'celular' ? 'celular' : b.t === 'gelo' ? 'gelo-quebrando' : 'caixa');
         if (!b.troll) goal(b.t, null, 1, y);
         trollDmg(2, y);
       }
@@ -148,9 +154,9 @@
       if (!x || !x.on) return;
       if (x.block) { damageBlock(x); return; }
       if (x.lock) { unlock(x); return; }
-      const p = x.p; if (!p) return;
+      const p = x.p; if (!p || p.item) return;
       if (p.sp) { if (!p.q) { p.q = 1; queue.push(x); } return; }
-      x.p = null; p.dead = true;
+      x.p = null; p.dead = true; ponto(10);
       goal('cor', p.col, 1, x);
       trollDmg(G.troll && p.col === G.troll.fraco ? 2 : 1, x);
       torreDmg(x); H.pop(p, x);
@@ -158,7 +164,7 @@
     function area(r, c, R) { for (let dr = -R; dr <= R; dr++) for (let dc = -R; dc <= R; dc++) hit(at(r + dr, c + dc)); }
     function common() {
       const cnt = new Array(6).fill(0);
-      for (const x of ALL) if (x.on && !x.block && x.p && !x.p.sp) cnt[x.p.col]++;
+      for (const x of ALL) if (x.on && !x.block && x.p && !x.p.sp && x.p.col >= 0) cnt[x.p.col]++;
       let b = 0; for (let i = 1; i < 6; i++) if (cnt[i] > cnt[b]) b = i;
       return b;
     }
@@ -169,10 +175,11 @@
       const want = t => G.goals.some(g => g.t === t && open(g));
       if (want('caixa')) cand = cand.concat(ALL.filter(x => x.block && x.block.t === 'caixa' && !x.block.troll));
       if (want('celular')) cand = cand.concat(ALL.filter(x => x.block && x.block.t === 'celular'));
+      if (want('gelo')) cand = cand.concat(ALL.filter(x => x.block && x.block.t === 'gelo'));
       if (want('corrente')) cand = cand.concat(ALL.filter(x => x.lock));
       if (G.troll && G.troll.hp > 0) cand = cand.concat(ALL.filter(x => x.block && x.block.troll));
       if (!cand.length) for (const g of G.goals) if (g.t === 'cor' && open(g)) cand = cand.concat(ALL.filter(x => x.on && !x.block && x.p && !x.p.sp && x.p.col === g.c));
-      if (!cand.length) cand = ALL.filter(x => x.on && !x.block && x.p && !x.p.sp);
+      if (!cand.length) cand = ALL.filter(x => x.on && !x.block && x.p && !x.p.sp && !x.p.item);
       const free = cand.filter(x => !taken.has(x));
       const pool = free.length ? free : cand;
       if (!pool.length) return null;
@@ -260,7 +267,46 @@
       await runQueue();
     }
 
+    /* gotas d'água: descem com as peças; ao chegar ao fundo da coluna, apagam um fogo */
+    const fundo = []; for (let c = 0; c < COLS; c++) { let r = ROWS - 1; while (r >= 0 && !cells[r][c].on) r--; fundo.push(r); }
+    G.fundo = fundo;
+    const gotasNoTab = () => ALL.filter(x => x.p && x.p.item === 'agua').length;
+    function novaPeca(r, c, y) { return newPiece(rc(), null, r, c, y); }
+    /* depois de cada jogada, se faltar gota no tabuleiro, uma peça do meio vira gota (a nuvem da paz deixa cair) */
+    function reporGotas(ini) {
+      const acesos = G.fogos.filter(f => f.aceso).length;
+      if (!acesos) return;
+      let n = gotasNoTab();
+      const usadas = new Set(ALL.filter(x => x.p && x.p.item).map(x => x.c));
+      while (n < Math.min(2, acesos)) {
+        const cand = ALL.filter(x => x.on && !x.block && !x.lock && x.p && !x.p.item && !x.p.sp && x.r >= 2 && x.r <= 3 && x.r < fundo[x.c] - 2 && !usadas.has(x.c));
+        if (!cand.length) break;
+        const x = cand[Math.floor(rng() * cand.length)]; usadas.add(x.c);
+        x.p.item = 'agua'; x.p.col = -1; n++;
+        if (!ini) { H.spawn(x.p); H.sound('agua-gota'); }
+      }
+    }
+    function coletarAgua() {
+      let achou = false;
+      for (let c = 0; c < COLS; c++) {
+        // a gota é coletada ao chegar à penúltima casa da coluna (o fogo fica na última)
+        let x = null;
+        for (const r of [fundo[c] - 1, fundo[c]]) { const y = at(r, c); if (y && y.on && y.p && y.p.item === 'agua') { x = y; break; } }
+        if (!x) continue;
+        const p = x.p; x.p = null; p.dead = true; achou = true;
+        let alvo = G.fogos.find(f => f.aceso && f.c === c);
+        if (!alvo) { let best = 99; for (const f of G.fogos) if (f.aceso && Math.abs(f.c - c) < best) { best = Math.abs(f.c - c); alvo = f; } }
+        if (alvo) { alvo.aceso = false; goal('fogo', null, 1, x); ponto(150); H.sound('fogo-apagando'); H.agua && H.agua(p, x, alvo); }
+        else H.pop(p, x, true);
+      }
+      return achou;
+    }
+    G.coletarAgua = coletarAgua;
     async function gravity() {
+      await gravidade();
+      for (let i = 0; i < 6 && coletarAgua(); i++) await gravidade();
+    }
+    async function gravidade() {
       const spawnN = new Array(COLS).fill(0);
       let any = true, guard = 0;
       while (any && guard++ < 120) {
@@ -269,7 +315,7 @@
           const x = cells[r][c];
           if (!x.on || x.block || x.p) continue;
           let rr = r - 1; while (rr >= 0 && !cells[rr][c].on) rr--;
-          if (rr < 0) { spawnN[c]++; x.p = newPiece(rc(), null, r, c, topRow[c] - spawnN[c]); any = true; continue; }
+          if (rr < 0) { spawnN[c]++; x.p = novaPeca(r, c, topRow[c] - spawnN[c]); any = true; continue; }
           const s = cells[rr][c];
           if (s.p && !s.block && !s.lock) { x.p = s.p; s.p = null; any = true; continue; }
           if (s.block || s.lock) {
@@ -305,7 +351,7 @@
             for (const [dr, dc] of D4) { const y = at(x.r + dr, x.c + dc); if (y && y.on && y.block) adj.add(y); }
             if (x.lock) { unlock(x); continue; }
             const p = x.p; if (!p) continue;
-            x.p = null; p.dead = true;
+            x.p = null; p.dead = true; ponto(10 * Math.min(G.combo, 5));
             goal('cor', p.col, 1, x);
             trollDmg(G.troll && p.col === G.troll.fraco ? 2 : 1, x);
             torreDmg(x); H.pop(p, x);
@@ -324,7 +370,7 @@
     G.done = done;
 
     async function trollAttack() {
-      const cand = ALL.filter(x => swappable(x) && !x.p.sp);
+      const cand = ALL.filter(x => swappable(x) && !x.p.sp && !x.p.item);
       if (!cand.length) return;
       H.sound('troll-risada'); H.trollAttack();
       await H.wait(350);
@@ -355,7 +401,7 @@
     G.hint = hint;
 
     function shuffle() {
-      const S = ALL.filter(x => swappable(x) && !x.p.sp);
+      const S = ALL.filter(x => swappable(x) && !x.p.sp && !x.p.item);
       const P = S.map(x => x.p);
       for (let t = 0; t < 300; t++) {
         for (let i = P.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [P[i], P[j]] = [P[j], P[i]]; }
@@ -370,6 +416,7 @@
       if (done()) { G.state = 'won'; G.busy = false; H.end('won'); return; }
       if (!noMove && G.troll && G.troll.hp > 0 && G.movesUsed % G.troll.cada === 0 && G.moves > 0) await trollAttack();
       if (G.moves <= 0) { G.state = 'lost'; G.busy = false; H.end('lost'); return; }
+      reporGotas(false);
       if (!hint()) { H.toast('Sem jogadas possíveis: embaralhando!'); H.sound('embaralhar'); await H.wait(500); shuffle(); await H.settle(); }
       G.busy = false; H.idle();
     }
@@ -410,14 +457,14 @@
       else if (kind === 'ariete') { H.sound('foguete'); H.beam('h', x.r, x.c); for (let i = 0; i < COLS; i++) hit(cells[x.r][i]); }
       else if (kind === 'broca') { H.sound('foguete'); H.beam('v', x.r, x.c); for (let i = 0; i < ROWS; i++) hit(cells[i][x.c]); }
       else if (kind === 'varinha') {
-        const ps = ALL.filter(y => swappable(y) && !y.p.sp);
+        const ps = ALL.filter(y => swappable(y) && !y.p.sp && !y.p.item);
         for (let i = 0; i < 3 && ps.length; i++) { const y = ps.splice(Math.floor(rng() * ps.length), 1)[0]; y.p.sp = ['rh', 'rv', 'tnt', 'spin'][Math.floor(rng() * 4)]; y.p.col = -1; H.spawn(y.p); }
         H.sound('especial');
       }
       await H.wait(160); await runQueue(); await gravity(); await resolve(null); await endTurn(true); return true;
     };
     G.addSpecial = sp => {
-      const ps = ALL.filter(y => swappable(y) && !y.p.sp);
+      const ps = ALL.filter(y => swappable(y) && !y.p.sp && !y.p.item);
       if (!ps.length) return;
       const y = ps[Math.floor(rng() * ps.length)];
       y.p.sp = sp === 'rocket' ? (rng() < .5 ? 'rh' : 'rv') : sp; y.p.col = -1;
@@ -426,7 +473,7 @@
     G.finale = async n => {
       G.busy = true;
       for (let i = 0; i < n; i++) {
-        const c = ALL.filter(y => swappable(y) && !y.p.sp);
+        const c = ALL.filter(y => swappable(y) && !y.p.sp && !y.p.item);
         if (!c.length) break;
         const y = c[Math.floor(rng() * c.length)];
         y.p.sp = rng() < .5 ? 'rh' : 'rv'; y.p.col = -1; H.spawn(y.p); H.sound('especial');
@@ -445,6 +492,9 @@
 
     fillInit();
     if (findGroups().length || !hint()) shuffle();
+    if (G.fogos.length) {
+      reporGotas(true);
+    }
     return G;
   }
 
