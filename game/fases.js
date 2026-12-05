@@ -12,7 +12,7 @@
   const V = '........';
   const ob = rows => { const o = [V, V, V, V, V, V, V, V]; for (const k in rows) o[k] = rows[k]; return o; };
   const cor = (c, n) => ({ t: 'cor', c, n });
-  const G = { caixa: { t: 'caixa' }, celular: { t: 'celular' }, corrente: { t: 'corrente' }, troll: { t: 'troll' }, torre: { t: 'torre' }, gelo: { t: 'gelo' }, fogo: { t: 'fogo' } };
+  const G = { caixa: { t: 'caixa' }, celular: { t: 'celular' }, corrente: { t: 'corrente' }, troll: { t: 'troll' }, torre: { t: 'torre' }, gelo: { t: 'gelo' }, fogo: { t: 'fogo' }, gigante: { t: 'gigante' }, carta: { t: 'carta' } };
 
   const ILHAS = [
     { nome: 'Escola Horizonte Azul', tema: 'O que é bullying na escola', ceu: ['#3aa7f4', '#a6defc'],
@@ -97,8 +97,19 @@
     { nome: 'O Grande Troll das Sombras', cores: 6, moves: 36, mask: CHEIO, obs: ob({ 3: 'k.k..k.k', 6: '.p....p.' }), goals: [G.troll, G.corrente, G.celular], troll: T(360, 5, 3, 3), txt: 'Missão final! O Grande Troll reuniu todas as ofensas do reino. Mostre que o respeito vence!' }
   ];
 
+
+  /* novidades inspiradas no Royal Kingdom: Troll Gigante (se divide ao ser derrotado) e cartas de amizade para recolher */
+  const NOVIDADES = {
+    8: { moves: 18, cartas: 3, goals: [G.carta, G.corrente], txt: ' Recolha as cartas de amizade: elas chegam a quem precisa quando descem até o fundo.' },
+    20: { moves: 20, obs: ['........', '........', '...G....', '........', '........', '..pppp..', '........', '........'], goals: [G.gigante, G.celular], txt: ' O Troll Gigante apareceu! A cada golpe ele se divide em trolls menores: derrote todos.' },
+    27: { moves: 25, obs: ['........', '........', '.p.kk.p.', '...G....', '........', '.p.kk.p.', '........', '........'], goals: [G.gigante, G.celular, G.corrente], txt: ' Cuidado com o Troll Gigante no meio do caminho!' },
+    31: { moves: 36, cartas: 3, goals: [G.carta, G.corrente], txt: ' Leve as cartas de amizade até o fundo do tabuleiro.' },
+    37: { moves: 29, cartas: 3, goals: [G.carta, G.celular], txt: ' Leve as cartas de amizade até o fundo do tabuleiro.' },
+    38: { moves: 34, obs: ['........', '...G....', '........', '..pppp..', '..kkkk..', '........', '........', '........'], goals: [G.gigante, G.celular, G.corrente], txt: ' O Troll Gigante voltou, mais forte!' }
+  };
+  for (const n in NOVIDADES) { const f = FASES[n - 1], v = NOVIDADES[n]; if (v.obs) f.obs = v.obs; if (v.cartas) f.cartas = v.cartas; f.goals = v.goals; f.txt += v.txt; if (v.moves) f.moves = v.moves; }
   /* pontos para 2 e 3 estrelas (vencer já dá 1 estrela); calculados com o robô que joga as fases */
-  const ESTRELAS = [[1800,2200], [1750,2300], [1700,2200], [1950,2550], [1500,1950], [2650,3050], [1950,2500], [2050,3000], [2300,2750], [4550,5400], [1800,2350], [2600,3250], [2500,2900], [2200,2650], [1850,2250], [1400,1800], [2950,3550], [3000,3250], [2700,3250], [1600,2050], [2750,3350], [2800,3000], [2600,3100], [3150,3700], [2400,3100], [2100,2550], [1500,2100], [2200,3000], [1100,1400], [3800,4300], [1750,2350], [3150,4100], [2650,3150], [1350,1650], [2400,3000], [4000,4500], [1700,2150], [1350,1600], [2600,3150], [2100,2750], [2000,2450], [2100,2550], [4200,4650], [1450,1850], [2500,3250], [3750,4250], [2550,3100], [2800,3200], [950,1250], [4550,5000]];
+  const ESTRELAS = [[1800,2200], [1750,2300], [1700,2200], [1950,2550], [1500,1950], [2650,3050], [1950,2500], [2850,3650], [2300,2750], [4550,5400], [1800,2350], [2600,3250], [2500,2900], [2200,2650], [1850,2250], [1400,1800], [2950,3550], [3000,3250], [2700,3250], [2950,3700], [2750,3350], [2800,3000], [2600,3100], [3150,3700], [2400,3100], [2100,2550], [3200,3900], [2200,3000], [1100,1400], [3800,4300], [2650,3250], [3150,4100], [2650,3150], [1350,1650], [2400,3000], [4000,4500], [2800,3300], [3450,3800], [2600,3150], [2100,2750], [2000,2450], [2100,2550], [4200,4650], [1450,1850], [2500,3250], [3750,4250], [2550,3100], [2800,3200], [950,1250], [4550,5000]];
   FASES.forEach((f, i) => { f.estrelas = ESTRELAS[i]; });
   /* fases Difíceis (1) e Super Difíceis (2), como no Royal Kingdom: menos jogadas, mais chaves e moedas */
   const DIFICIL = { 5: [1, 12], 11: [1, 12], 17: [1, 23], 23: [1, 20], 28: [1, 21], 32: [2, 25], 35: [1, 21], 41: [1, 14], 45: [2, 16], 47: [1, 24] }; // fase: [nível, jogadas]

@@ -138,6 +138,7 @@ img{-webkit-user-drag:none;user-select:none}
   <div id="tarefas"></div>
   <button class="btn" id="btFase"></button>
   <button id="btPasse" aria-label="Passe do Reino"></button>
+  <button id="btRel" aria-label="Desafio Relâmpago"></button>
 </section>
 
 <!-- ======== MAPA DAS ILHAS ======== -->
@@ -471,6 +472,20 @@ img{-webkit-user-drag:none;user-select:none}
 .volLinha input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#4a8ff0 45%,#1f5fbf);border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.4);cursor:pointer}
 .volLinha input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#1f5fbf;border:3px solid #fff;cursor:pointer}
 
+
+#btRel{position:absolute;right:10px;top:118px;z-index:5;width:80px;display:flex;flex-direction:column;align-items:center;padding:6px 4px 5px;border-radius:18px;border:3px solid #ffd23f;background:linear-gradient(#ff9a2f,#e0560e);box-shadow:0 4px 0 #8a2d00,0 6px 12px rgba(0,0,0,.3);color:#fff}
+#btRel span{font-family:"Lilita One";font-size:14px;line-height:1;text-shadow:0 2px 0 #8a2d00}
+#btRel small{font-weight:900;font-size:11.5px;background:rgba(0,0,0,.3);border-radius:8px;padding:0 6px;margin-top:2px;white-space:nowrap}
+@media (max-width:520px){#btRel,#btPasse{transform:scale(.86);transform-origin:top center}}
+#btRel.ativo{animation:pulsoPasse 1.3s ease-in-out infinite}
+.relTopo{display:flex;align-items:center;gap:10px;text-align:left;background:linear-gradient(#ff9a2f,#e0560e);color:#fff;border-radius:16px;padding:8px 12px;border:3px solid #ffd23f}
+.relTopo svg{flex-shrink:0}
+.relTopo b{font-family:"Lilita One";font-size:24px;display:block}
+.relTopo span{font-size:13.5px;font-weight:800;line-height:1.3}
+.relBolas{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.relBolas i{font-style:normal;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-family:"Lilita One";font-size:22px;color:#8a96ad;background:#fff;border:3px solid #c9d3e2}
+.relBolas i.on{color:#fff;background:linear-gradient(#8bf06a,#2fa51e);border-color:#1d6b12}
+.relGanhou{display:flex;align-items:center;justify-content:center;gap:6px;margin:6px auto 0;width:max-content;max-width:100%;background:linear-gradient(#ff9a2f,#e0560e);color:#fff;font-weight:900;font-size:14px;border-radius:14px;padding:4px 12px;border:2px solid #ffd23f}
 #btPasse{position:absolute;left:10px;top:118px;z-index:5;width:74px;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 4px 5px;border-radius:18px;border:3px solid #ffd23f;background:linear-gradient(#7b4ad8,#4a1fa0);box-shadow:0 4px 0 #2a0d61,0 6px 12px rgba(0,0,0,.3);color:#fff}
 #btPasse span{font-family:"Lilita One";font-size:16px;line-height:1;text-shadow:0 2px 0 #2a0d61}
 #btPasse small{font-weight:900;font-size:12px;background:rgba(0,0,0,.3);border-radius:8px;padding:0 6px;margin-top:2px}
@@ -648,6 +663,7 @@ const FIGS = [{"n": 1, "t": "Primeiro dia", "p": 1, "m": "A escola assume public
 const { ILHAS, FASES, INICIO, QTD, ilhaDe, figDaFase, faseDaFig, figDoBau } = RRFases;
 const NI = ILHAS.length, NF = FASES.length;
 const { PECAS, COR_PARTICULA, makeSprites, TROLL, HEROI, castelo, MURO, NUVENS, ilha: ilhaSVG, predio, IC, IMG } = RRArte;
+IC.aviao = s => `<svg viewBox="0 0 48 48" width="${s}" height="${s}"><path d="M3 22 L45 5 L33 42 L23 29 Z" fill="#ffffff" stroke="#1f5fbf" stroke-width="2.6" stroke-linejoin="round"/><path d="M45 5 L23 29 L21 41 L28 33" fill="#cfe6ff" stroke="#1f5fbf" stroke-width="2.6" stroke-linejoin="round"/><path d="M3 22 L23 29" stroke="#1f5fbf" stroke-width="2"/><circle cx="10" cy="38" r="6" fill="#2b2b38" stroke="#000" stroke-width="1.5"/><path d="M13 33 L16 29" stroke="#ff9a2f" stroke-width="2.4" stroke-linecap="round"/><circle cx="17" cy="28" r="2" fill="#ffd23f"/></svg>`;
 const $ = id => document.getElementById(id);
 const VIDA_MS = 30 * 60 * 1000;
 const ELOGIOS = ['Boa!', 'Muito bem!', 'Incrível!', 'Que equipe!', 'Respeito total!', 'Empatia em ação!', 'Excelente!'];
@@ -658,12 +674,13 @@ const LOJA = [
   { k: 'martelo', nome: 'Martelo', d: 'Quebra uma peça ou obstáculo, sem gastar jogada.', preco: 200 },
   { k: 'ariete', nome: 'Aríete', d: 'Limpa uma linha inteira, sem gastar jogada.', preco: 250 },
   { k: 'broca', nome: 'Broca', d: 'Limpa uma coluna inteira, sem gastar jogada.', preco: 250 },
-  { k: 'varinha', nome: 'Varinha Mágica', d: 'Cria 3 peças especiais no tabuleiro.', preco: 300 }
+  { k: 'varinha', nome: 'Varinha Mágica', d: 'Cria 3 peças especiais no tabuleiro.', preco: 300 },
+  { k: 'aviao', nome: 'Avião de Papel', d: 'Solta 3 bombas no tabuleiro, de preferência nos obstáculos, sem gastar jogada.', preco: 350 }
 ];
-const NOMES_REF = { foguete: 'Foguete', dinamite: 'Dinamite', bola: 'Bola da Amizade', martelo: 'Martelo', ariete: 'Aríete', broca: 'Broca', varinha: 'Varinha Mágica' };
+const NOMES_REF = { aviao: 'Avião de Papel', foguete: 'Foguete', dinamite: 'Dinamite', bola: 'Bola da Amizade', martelo: 'Martelo', ariete: 'Aríete', broca: 'Broca', varinha: 'Varinha Mágica' };
 
 /* ================= PROGRESSO ================= */
-const novo = () => ({ prog: 0, vidas: 5, vidaTs: 0, moedas: 500, cristais: 0, inv: { foguete: 2, dinamite: 2, bola: 1, martelo: 2, ariete: 1, broca: 1, varinha: 1 }, cons: ILHAS.map(() => [0, 0, 0]), bau: ILHAS.map(() => 0), figs: {}, streak: 0, som: 1, musica: 1, volSom: 70, volMus: 50, chaves: 0, passe: 0, vista: 0, cert: '', cenas: {} });
+const novo = () => ({ prog: 0, vidas: 5, vidaTs: 0, moedas: 500, cristais: 0, inv: { foguete: 2, dinamite: 2, bola: 1, martelo: 2, ariete: 1, broca: 1, varinha: 1, aviao: 1 }, cons: ILHAS.map(() => [0, 0, 0]), bau: ILHAS.map(() => 0), figs: {}, streak: 0, som: 1, musica: 1, volSom: 70, volMus: 50, chaves: 0, passe: 0, vista: 0, cert: '', cenas: {} });
 let S;
 try { S = Object.assign(novo(), JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) { S = novo(); }
 while (S.cons.length < ILHAS.length) S.cons.push([]);
@@ -679,7 +696,7 @@ function regenVidas() {
   const ganho = Math.floor((Date.now() - S.vidaTs) / VIDA_MS);
   if (ganho > 0) { S.vidas = Math.min(5, S.vidas + ganho); S.vidaTs += ganho * VIDA_MS; guardar(); }
 }
-function perderVida() { regenVidas(); if (S.vidas >= 5) S.vidaTs = Date.now(); S.vidas = Math.max(0, S.vidas - 1); S.streak = 0; guardar(); }
+function perderVida() { regenVidas(); if (S.vidas >= 5) S.vidaTs = Date.now(); S.vidas = Math.max(0, S.vidas - 1); S.streak = 0; guardar(); relDerrota(); }
 function tempoVida() { const ms = VIDA_MS - (Date.now() - S.vidaTs) % VIDA_MS; const m = Math.floor(ms / 60000), s = Math.floor(ms / 1000) % 60; return `${m}:${String(s).padStart(2, '0')}`; }
 
 function darFigurinha(num) {
@@ -741,7 +758,25 @@ function tocarMusica(n, reserva) {
 let SP = {}, SPpx = 0;
 const URL_IC = RRArte.URL_IC;
 const urlTroll = IMG('personagens/troll-retrato');
+const IMG_TGIG = new Image(); IMG_TGIG.src = IMG('personagens/troll-corpo');
+const IMG_TPEQ = new Image(); IMG_TPEQ.src = IMG('personagens/trolinho');
+/* carta de amizade desenhada uma vez num canvas */
+const CARTA_CV = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+  x.translate(64, 66); x.rotate(-.12);
+  x.fillStyle = 'rgba(0,0,0,.25)'; x.beginPath(); x.roundRect(-46, -28, 96, 66, 10); x.fill();
+  const g = x.createLinearGradient(0, -34, 0, 34); g.addColorStop(0, '#fffdf4'); g.addColorStop(1, '#ffe2b8');
+  x.fillStyle = g; x.strokeStyle = '#b8742a'; x.lineWidth = 4; x.beginPath(); x.roundRect(-50, -34, 100, 68, 10); x.fill(); x.stroke();
+  x.strokeStyle = '#d99a4e'; x.lineWidth = 3; x.beginPath(); x.moveTo(-48, -30); x.lineTo(0, 6); x.lineTo(48, -30); x.stroke();
+  x.beginPath(); x.moveTo(-48, 30); x.lineTo(-14, 0); x.moveTo(48, 30); x.lineTo(14, 0); x.stroke();
+  x.fillStyle = '#ff3b5c'; x.strokeStyle = '#8a0f24'; x.lineWidth = 2.5; x.beginPath(); x.moveTo(0, 22); x.bezierCurveTo(-26, 4, -16, -16, 0, -6); x.bezierCurveTo(16, -16, 26, 4, 0, 22); x.fill(); x.stroke();
+  x.fillStyle = 'rgba(255,255,255,.7)'; x.beginPath(); x.ellipse(-7, -4, 4, 2.5, -.6, 0, 6.29); x.fill();
+  return c;
+})();
+const URL_CARTA = CARTA_CV.toDataURL();
 function iconeMeta(g) {
+  if (g.t === 'gigante') return `<img src="${IMG('personagens/troll-corpo')}" alt="Troll Gigante" style="object-fit:contain">`;
+  if (g.t === 'carta') return `<img src="${URL_CARTA}" alt="Cartas de amizade">`;
   if (g.t === 'cor') return `<img src="${URL_IC['p' + g.c]}" alt="${PECAS[g.c].nome}">`;
   if (g.t === 'caixa') return `<img src="${URL_IC.caixa1}" alt="Caixas de fofoca">`;
   if (g.t === 'celular') return `<img src="${URL_IC.celular2}" alt="Celulares tóxicos">`;
@@ -751,7 +786,7 @@ function iconeMeta(g) {
   if (g.t === 'torre') return `<img src="${IMG('predios/troll-torre')}" alt="Torres da Fofoca" style="object-fit:contain">`;
   return `<img src="${urlTroll}" alt="Troll das Sombras" style="border-radius:50%">`;
 }
-const NOME_META = { gelo: 'Blocos de gelo', fogo: 'Fogos da raiva', torre: 'Torres da Fofoca', caixa: 'Caixas de fofoca', celular: 'Celulares tóxicos', corrente: 'Correntes do silêncio', troll: 'Troll das Sombras' };
+const NOME_META = { gigante: 'Troll Gigante e seus filhotes', carta: 'Cartas de amizade', gelo: 'Blocos de gelo', fogo: 'Fogos da raiva', torre: 'Torres da Fofoca', caixa: 'Caixas de fofoca', celular: 'Celulares tóxicos', corrente: 'Correntes do silêncio', troll: 'Troll das Sombras' };
 
 /* ================= NAVEGAÇÃO ================= */
 let telaAtual = 'sAbertura';
@@ -833,7 +868,7 @@ function barraTitulo() {
 }
 const ilhaCompleta = i => S.prog >= INICIO[i] + QTD[i];
 function renderReino() {
-  renderBtPasse(); iconeVolume();
+  renderBtPasse(); renderBtRel(); iconeVolume();
   const i = S.vista, I = ILHAS[i];
   $('rNome').textContent = I.nome; $('rTema').textContent = `Ilha ${i + 1} de ${NI} · ${I.tema}`;
   $('ilAnt').disabled = i === 0; $('ilProx').disabled = i === NI - 1 || !ilhaLiberada(i + 1);
@@ -1085,12 +1120,14 @@ const PREMIOS_PASSE = Array.from({ length: PASSE_PASSOS }, (_, k) => {
     { t: 'ref', k: 'dinamite', n: 1 }, { t: 'vidas' }, { t: 'ref', k: 'bola', n: 1 }, { t: 'ref', k: 'varinha', n: 1 }];
   const p = Object.assign({}, ciclo[k % 10 % 9]); if (p.n && p.t !== 'ref') p.n += Math.floor(k / 10) * 50; return p;
 });
+if (S.inv && S.inv.aviao == null) S.inv.aviao = 1;
 if (!S.passeMig) { S.chaves = 0; for (let L = 0; L < Math.min(S.prog || 0, NF); L++) S.chaves += chavesDaFase(L); S.passeMig = 1; }
 $('btPasse').onclick = () => { som('click'); abrirPasse(); };
+$('btRel').onclick = () => { som('click'); abrirRel(); };
 function chavesDaFase(L) { const F = FASES[L]; return F.dif === 2 ? 3 : F.dif || F.troll ? 2 : 1; }
 function iconePremio(p, s) {
   if (p.t === 'moedas') return IC.moeda(s); if (p.t === 'cristais') return IC.cristal(s); if (p.t === 'vidas') return IC.coracao(s);
-  if (p.t === 'ref') return ['martelo', 'ariete', 'broca', 'varinha'].includes(p.k) ? IC[p.k](s) : `<img src="${URL_IC[{ foguete: 'rh', dinamite: 'tnt', bola: 'ball' }[p.k]]}" width="${s}" height="${s}" alt="">`;
+  if (p.t === 'ref') return ['martelo', 'ariete', 'broca', 'varinha', 'aviao'].includes(p.k) ? IC[p.k](s) : `<img src="${URL_IC[{ foguete: 'rh', dinamite: 'tnt', bola: 'ball' }[p.k]]}" width="${s}" height="${s}" alt="">`;
   return IC.bau(s);
 }
 function textoPremio(p) {
@@ -1130,6 +1167,54 @@ function abrirPasse(rolar) {
     } });
   requestAnimationFrame(() => { const a = $('passoAtual'), l = document.querySelector('.pLista'); if (a && l) l.scrollTop = a.offsetTop - l.offsetTop - 60; });
 }
+
+
+/* ================= DESAFIO RELÂMPAGO (evento, como os eventos do Royal Kingdom) ================= */
+const RAIO = s => `<svg viewBox="0 0 48 48" width="${s}" height="${s}"><path d="M28 2 L8 27 H22 L17 46 L40 18 H26 Z" fill="#ffd23f" stroke="#8a5a00" stroke-width="3" stroke-linejoin="round"/><path d="M27 8 L14 24" stroke="#fff6b0" stroke-width="3" stroke-linecap="round"/></svg>`;
+const REL_MIN = 30;
+const relMeta = () => 3 + Math.min(2, (S.rel && S.rel.nivel) || 0);
+const relAtivo = () => !!(S.rel && S.rel.ate && Date.now() < S.rel.ate);
+function relPremio(n) { const k = Math.min(n, 4); return { moedas: 200 + 100 * k, ref: ['aviao', 'bola', 'varinha', 'aviao', 'varinha'][k] }; }
+function relTempo() { const ms = Math.max(0, S.rel.ate - Date.now()), m = Math.floor(ms / 60000), sg = Math.floor(ms % 60000 / 1000); return `${m}:${String(sg).padStart(2, '0')}`; }
+function renderBtRel() {
+  const b = $('btRel'); if (!b) return;
+  if (S.rel && S.rel.ate && !relAtivo()) { S.rel.ate = 0; S.rel.vit = 0; guardar(); }
+  b.innerHTML = `${RAIO(38)}<span>Relâmpago</span><small>${relAtivo() ? `${S.rel.vit}/${relMeta()} · ${relTempo()}` : 'Começar'}</small>`;
+  b.classList.toggle('ativo', relAtivo());
+}
+setInterval(() => { if (telaAtual === 'sReino') renderBtRel(); }, 1000);
+function abrirRel() {
+  S.rel = S.rel || { ate: 0, vit: 0, nivel: 0 };
+  const pr = relPremio(S.rel.nivel || 0), meta = relMeta();
+  const premioH = `<div class="premio"><span>${IC.moeda(30)}+${pr.moedas}</span><span>${IC[pr.ref] ? IC[pr.ref](34) : ''} +1</span></div>`;
+  if (relAtivo()) {
+    const bol = Array.from({ length: meta }, (_, k) => `<i class="${k < S.rel.vit ? 'on' : ''}">${k < S.rel.vit ? '✔' : k + 1}</i>`).join('');
+    janela(`<div class="relTopo">${RAIO(54)}<div><b>Faltam ${relTempo()}</b><span>Vença ${meta} fases seguidas sem perder nenhuma.</span></div></div>
+      <div class="relBolas">${bol}</div><p style="font-weight:900;margin:6px 0 0;color:#24365f">Prêmio:</p>${premioH}
+      <p style="font-size:13.5px;font-weight:800;color:#24365f">Vale qualquer fase, inclusive as que você já venceu. Se perder uma fase, a contagem volta para zero.</p>
+      <div class="botoes"><button class="btn" data-a="jogar">Jogar agora</button></div>`,
+      { rib: 'Desafio Relâmpago', ribCor: 'roxo', acao: a => { if (a === 'jogar') { fecharJanela(); preFase(Math.min(S.prog, NF - 1)); } } });
+  } else {
+    janela(`<div class="relTopo">${RAIO(54)}<div><b>${REL_MIN} minutos!</b><span>Vença ${meta} fases seguidas, sem perder nenhuma, antes de o tempo acabar.</span></div></div>
+      <p style="font-weight:900;margin:8px 0 0;color:#24365f">Prêmio:</p>${premioH}
+      <div class="botoes"><button class="btn" data-a="comecar">Começar o desafio</button></div>`,
+      { rib: 'Desafio Relâmpago', ribCor: 'roxo', acao: a => { if (a === 'comecar') { S.rel.ate = Date.now() + REL_MIN * 60000; S.rel.vit = 0; guardar(); som('conquista'); renderBtRel(); abrirRel(); } } });
+  }
+}
+/* chamado na vitória; devolve um texto para a janela de vitória */
+function relVitoria() {
+  if (!relAtivo()) return '';
+  S.rel.vit++; const meta = relMeta();
+  if (S.rel.vit >= meta) {
+    const pr = relPremio(S.rel.nivel || 0); S.moedas += pr.moedas; S.inv[pr.ref] = (S.inv[pr.ref] || 0) + 1;
+    S.rel.nivel = (S.rel.nivel || 0) + 1; S.rel.ate = 0; S.rel.vit = 0; guardar();
+    setTimeout(() => { som('conquista'); festaFogos(6); }, 900);
+    return `<div class="relGanhou">${RAIO(30)} Desafio Relâmpago completo! +${pr.moedas} moedas e +1 ${NOMES_REF[pr.ref]}</div>`;
+  }
+  guardar();
+  return `<div class="relGanhou">${RAIO(26)} Desafio Relâmpago: ${S.rel.vit}/${meta}</div>`;
+}
+function relDerrota() { if (relAtivo() && S.rel.vit) { S.rel.vit = 0; guardar(); setTimeout(() => toast('Desafio Relâmpago: a contagem voltou para zero.'), 1200); } }
 
 /* ================= VOLUME ================= */
 const ALTO = (s, on) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}"><path d="M3 9 H7 L12 4.5 V19.5 L7 15 H3 Z" fill="#fff" stroke="#0c2a66" stroke-width="1.4" stroke-linejoin="round"/>${on ? '<path d="M15.5 8.5 Q18 12 15.5 15.5 M18 6 Q22.5 12 18 18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' : '<path d="M15.5 9 L21 15 M21 9 L15.5 15" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/>'}</svg>`;
@@ -1174,7 +1259,7 @@ function preFase(L) {
   if (L === NF - 1 && !S.cenas.batalha) { historia('batalha', () => preFase(L)); return; }
   if (CENA_ANTES[L] && L === S.prog && !S.cenas[CENA_ANTES[L]]) { historia(CENA_ANTES[L], () => preFase(L)); return; }
   const rosto = F.troll ? TROLL('100%', 'retrato') : HEROI('100%', i === 5 && L < INICIO[5] + 3 ? 'triste' : 'retrato');
-  const metas = F.goals.map(g => `<div class="meta">${iconeMeta(g)}<b>${g.t === 'cor' ? g.n : g.t === 'troll' ? 'Troll' : g.t === 'torre' ? F.torres.length : g.t === 'fogo' ? F.agua.fogos.length : g.t === 'gelo' ? F.obs.join('').split('g').length - 1 : ''}</b></div>`).join('');
+  const metas = F.goals.map(g => `<div class="meta">${iconeMeta(g)}<b>${g.t === 'cor' ? g.n : g.t === 'troll' ? 'Troll' : g.t === 'torre' ? F.torres.length : g.t === 'fogo' ? F.agua.fogos.length : g.t === 'gelo' ? F.obs.join('').split('g').length - 1 : g.t === 'gigante' ? 7 * (F.obs.join('').split('G').length - 1) : g.t === 'carta' ? F.cartas : ''}</b></div>`).join('');
   const nomes = F.goals.map(g => g.t === 'cor' ? `${g.n} ${PECAS[g.c].nome}` : NOME_META[g.t]).join(' · ');
   const seq = S.streak >= 3 ? 'Foguete + Dinamite + Bola da Amizade' : S.streak === 2 ? 'Foguete + Dinamite' : S.streak === 1 ? 'Foguete' : '';
   const ref = ['foguete', 'dinamite', 'bola'].map(k => `<button data-a="pre" data-k="${k}" class="${preSel[k] ? 'sel' : ''}" aria-label="${NOMES_REF[k]}"><img src="${URL_IC[{ foguete: 'rh', dinamite: 'tnt', bola: 'ball' }[k]]}" alt="">${preSel[k] ? `<span class="ck">${IC.check(24)}</span>` : ''}<span class="q">${S.inv[k] || 0}</span></button>`).join('');
@@ -1320,6 +1405,13 @@ function chegou(k) {
 const Hk = {
   sound: n => som(n),
   wait: ms => new Promise(r => setTimeout(r, ms)),
+  aviao: alvos => new Promise(res => {
+    const cv = $('tab'), R = cv.getBoundingClientRect(), d = document.createElement('div');
+    d.innerHTML = IC.aviao(Math.round(R.width * .2)); d.style.cssText = `position:fixed;z-index:30;pointer-events:none;left:${R.left - R.width * .25}px;top:${R.top + R.height * .3}px;transition:transform .9s ease-in-out;filter:drop-shadow(0 10px 6px rgba(0,0,0,.35))`;
+    document.body.appendChild(d); som('helice');
+    requestAnimationFrame(() => requestAnimationFrame(() => { d.style.transform = `translate(${R.width * 1.4}px,${-R.height * .25}px) rotate(-8deg)`; }));
+    setTimeout(res, 450); setTimeout(() => d.remove(), 1000);
+  }),
   settle: () => new Promise(r => { settleRes.push(r); setTimeout(r, 1600); }),
   pop: (p, c, especial) => {
     fx.dying.push({ p, t: agora(), x: p.x, y: p.y });
@@ -1431,8 +1523,8 @@ function atualizarHud() {
   if (G.troll) { $('trollHp').style.width = (100 * G.troll.hp / G.troll.max) + '%'; $('trollNum').textContent = `${G.troll.hp}/${G.troll.max}`; }
 }
 function renderRef() {
-  $('reforcos').innerHTML = ['martelo', 'ariete', 'broca', 'varinha'].map(k => `<button class="ref ${refSel === k ? 'sel' : ''}" data-k="${k}" aria-label="${NOMES_REF[k]}">${IC[k](44)}<span class="q ${S.inv[k] ? '' : 'mais'}">${S.inv[k] || '+'}</span></button>`).join('');
-  $('dicaRef').textContent = refSel ? (refSel === 'varinha' ? 'Toque no tabuleiro para usar a Varinha Mágica' : `Toque numa peça para usar: ${NOMES_REF[refSel]}`) : '';
+  $('reforcos').innerHTML = ['martelo', 'ariete', 'broca', 'varinha', 'aviao'].map(k => `<button class="ref ${refSel === k ? 'sel' : ''}" data-k="${k}" aria-label="${NOMES_REF[k]}">${IC[k](44)}<span class="q ${S.inv[k] ? '' : 'mais'}">${S.inv[k] || '+'}</span></button>`).join('');
+  $('dicaRef').textContent = refSel ? (refSel === 'varinha' || refSel === 'aviao' ? `Toque no tabuleiro para usar: ${NOMES_REF[refSel]}` : `Toque numa peça para usar: ${NOMES_REF[refSel]}`) : '';
 }
 $('reforcos').onclick = e => {
   const b = e.target.closest('button'); if (!b || !G || !G.canAct()) return; som('click');
@@ -1563,8 +1655,23 @@ function desenhar(t) {
     x.lineWidth = 3; x.strokeStyle = '#ff7a1a'; x.stroke(); x.restore();
     if (SP.fogo) { const fl = 1 + Math.sin(t / 90 + f.c * 1.7) * .07; x.save(); x.translate(cx, (r + 1.02) * cel); x.scale(1, fl); x.drawImage(SP.fogo, -cel * .6, -cel * 1.15, cel * 1.2, cel * 1.2); x.restore(); }
   }
+  if (G.cartasResta != null) for (let cc = 0; cc < G.COLS; cc++) {
+    const fr = G.fundo[cc]; if (fr < 0) continue;
+    x.save(); const gy = x.createLinearGradient(0, (fr - 1) * cel, 0, (fr + 1) * cel); gy.addColorStop(0, 'rgba(255,210,63,0)'); gy.addColorStop(1, 'rgba(255,210,63,.5)');
+    x.fillStyle = gy; x.fillRect(cc * cel + 2, (fr - 1) * cel, cel - 4, cel * 2 - 2); x.restore();
+  }
   // obstáculos
-  for (const row of G.cells) for (const c of row) if (c.block && c.block.t !== 'fogo') {
+  for (const row of G.cells) for (const c of row) if (c.block && /^(gigante|trollM|trollP)$/.test(c.block.t)) {
+    const b = c.block, gig = b.t === 'gigante';
+    if (gig && b.cells[0] !== c) continue;
+    const tam = gig ? 2 : 1, x0 = c.c * cel, y0 = c.r * cel, w = cel * tam, bal = Math.sin(t / 260 + c.c) * cel * .03;
+    x.save(); x.fillStyle = 'rgba(70,20,140,.55)'; x.strokeStyle = '#b48cff'; x.lineWidth = 3; x.beginPath(); x.roundRect(x0 + 3, y0 + 3, w - 6, w - 6, 12); x.fill(); x.stroke(); x.restore();
+    const im = b.t === 'trollP' ? IMG_TPEQ : IMG_TGIG;
+    if (im.complete && im.naturalWidth) { const s2 = b.t === 'trollP' ? .82 : .96, ww = w * s2, hh = ww * im.naturalHeight / im.naturalWidth, hf = Math.min(hh, w * .98), wf = hf * im.naturalWidth / im.naturalHeight; x.drawImage(im, x0 + (w - wf) / 2, y0 + w - hf - cel * .02 + bal, wf, hf); }
+    // vida em bolinhas
+    const n = b.max, r0 = cel * .09; for (let i = 0; i < n; i++) { const cx = x0 + w / 2 + (i - (n - 1) / 2) * r0 * 2.6, cy = y0 + cel * .12; x.beginPath(); x.arc(cx, cy, r0, 0, 6.29); x.fillStyle = i < b.hp ? '#ff3b5c' : 'rgba(255,255,255,.35)'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke(); }
+  }
+  for (const row of G.cells) for (const c of row) if (c.block && c.block.t !== 'fogo' && !/^(gigante|trollM|trollP)$/.test(c.block.t)) {
     const k = c.block.t === 'caixa' ? 'caixa' + Math.min(2, c.block.hp) : c.block.t === 'gelo' ? 'gelo' + Math.min(3, c.block.hp) : 'celular' + Math.min(2, c.block.hp);
     if (SP[k]) x.drawImage(SP[k], c.c * cel - cel * .02, c.r * cel - cel * .02, cel * 1.04, cel * 1.04);
     if (c.block.troll) { x.save(); x.globalAlpha = .38; x.fillStyle = '#6b2fd6'; x.beginPath(); x.roundRect(c.c * cel + 3, c.r * cel + 3, cel - 6, cel - 6, 8); x.fill(); x.restore(); }
@@ -1652,6 +1759,14 @@ function desenhar(t) {
 }
 function desenharPeca(x, p, px, py, esc, sx, sy, t) {
   const img = p.item ? SP.gota : p.sp ? SP[p.sp] : SP['p' + p.col]; if (!img) return;
+  if (p.item === 'carta') {
+    const cx = px + cel / 2, cy = py + cel / 2, pul = 1 + .05 * Math.sin(t / 170);
+    x.save(); const g = x.createRadialGradient(cx, cy, 0, cx, cy, cel * .55 * pul);
+    g.addColorStop(0, 'rgba(255,240,170,.95)'); g.addColorStop(.65, 'rgba(255,190,60,.55)'); g.addColorStop(1, 'rgba(255,150,0,0)');
+    x.fillStyle = g; x.beginPath(); x.arc(cx, cy, cel * .55 * pul, 0, 6.29); x.fill(); x.restore();
+    const s2 = cel * 1.02 * esc * pul; x.drawImage(CARTA_CV, cx - s2 / 2, cy - s2 / 2, s2, s2);
+    return;
+  }
   if (p.item) {
     // gota d'água: bolha azul brilhante, maior que as peças comuns
     const cx = px + cel / 2, cy = py + cel / 2, pul = 1 + .05 * Math.sin(t / 160);
@@ -1758,6 +1873,7 @@ async function vitoria() {
   const cristais = (primeira ? 18 + 2 * ilhaDe(L) : 4) + sobra, moedas = (primeira ? 25 : 5) * (1 + (FASES[L].dif || 0));
   S.cristais += cristais; S.moedas += moedas; S.streak++;
   const chaves = primeira ? chavesDaFase(L) : 0; S.chaves = (S.chaves || 0) + chaves;
+  const relH = relVitoria();
   if (primeira) S.prog = L + 1;
   const fig = figDaFase(L); const falta = fig && !S.figs[fig];
   S.vista = ilhaAtual(); guardar();
@@ -1771,7 +1887,7 @@ async function vitoria() {
   const estH = [1, 2, 3].map(k => `<span class="${k <= est ? 'on' : ''}" style="animation-delay:${.15 + k * .25}s">★</span>`).join('');
   [1, 2, 3].forEach(k => { if (k <= est) setTimeout(() => som('estrela'), 250 + k * 250); });
   janela(`<div class="estGrandes">${estH}</div><p style="margin:0;font-weight:900;color:#24365f">${FASES[L].troll ? 'Você derrotou o Troll das Sombras!' : 'Muito bem!'}</p>
-    <div class="premio"><span>${IC.cristal(30)}+${cristais}</span><span>${IC.moeda(30)}+${moedas}</span>${chaves ? `<span class="chavesGanhas">${CHAVE(30)}+${chaves}</span>` : ''}</div>
+    <div class="premio"><span>${IC.cristal(30)}+${cristais}</span><span>${IC.moeda(30)}+${moedas}</span>${chaves ? `<span class="chavesGanhas">${CHAVE(30)}+${chaves}</span>` : ''}</div>${relH}
     <p style="font-size:13px;margin:0;color:#24365f;font-weight:800">${sobra} jogada${sobra === 1 ? '' : 's'} sobrando viraram cristais para construir a ilha.</p>
     ${ilhaNova ? `<p style="font-weight:900;color:#1d6b12">${ponteFeita(ilhaDe(L)) ? `Nova ilha liberada: ${ILHAS[ilhaDe(L + 1)].nome}!` : `Ilha concluída! Construa a ponte para a ${ILHAS[ilhaDe(L + 1)].nome} e siga viagem.`}</p>` : ''}
     ${falta ? `<div class="sabia"><b>Figurinha ${fig} em jogo!</b>Responda certo a uma pergunta dos simulados para garantir a figurinha desta fase.</div>

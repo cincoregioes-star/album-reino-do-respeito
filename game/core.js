@@ -28,6 +28,11 @@
     }
     const ALL = cells.flat();
     const at = (r, c) => (r >= 0 && r < ROWS && c >= 0 && c < COLS) ? cells[r][c] : null;
+    if (L.obs) for (let r = 0; r < ROWS - 1; r++) for (let c = 0; c < COLS - 1; c++) if (L.obs[r][c] === 'G') {
+      const cs = [cells[r][c], cells[r][c + 1], cells[r + 1][c], cells[r + 1][c + 1]];
+      const b = { t: 'gigante', hp: 4, max: 4, cells: cs }; for (const y of cs) { y.block = b; y.lock = 0; }
+    }
+    G.hitTick = 0;
     G.at = at;
     const topRow = [];
     for (let c = 0; c < COLS; c++) { let r = 0; while (r < ROWS && !cells[r][c].on) r++; topRow.push(r); }
@@ -39,6 +44,8 @@
       else if (g.t === 'celular') o.n = ALL.filter(x => x.block && x.block.t === 'celular').length;
       else if (g.t === 'corrente') o.n = ALL.filter(x => x.lock).length;
       else if (g.t === 'gelo') o.n = ALL.filter(x => x.block && x.block.t === 'gelo').length;
+      else if (g.t === 'gigante') o.n = 7 * new Set(ALL.filter(x => x.block && x.block.t === 'gigante').map(x => x.block)).size;
+      else if (g.t === 'carta') { o.n = L.cartas || 6; G.cartasResta = o.n; }
       else if (g.t === 'fogo') { G.fogos = (L.agua ? L.agua.fogos : []).map(c => ({ c, aceso: true })); o.n = G.fogos.length; G.aguaResta = o.n + 2; }
       else if (g.t === 'torre') { G.torres = (L.torres || []).map((t, i) => ({ id: i, c0: t.c0, c1: t.c1, fila: t.fila || 0, tipo: t.tipo || 'torre', quem: t.quem || null, hp: t.hp, max: t.hp })); o.n = G.torres.length; }
       else if (g.t === 'troll') { o.n = L.troll.hp; G.troll = { hp: L.troll.hp, max: L.troll.hp, cada: L.troll.cada, qtd: L.troll.qtd, fraco: L.troll.fraco }; }
@@ -135,8 +142,33 @@
     }
     G.findGroups = findGroups;
 
+    function vizinhoLivre(y) {
+      const vs = D4.map(([dr, dc]) => at(y.r + dr, y.c + dc)).filter(z => z && z.on && !z.block && !z.lock && z.p && !z.p.item);
+      return vs.length ? vs[Math.floor(rng() * vs.length)] : null;
+    }
+    function virarTroll(y, t) { // põe um troll menor numa casa (a peça que estava ali some)
+      if (y.p) { const p = y.p; y.p = null; p.dead = true; H.pop(p, y, true); }
+      y.block = { t, hp: t === 'trollM' ? 2 : 1, max: t === 'trollM' ? 2 : 1 }; y.lock = 0; H.blockHit(y);
+    }
+    function golpeTroll(y) {
+      const b = y.block;
+      if (b.t === 'gigante') {
+        if (b.tk === G.hitTick) return; b.tk = G.hitTick;
+        b.hp--; H.blockHit(y); H.sound('troll-dano');
+        if (b.hp > 0) return;
+        for (const z of b.cells) z.block = null;
+        ponto(300); goal('gigante', null, 1, b.cells[0]); H.sound('troll-derrotado');
+        virarTroll(b.cells[0], 'trollM'); virarTroll(b.cells[3], 'trollM');
+        return;
+      }
+      b.hp--; H.blockHit(y); H.sound('troll-dano');
+      if (b.hp > 0) return;
+      y.block = null; ponto(150); goal('gigante', null, 1, y);
+      if (b.t === 'trollM') { H.sound('troll-risada'); virarTroll(y, 'trollP'); const v = vizinhoLivre(y); if (v) virarTroll(v, 'trollP'); }
+    }
     function damageBlock(y) {
       if (!y.block || y.block.t === 'fogo') return;
+      if (y.block.t === 'gigante' || y.block.t === 'trollM' || y.block.t === 'trollP') { golpeTroll(y); return; }
       y.block.hp--;
       H.blockHit(y);
       if (y.block.t === 'gelo' && y.block.hp > 0) H.sound('gelo-rachando');
@@ -189,6 +221,7 @@
     }
 
     async function fire(sp, x, opt) {
+      G.hitTick++;
       opt = opt || {};
       const r = x.r, c = x.c;
       trollDmg(3, x);
@@ -292,8 +325,28 @@
         if (!ini) { H.spawn(x.p); H.sound('agua-gota'); }
       }
     }
+    /* cartas de amizade: descem e são recolhidas quando chegam ao fundo da coluna */
+    function reporCartas(ini) {
+      if (!G.cartasResta && G.cartasResta !== 0) return;
+      let n = ALL.filter(x => x.p && x.p.item === 'carta').length;
+      while (n < 3 && G.cartasResta > 0) {
+        const cand = ALL.filter(x => x.on && !x.block && !x.lock && x.p && !x.p.item && !x.p.sp && x.r >= 1 && x.r <= 3 && x.c >= 1 && x.c <= COLS - 2 && x.r < fundo[x.c] - 2);
+        if (!cand.length) break;
+        const x = cand[Math.floor(rng() * cand.length)];
+        x.p.item = 'carta'; x.p.col = -1; G.cartasResta--; n++;
+        if (!ini) { H.spawn(x.p); H.sound('agua-gota'); }
+      }
+    }
+    G.reporCartas = reporCartas;
     function coletarAgua() {
       let achou = false;
+      for (const x of ALL) {
+        if (!(x.p && x.p.item === 'carta')) continue;
+        const b = at(x.r + 1, x.c);
+        if (b && b.on && x.r < fundo[x.c] - 1) continue; // recolhida nas 2 últimas casas da coluna
+        const p = x.p; x.p = null; p.dead = true; achou = true;
+        goal('carta', null, 1, x); ponto(150); H.sound('estrela'); H.pop(p, x, true);
+      }
       for (const f of G.fogos) {
         if (!f.aceso) continue;
         // a gota pinga no fogo quando está a até 2 casas acima dele
@@ -347,7 +400,7 @@
         G.combo++;
         H.sound(G.combo >= 3 ? 'combo-grande' : G.combo === 2 ? 'combo-medio' : 'combinar');
         if (G.combo >= 2) H.cascade(G.combo);
-        const adj = new Set(), spawns = [];
+        const adj = new Set(), spawns = []; G.hitTick++;
         for (const g of groups) {
           if (g.sp) {
             const free = g.cells.filter(x => !x.lock);
@@ -423,7 +476,7 @@
       if (done()) { G.state = 'won'; G.busy = false; H.end('won'); return; }
       if (!noMove && G.troll && G.troll.hp > 0 && G.movesUsed % G.troll.cada === 0 && G.moves > 0) await trollAttack();
       if (G.moves <= 0) { G.state = 'lost'; G.busy = false; H.end('lost'); return; }
-      reporGotas(false);
+      reporGotas(false); reporCartas(false);
       if (!hint()) { H.toast('Sem jogadas possíveis: embaralhando!'); H.sound('embaralhar'); await H.wait(500); shuffle(); await H.settle(); }
       G.busy = false; H.idle();
     }
@@ -459,8 +512,16 @@
     };
     G.booster = async (kind, x) => {
       if (!G.canAct()) return false;
-      G.busy = true;
-      if (kind === 'martelo') { H.sound('caixa'); H.boom(x.r, x.c, 0); hit(x); }
+      G.busy = true; G.hitTick++;
+      if (kind === 'aviao') {
+        // avião de papel: solta 3 bombas, de preferência em cima dos obstáculos
+        const alvos = [], obst = ALL.filter(y => y.on && (y.block && y.block.t !== 'fogo' || y.lock));
+        const resto = ALL.filter(y => y.on && !obst.includes(y));
+        for (let i = 0; i < 3; i++) { const lista = obst.length ? obst : resto; if (!lista.length) break; const y = lista.splice(Math.floor(rng() * lista.length), 1)[0]; alvos.push(y); }
+        H.aviao && await H.aviao(alvos);
+        for (const y of alvos) { G.hitTick++; H.sound('bomba'); H.boom(y.r, y.c, 1); area(y.r, y.c, 1); await H.wait(200); }
+      }
+      else if (kind === 'martelo') { H.sound('caixa'); H.boom(x.r, x.c, 0); hit(x); }
       else if (kind === 'ariete') { H.sound('foguete'); H.beam('h', x.r, x.c); for (let i = 0; i < COLS; i++) hit(cells[x.r][i]); }
       else if (kind === 'broca') { H.sound('foguete'); H.beam('v', x.r, x.c); for (let i = 0; i < ROWS; i++) hit(cells[i][x.c]); }
       else if (kind === 'varinha') {
@@ -499,9 +560,8 @@
 
     fillInit();
     if (findGroups().length || !hint()) shuffle();
-    if (G.fogos.length) {
-      reporGotas(true);
-    }
+    if (G.fogos.length) reporGotas(true);
+    reporCartas(true);
     return G;
   }
 
