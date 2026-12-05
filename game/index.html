@@ -100,11 +100,15 @@ img{-webkit-user-drag:none;user-select:none}
 #btAlbumTopo{margin-left:auto;display:flex;align-items:center;gap:4px;height:44px;padding:0 12px;border-radius:22px;border:2px solid #ffcf3f;background:linear-gradient(#7cc4ff,#1f5fbf);color:#fff;font-family:"Lilita One";font-size:16px;box-shadow:0 3px 0 #123c80}
 #btAlbumTopo + #btConfig{margin-left:6px}
 @media (max-width:440px){#btAlbumTopo span{display:none}#btAlbumTopo{padding:0 10px;font-size:20px}.pill small{display:none}}
+#btVolume{margin-left:auto;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(18,40,90,.72);display:grid;place-items:center}
+#btVolume + #btConfig{margin-left:6px}
+#btAlbumTopo + #btVolume{margin-left:6px}
 #btConfig{margin-left:auto;width:44px;height:44px;border-radius:50%;border:2px solid rgba(255,255,255,.7);background:rgba(18,40,90,.72);display:grid;place-items:center}
 </style>
 <div id="topo">
   <div class="pill" id="pVidas"></div><div class="pill" id="pMoedas"></div><div class="pill" id="pCristais"></div>
   <button id="btAlbumTopo" aria-label="Voltar ao álbum" style="display:none">📖<span>Álbum</span></button>
+  <button id="btVolume" aria-label="Volume"></button>
   <button id="btConfig" aria-label="Configurações"></button>
 </div>
 
@@ -133,6 +137,7 @@ img{-webkit-user-drag:none;user-select:none}
   <div id="cena"></div>
   <div id="tarefas"></div>
   <button class="btn" id="btFase"></button>
+  <button id="btPasse" aria-label="Passe do Reino"></button>
 </section>
 
 <!-- ======== MAPA DAS ILHAS ======== -->
@@ -455,6 +460,46 @@ img{-webkit-user-drag:none;user-select:none}
 .preRef button .q{position:absolute;right:-6px;bottom:-6px;min-width:24px;height:24px;border-radius:12px;background:#1f5fbf;color:#fff;font-family:"Lilita One";font-size:14px;display:grid;place-items:center;border:2px solid #fff;padding:0 4px}
 .preRef button .ck{position:absolute;left:-6px;top:-6px}
 .sequencia{font-size:13.5px;font-weight:900;color:#7a4a00;background:#fff1c2;border-radius:12px;padding:6px 10px;margin:6px 0}
+
+.volBox{display:flex;flex-direction:column;gap:10px;margin:4px 0 8px}
+.volLinha{display:grid;grid-template-columns:48px 1fr 52px;align-items:center;gap:10px;background:#fff;border:3px solid #4a8ff0;border-radius:16px;padding:8px 10px}
+.volLinha label{display:flex;flex-direction:column;gap:4px;font-weight:900;color:#10295c;text-align:left;font-size:15px}
+.volLinha b{font-family:"Lilita One";font-size:20px;color:#1f5fbf}
+.volIc{width:46px;height:46px;border-radius:50%;border:3px solid #ffd23f;background:linear-gradient(#4a8ff0,#1f5fbf);display:grid;place-items:center;box-shadow:0 3px 0 #0c2a66}
+.volIc.off{background:linear-gradient(#8a96ad,#5a667e)}
+.volLinha input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:8px;background:linear-gradient(90deg,#ffd23f,#ff9a2f);border:2px solid #8a5a00;outline:none}
+.volLinha input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#4a8ff0 45%,#1f5fbf);border:3px solid #fff;box-shadow:0 2px 4px rgba(0,0,0,.4);cursor:pointer}
+.volLinha input[type=range]::-moz-range-thumb{width:26px;height:26px;border-radius:50%;background:#1f5fbf;border:3px solid #fff;cursor:pointer}
+
+#btPasse{position:absolute;left:10px;top:118px;z-index:5;width:74px;display:flex;flex-direction:column;align-items:center;gap:0;padding:6px 4px 5px;border-radius:18px;border:3px solid #ffd23f;background:linear-gradient(#7b4ad8,#4a1fa0);box-shadow:0 4px 0 #2a0d61,0 6px 12px rgba(0,0,0,.3);color:#fff}
+#btPasse span{font-family:"Lilita One";font-size:16px;line-height:1;text-shadow:0 2px 0 #2a0d61}
+#btPasse small{font-weight:900;font-size:12px;background:rgba(0,0,0,.3);border-radius:8px;padding:0 6px;margin-top:2px}
+#btPasse i{position:absolute;right:-8px;top:-8px;font-style:normal;min-width:26px;height:26px;border-radius:13px;background:#ff3b5c;border:2px solid #fff;font-weight:900;font-size:14px;display:grid;place-items:center}
+#btPasse.brilha{animation:pulsoPasse 1s ease-in-out infinite}
+@keyframes pulsoPasse{50%{transform:scale(1.07);box-shadow:0 4px 0 #2a0d61,0 0 20px 6px rgba(255,210,63,.8)}}
+.pTopo svg{flex-shrink:0}
+.pTopo{display:flex;align-items:center;gap:10px;text-align:left;background:linear-gradient(#7b4ad8,#4a1fa0);color:#fff;border-radius:16px;padding:8px 12px;border:3px solid #ffd23f}
+.pTopo b{font-family:"Lilita One";font-size:24px;display:block}
+.pTopo span{font-size:13px;font-weight:700;line-height:1.3}
+.pLista{max-height:min(52vh,430px);overflow-y:auto;margin-top:10px;display:flex;flex-direction:column;gap:7px;padding:2px 4px}
+.pPasso{display:grid;grid-template-columns:34px 52px 1fr 84px;align-items:center;gap:8px;background:#fff;border:3px solid #9cc4f0;border-radius:14px;padding:5px 8px;text-align:left}
+.pPasso.grande{background:linear-gradient(#fff6c8,#ffe27a);border-color:#f5b400}
+.pPasso.pode{border-color:#2fa84f;box-shadow:0 0 0 3px rgba(47,168,79,.35)}
+.pPasso.pego{opacity:.6}
+.pPasso.falta .pIc{filter:grayscale(.5)}
+.pNum{width:32px;height:32px;border-radius:50%;background:linear-gradient(#7b4ad8,#4a1fa0);color:#fff;font-family:"Lilita One";display:grid;place-items:center;border:2px solid #ffd23f}
+.pIc{display:grid;place-items:center}
+.pTx b{display:block;color:#10295c;font-size:15px}
+.pTx span{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:800;color:#5a3400}
+.pAc{display:grid;place-items:center}
+.pAc .btn{min-height:40px;font-size:17px;padding:4px 12px}
+.chavesGanhas{display:inline-flex;align-items:center;gap:4px}
+.no.dif{background:linear-gradient(#ff6b6b,#c41c2c);border-color:#ffd23f}
+.no.sdif{background:linear-gradient(#c77dff,#6a1fc0);border-color:#ffd23f}
+.no.dif::before,.no.sdif::before{content:"";position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:22px;height:16px;background:no-repeat center/contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 18'%3E%3Cpath d='M2 16 L4 4 L9 10 L12 2 L15 10 L20 4 L22 16 Z' fill='%23ffd23f' stroke='%238a5a00' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E")}
+.difSelo{display:inline-block;margin:0 0 6px;padding:3px 14px;border-radius:14px;font-family:"Lilita One";font-size:18px;color:#fff;border:3px solid #ffd23f;background:linear-gradient(#ff6b6b,#c41c2c);text-shadow:0 2px 0 #7a0010}
+.difSelo.s{background:linear-gradient(#c77dff,#6a1fc0);text-shadow:0 2px 0 #2a0d61}
+.card .rib.vermelho{background:linear-gradient(#ff6b6b,#c41c2c);border-color:#7a0010;text-shadow:0 2px 0 #7a0010;box-shadow:0 4px 0 #7a0010}
 .premio{display:flex;justify-content:center;gap:14px;margin:8px 0;font-family:"Lilita One";font-size:24px}
 .premio span{display:flex;align-items:center;gap:6px}
 .figGanha{width:150px;margin:8px auto;border-radius:12px;border:4px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.35);animation:revela .7s cubic-bezier(.3,1.4,.5,1)}
@@ -522,7 +567,7 @@ img{-webkit-user-drag:none;user-select:none}
   #topo{padding-top:6px;padding-bottom:4px}
   .pill{min-height:32px;font-size:16px}
   .pill img{width:24px!important;height:24px!important}
-  #btConfig{width:38px;height:38px}
+  #btConfig,#btVolume{width:38px;height:38px}
   #nav button{min-height:48px;font-size:11.5px}
   #nav button span.ic{width:28px;height:28px}
   #nav button span.ic svg,#nav button span.ic img{width:26px!important;height:26px!important}
@@ -615,7 +660,7 @@ const LOJA = [
 const NOMES_REF = { foguete: 'Foguete', dinamite: 'Dinamite', bola: 'Bola da Amizade', martelo: 'Martelo', ariete: 'Aríete', broca: 'Broca', varinha: 'Varinha Mágica' };
 
 /* ================= PROGRESSO ================= */
-const novo = () => ({ prog: 0, vidas: 5, vidaTs: 0, moedas: 500, cristais: 0, inv: { foguete: 2, dinamite: 2, bola: 1, martelo: 2, ariete: 1, broca: 1, varinha: 1 }, cons: ILHAS.map(() => [0, 0, 0]), bau: ILHAS.map(() => 0), figs: {}, streak: 0, som: 1, musica: 1, vista: 0, cert: '', cenas: {} });
+const novo = () => ({ prog: 0, vidas: 5, vidaTs: 0, moedas: 500, cristais: 0, inv: { foguete: 2, dinamite: 2, bola: 1, martelo: 2, ariete: 1, broca: 1, varinha: 1 }, cons: ILHAS.map(() => [0, 0, 0]), bau: ILHAS.map(() => 0), figs: {}, streak: 0, som: 1, musica: 1, volSom: 70, volMus: 50, chaves: 0, passe: 0, vista: 0, cert: '', cenas: {} });
 let S;
 try { S = Object.assign(novo(), JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) { S = novo(); }
 while (S.cons.length < ILHAS.length) S.cons.push([]);
@@ -667,9 +712,10 @@ function som(n, vol) {
   const a = SONS[n];
   if (!a) { if (RESERVA[n]) som(RESERVA[n], vol); return; }
   const t = performance.now(); if (ultimoSom[n] && t - ultimoSom[n] < 60) return; ultimoSom[n] = t;
-  try { const c = a.cloneNode(); c.volume = vol || VOL[n] || .7; c.play().catch(() => { }); } catch (e) { }
+  try { const c = a.cloneNode(); c.volume = Math.min(1, (vol || VOL[n] || .7) * (S.volSom ?? 70) / 70); c.play().catch(() => { }); } catch (e) { }
 }
 const musica = new Audio(); musica.loop = true; musica.volume = .28; let musicaAtual = '';
+function ajustarVolMusica() { const base = musicaAtual === 'musica-final' ? .7 : .28; musica.volume = Math.min(1, base * (S.volMus ?? 50) / 50); }
 let musicaReserva = '';
 musica.addEventListener('error', () => { if (musicaReserva && musicaAtual !== musicaReserva) { const r = musicaReserva; musicaReserva = ''; musicaAtual = ''; tocarMusica(r); } });
 /* cada fase da ilha toca uma música diferente (as faixas extras entram quando estiverem na pasta audio) */
@@ -684,7 +730,7 @@ function tocarMusica(n, reserva) {
   musicaReserva = reserva || '';
   if (!S.musica) { musica.pause(); return; }
   if (musicaAtual !== n) { musicaAtual = n; musica.src = BASE_AUD + n + '.mp3'; }
-  musica.volume = n === 'musica-final' ? 1 : .28;
+  ajustarVolMusica();
   musica.play().catch(() => { });
 }
 
@@ -784,6 +830,7 @@ function barraTitulo() {
 }
 const ilhaCompleta = i => S.prog >= INICIO[i] + QTD[i];
 function renderReino() {
+  renderBtPasse(); iconeVolume();
   const i = S.vista, I = ILHAS[i];
   $('rNome').textContent = I.nome; $('rTema').textContent = `Ilha ${i + 1} de ${NI} · ${I.tema}`;
   $('ilAnt').disabled = i === 0; $('ilProx').disabled = i === NI - 1 || !ilhaLiberada(i + 1);
@@ -850,7 +897,7 @@ function renderMapa() {
       const L = INICIO[i] + k, troll = !!FASES[L].troll;
       const cls = L < S.prog ? 'feito' : L === S.prog && lib ? 'atual' : '';
       const ne = (S.est || {})[L] || 0, estr = L < S.prog ? `<span class="estNo">${'★'.repeat(ne)}<i>${'★'.repeat(3 - ne)}</i></span>` : '';
-      return `<button class="no ${cls} ${troll ? 'troll' : ''}" data-l="${L}" ${L > S.prog || !lib ? 'disabled' : ''} aria-label="Fase ${L + 1}${troll ? ' contra o Troll' : ''}${ne ? `, ${ne} estrela${ne > 1 ? 's' : ''}` : ''}">${L + 1}${estr}</button>`;
+      return `<button class="no ${cls} ${troll ? 'troll' : ''} ${FASES[L].dif === 2 ? 'sdif' : FASES[L].dif ? 'dif' : ''}" data-l="${L}" ${L > S.prog || !lib ? 'disabled' : ''} aria-label="Fase ${L + 1}${troll ? ' contra o Troll' : ''}${ne ? `, ${ne} estrela${ne > 1 ? 's' : ''}` : ''}">${L + 1}${estr}</button>`;
     }).join('');
     const lado = i % 2 ? 'dir' : 'esq';
     const aviso = lib ? '' : S.prog >= INICIO[i] ? `Construa a ponte na ${ILHAS[i - 1].nome}` : `Conclua a ${ILHAS[i - 1].nome}`;
@@ -1008,19 +1055,105 @@ $('loja').onclick = e => {
 
 /* ================= CONFIGURAÇÕES ================= */
 $('btConfig').onclick = () => { som('click'); config(); };
+$('btVolume').onclick = () => { som('click'); janelaVolume(); };
+function iconeVolume() { $('btVolume').innerHTML = ALTO(26, S.musica || S.som); }
 function config(apagar) {
-  janela(`<div class="tog"><span>Efeitos sonoros</span><button data-a="som" class="${S.som ? 'on' : ''}" aria-label="Efeitos sonoros"></button></div>
-    <div class="tog"><span>Música</span><button data-a="musica" class="${S.musica ? 'on' : ''}" aria-label="Música"></button></div>
+  janela(`${htmlVolume()}
     <p style="font-size:13.5px;margin-top:12px">Idealização e projeto pedagógico: <b>Prof. Carlos André Tavares de Lima</b><br>Game do álbum Combate ao Bullying e ao Cyberbullying</p>
     <p><a href="../index.html" style="font-weight:900;color:#1f5fbf">📖 Voltar ao álbum</a></p>
     <div class="botoes"><button class="btn azul peq" data-a="cheia">${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</button><button class="btn azul peq" data-a="historia">Rever a história</button><button class="btn ${apagar ? 'laranja' : 'cinza'} peq" data-a="apagar">${apagar ? 'Tem certeza? Toque para apagar' : 'Apagar progresso do jogo'}</button></div>`,
     { rib: 'Configurações', acao: a => {
-      if (a === 'som') { S.som = S.som ? 0 : 1; guardar(); config(); }
-      else if (a === 'musica') { S.musica = S.musica ? 0 : 1; guardar(); if (S.musica) tocarMusica(musicaAtual || 'musica-mapa'); else musica.pause(); config(); }
+      if (trocarSomMusica(a)) config();
       else if (a === 'historia') { fecharJanela(); historia('tudo'); }
       else if (a === 'cheia') { telaCheia(); fecharJanela(); }
       else if (a === 'apagar') { if (!apagar) config(true); else { const som0 = S.som, mus = S.musica; S = novo(); S.som = som0; S.musica = mus; guardar(); fecharJanela(); mostrar('sReino'); toast('Progresso apagado.'); } }
     } });
+}
+
+
+
+/* ================= PASSE DO REINO (como o Kingdom Pass) ================= */
+const CHAVE = s => `<svg viewBox="0 0 48 48" width="${s}" height="${s}"><defs><linearGradient id="chv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3a0"/><stop offset=".5" stop-color="#ffc21a"/><stop offset="1" stop-color="#c77a00"/></linearGradient></defs><circle cx="15" cy="16" r="10" fill="url(#chv)" stroke="#6a4200" stroke-width="2.6"/><circle cx="15" cy="16" r="4" fill="#7a4a00"/><path d="M22 22 L40 40 M33 33 L29 37 M38 38 L34 42" stroke="#6a4200" stroke-width="7" stroke-linecap="round"/><path d="M22 22 L40 40 M33 33 L29 37 M38 38 L34 42" stroke="url(#chv)" stroke-width="3.6" stroke-linecap="round"/></svg>`;
+const PASSE_PASSOS = 30, CHAVES_POR_PASSO = 2;
+const PREMIOS_PASSE = Array.from({ length: PASSE_PASSOS }, (_, k) => {
+  if (k === PASSE_PASSOS - 1) return { t: 'bauReal' };
+  if ((k + 1) % 10 === 0) return { t: 'bau' };
+  const ciclo = [{ t: 'moedas', n: 100 }, { t: 'ref', k: 'foguete', n: 1 }, { t: 'cristais', n: 25 }, { t: 'ref', k: 'martelo', n: 1 }, { t: 'moedas', n: 150 },
+    { t: 'ref', k: 'dinamite', n: 1 }, { t: 'vidas' }, { t: 'ref', k: 'bola', n: 1 }, { t: 'ref', k: 'varinha', n: 1 }];
+  const p = Object.assign({}, ciclo[k % 10 % 9]); if (p.n && p.t !== 'ref') p.n += Math.floor(k / 10) * 50; return p;
+});
+if (!S.passeMig) { S.chaves = 0; for (let L = 0; L < Math.min(S.prog || 0, NF); L++) S.chaves += chavesDaFase(L); S.passeMig = 1; }
+$('btPasse').onclick = () => { som('click'); abrirPasse(); };
+function chavesDaFase(L) { const F = FASES[L]; return F.dif === 2 ? 3 : F.dif || F.troll ? 2 : 1; }
+function iconePremio(p, s) {
+  if (p.t === 'moedas') return IC.moeda(s); if (p.t === 'cristais') return IC.cristal(s); if (p.t === 'vidas') return IC.coracao(s);
+  if (p.t === 'ref') return ['martelo', 'ariete', 'broca', 'varinha'].includes(p.k) ? IC[p.k](s) : `<img src="${URL_IC[{ foguete: 'rh', dinamite: 'tnt', bola: 'ball' }[p.k]]}" width="${s}" height="${s}" alt="">`;
+  return IC.bau(s);
+}
+function textoPremio(p) {
+  return p.t === 'moedas' ? `${p.n} moedas` : p.t === 'cristais' ? `${p.n} cristais` : p.t === 'vidas' ? 'Vidas cheias' : p.t === 'ref' ? `+${p.n} ${NOMES_REF[p.k]}` : p.t === 'bau' ? 'Baú do Passe' : 'Baú Real do Reino';
+}
+function darPremio(p) {
+  if (p.t === 'moedas') S.moedas += p.n; else if (p.t === 'cristais') S.cristais += p.n; else if (p.t === 'vidas') S.vidas = Math.max(S.vidas, 5);
+  else if (p.t === 'ref') S.inv[p.k] = (S.inv[p.k] || 0) + p.n;
+  else if (p.t === 'bau') { S.moedas += 300; ['foguete', 'dinamite', 'bola'].forEach(k => S.inv[k] = (S.inv[k] || 0) + 1); }
+  else { S.moedas += 1000; S.cristais += 100; Object.keys(S.inv).forEach(k => S.inv[k] = (S.inv[k] || 0) + 2); }
+}
+function passeProntos() { let n = 0; for (let k = S.passe || 0; k < PASSE_PASSOS && (S.chaves || 0) >= (k + 1) * CHAVES_POR_PASSO; k++) n++; return n; }
+function renderBtPasse() {
+  const b = $('btPasse'); if (!b) return;
+  const falta = Math.min(PASSE_PASSOS, (S.passe || 0) + 1) * CHAVES_POR_PASSO, pr = passeProntos();
+  b.innerHTML = `${CHAVE(40)}<span>Passe</span><small>${pr ? 'Pegar!' : S.passe >= PASSE_PASSOS ? 'Completo' : `${S.chaves || 0}/${falta}`}</small>${pr ? `<i>${pr}</i>` : ''}`;
+  b.classList.toggle('brilha', pr > 0);
+}
+function abrirPasse(rolar) {
+  const ch = S.chaves || 0;
+  const linhas = PREMIOS_PASSE.map((p, k) => {
+    const precisa = (k + 1) * CHAVES_POR_PASSO, pego = k < (S.passe || 0), pode = !pego && k === (S.passe || 0) && ch >= precisa;
+    const grande = p.t === 'bau' || p.t === 'bauReal';
+    return `<div class="pPasso ${pego ? 'pego' : pode ? 'pode' : ch >= precisa ? '' : 'falta'} ${grande ? 'grande' : ''}" ${k === (S.passe || 0) ? 'id="passoAtual"' : ''}>
+      <div class="pNum">${k + 1}</div><div class="pIc">${iconePremio(p, grande ? 46 : 34)}</div>
+      <div class="pTx"><b>${textoPremio(p)}</b><span>${CHAVE(16)} ${precisa} chaves</span></div>
+      <div class="pAc">${pego ? IC.check(30) : pode ? `<button class="btn peq" data-a="pegar">Pegar</button>` : IC.cadeado(26)}</div></div>`;
+  }).join('');
+  janela(`<div class="pTopo">${CHAVE(46)}<div><b>${ch} chaves</b><span>Ganhe chaves vencendo fases novas: 1 chave por fase, 2 nas fases Difíceis e contra o Troll, 3 nas Super Difíceis.</span></div></div>
+    <div class="pLista">${linhas}</div>`,
+    { rib: 'Passe do Reino', acao: a => {
+      if (a === 'pegar') {
+        const k = S.passe || 0, p = PREMIOS_PASSE[k]; darPremio(p); S.passe = k + 1; guardar(); renderTopo(); renderBtPasse();
+        som(p.t === 'bau' || p.t === 'bauReal' ? 'conquista' : 'moeda'); if (p.t === 'bauReal') festaFogos(20);
+        toast(`Você ganhou: ${textoPremio(p)}!`); abrirPasse(true);
+      }
+    } });
+  requestAnimationFrame(() => { const a = $('passoAtual'), l = document.querySelector('.pLista'); if (a && l) l.scrollTop = a.offsetTop - l.offsetTop - 60; });
+}
+
+/* ================= VOLUME ================= */
+const ALTO = (s, on) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}"><path d="M3 9 H7 L12 4.5 V19.5 L7 15 H3 Z" fill="#fff" stroke="#0c2a66" stroke-width="1.4" stroke-linejoin="round"/>${on ? '<path d="M15.5 8.5 Q18 12 15.5 15.5 M18 6 Q22.5 12 18 18" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/>' : '<path d="M15.5 9 L21 15 M21 9 L15.5 15" stroke="#ff6b6b" stroke-width="2.6" stroke-linecap="round"/>'}</svg>`;
+function htmlVolume() {
+  const linha = (k, nome, on, v) => `<div class="volLinha"><button class="volIc ${on ? '' : 'off'}" data-a="${k}" aria-label="Ligar ou desligar ${nome}">${ALTO(26, on)}</button>
+    <label><span>${nome}</span><input type="range" min="0" max="100" step="5" value="${v}" data-vol="${k}" aria-label="Volume da ${nome}"></label><b data-vv="${k}">${on ? v : 0}%</b></div>`;
+  return `<div class="volBox">${linha('musica', 'Música', S.musica, S.volMus ?? 50)}${linha('som', 'Efeitos sonoros', S.som, S.volSom ?? 70)}</div>`;
+}
+/* os controles deslizantes funcionam em qualquer janela que tenha htmlVolume() */
+document.addEventListener('input', e => {
+  const r = e.target.closest && e.target.closest('[data-vol]'); if (!r) return;
+  const v = +r.value, k = r.dataset.vol;
+  if (k === 'musica') { S.volMus = v; if (!S.musica && v > 0) { S.musica = 1; tocarMusica(musicaAtual || 'musica-mapa'); } ajustarVolMusica(); }
+  else { S.som = v > 0 ? 1 : 0; S.volSom = v; }
+  const b = document.querySelector(`[data-vv="${k}"]`); if (b) b.textContent = v + '%';
+  const ic = r.closest('.volLinha').querySelector('.volIc'); ic.classList.toggle('off', v === 0); ic.innerHTML = ALTO(26, v > 0);
+  guardar();
+});
+document.addEventListener('change', e => { const r = e.target.closest && e.target.closest('[data-vol="som"]'); if (r) som('click'); });
+function trocarSomMusica(a) {
+  if (a === 'som') { S.som = S.som ? 0 : 1; if (S.som && !S.volSom) S.volSom = 70; guardar(); return true; }
+  if (a === 'musica') { S.musica = S.musica ? 0 : 1; if (S.musica && !S.volMus) S.volMus = 50; guardar(); if (S.musica) { ajustarVolMusica(); tocarMusica(musicaAtual || 'musica-mapa'); } else musica.pause(); return true; }
+  return false;
+}
+function janelaVolume() {
+  janela(`${htmlVolume()}<div class="botoes"><button class="btn" data-a="fechar">Pronto</button></div>`,
+    { rib: 'Volume', acao: a => { if (trocarSomMusica(a)) janelaVolume(); } });
 }
 
 /* ================= ANTES DA FASE ================= */
@@ -1043,14 +1176,14 @@ function preFase(L) {
   const seq = S.streak >= 3 ? 'Foguete + Dinamite + Bola da Amizade' : S.streak === 2 ? 'Foguete + Dinamite' : S.streak === 1 ? 'Foguete' : '';
   const ref = ['foguete', 'dinamite', 'bola'].map(k => `<button data-a="pre" data-k="${k}" class="${preSel[k] ? 'sel' : ''}" aria-label="${NOMES_REF[k]}"><img src="${URL_IC[{ foguete: 'rh', dinamite: 'tnt', bola: 'ball' }[k]]}" alt="">${preSel[k] ? `<span class="ck">${IC.check(24)}</span>` : ''}<span class="q">${S.inv[k] || 0}</span></button>`).join('');
   const fig = figDaFase(L);
-  janela(`<p style="margin-top:0;font-weight:900;color:#24365f">${ILHAS[i].nome}${F.troll ? ' · Desafio do Troll' : ''}</p>
+  janela(`${F.dif ? `<div class="difSelo ${F.dif === 2 ? 's' : ''}">${F.dif === 2 ? 'Fase Super Difícil!' : 'Fase Difícil!'}</div>` : ''}<p style="margin-top:0;font-weight:900;color:#24365f">${ILHAS[i].nome}${F.troll ? ' · Desafio do Troll' : ''}</p>
     <div class="caso"><div class="retratoCaso">${rosto}</div><b style="display:block;color:#123c80">${F.nome}</b>${F.txt}<div style="clear:both"></div></div>
     <div class="linhaMetas">${metas}</div><p style="font-size:13.5px;margin:0;font-weight:800;color:#24365f">${nomes}</p>
     <p style="font-weight:900;margin:12px 0 0">Reforços para começar</p><div class="preRef">${ref}</div>
     ${seq ? `<div class="sequencia">Sequência de ${S.streak} ${S.streak > 1 ? 'vitórias' : 'vitória'}: você ganha ${seq} de presente!</div>` : `<div class="sequencia">Vença fases seguidas para ganhar reforços de presente.</div>`}
-    ${fig && !S.figs[fig] ? `<p style="font-size:14px;font-weight:900;color:#1f5fbf">Prêmio: figurinha ${fig} do álbum!</p>` : ''}
+    ${fig && !S.figs[fig] ? `<p style="font-size:14px;font-weight:900;color:#1f5fbf">Prêmio: figurinha ${fig} do álbum!</p>` : ''}${L === S.prog ? `<p style="font-size:14px;font-weight:900;color:#5a3400;display:flex;align-items:center;justify-content:center;gap:4px;margin:4px 0 0">${CHAVE(20)} +${chavesDaFase(L)} chave${chavesDaFase(L) > 1 ? 's' : ''} para o Passe do Reino</p>` : ''}
     <div class="botoes"><button class="btn" data-a="jogar" style="font-size:28px">Jogar</button></div>`,
-    { rib: `Fase ${L + 1}`, ribCor: F.troll ? 'roxo' : '', acao: (a, b) => {
+    { rib: `Fase ${L + 1}`, ribCor: F.troll || F.dif === 2 ? 'roxo' : F.dif ? 'vermelho' : '', acao: (a, b) => {
       if (a === 'pre') { const k = b.dataset.k; if (!preSel[k] && !(S.inv[k] > 0)) { toast(`Você não tem ${NOMES_REF[k]}. Compre na loja!`); return; } preSel[k] = !preSel[k]; preFase(L); }
       else if (a === 'jogar') { fecharJanela(); iniciarFase(L); }
     } });
@@ -1308,11 +1441,10 @@ $('reforcos').onclick = e => {
 };
 $('btPausa').onclick = () => {
   som('click');
-  janela(`<div class="tog"><span>Efeitos sonoros</span><button data-a="som" class="${S.som ? 'on' : ''}"></button></div><div class="tog"><span>Música</span><button data-a="musica" class="${S.musica ? 'on' : ''}"></button></div>
+  janela(`${htmlVolume()}
     <div class="botoes"><button class="btn" data-a="fechar">Continuar</button><button class="btn azul peq" data-a="cheia">${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</button><button class="btn laranja peq" data-a="sair">Sair da fase (perde 1 vida)</button></div>`,
     { rib: 'Pausa', acao: a => {
-      if (a === 'som') { S.som = S.som ? 0 : 1; guardar(); $('btPausa').click(); }
-      else if (a === 'musica') { S.musica = S.musica ? 0 : 1; guardar(); if (S.musica) tocarMusica(musicaAtual); else musica.pause(); $('btPausa').click(); }
+      if (trocarSomMusica(a)) $('btPausa').click();
       else if (a === 'cheia') { telaCheia(); fecharJanela(); }
       else if (a === 'sair') { perderVida(); fecharJanela(); G = null; mostrar('sReino'); }
     } });
@@ -1620,8 +1752,9 @@ async function vitoria() {
   som('vitoria'); aviso('Fase concluída!');
   const L = faseL, primeira = L === S.prog, sobra = G.moves;
   const est = estrelasFinais(sobra); S.est = S.est || {}; S.est[L] = Math.max(S.est[L] || 0, est);
-  const cristais = (primeira ? 18 + 2 * ilhaDe(L) : 4) + sobra, moedas = primeira ? 25 : 5;
+  const cristais = (primeira ? 18 + 2 * ilhaDe(L) : 4) + sobra, moedas = (primeira ? 25 : 5) * (1 + (FASES[L].dif || 0));
   S.cristais += cristais; S.moedas += moedas; S.streak++;
+  const chaves = primeira ? chavesDaFase(L) : 0; S.chaves = (S.chaves || 0) + chaves;
   if (primeira) S.prog = L + 1;
   const fig = figDaFase(L); const falta = fig && !S.figs[fig];
   S.vista = ilhaAtual(); guardar();
@@ -1635,7 +1768,7 @@ async function vitoria() {
   const estH = [1, 2, 3].map(k => `<span class="${k <= est ? 'on' : ''}" style="animation-delay:${.15 + k * .25}s">★</span>`).join('');
   [1, 2, 3].forEach(k => { if (k <= est) setTimeout(() => som('estrela'), 250 + k * 250); });
   janela(`<div class="estGrandes">${estH}</div><p style="margin:0;font-weight:900;color:#24365f">${FASES[L].troll ? 'Você derrotou o Troll das Sombras!' : 'Muito bem!'}</p>
-    <div class="premio"><span>${IC.cristal(30)}+${cristais}</span><span>${IC.moeda(30)}+${moedas}</span></div>
+    <div class="premio"><span>${IC.cristal(30)}+${cristais}</span><span>${IC.moeda(30)}+${moedas}</span>${chaves ? `<span class="chavesGanhas">${CHAVE(30)}+${chaves}</span>` : ''}</div>
     <p style="font-size:13px;margin:0;color:#24365f;font-weight:800">${sobra} jogada${sobra === 1 ? '' : 's'} sobrando viraram cristais para construir a ilha.</p>
     ${ilhaNova ? `<p style="font-weight:900;color:#1d6b12">${ponteFeita(ilhaDe(L)) ? `Nova ilha liberada: ${ILHAS[ilhaDe(L + 1)].nome}!` : `Ilha concluída! Construa a ponte para a ${ILHAS[ilhaDe(L + 1)].nome} e siga viagem.`}</p>` : ''}
     ${falta ? `<div class="sabia"><b>Figurinha ${fig} em jogo!</b>Responda certo a uma pergunta dos simulados para garantir a figurinha desta fase.</div>

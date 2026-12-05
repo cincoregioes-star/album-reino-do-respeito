@@ -100,6 +100,12 @@
   /* pontos para 2 e 3 estrelas (vencer já dá 1 estrela); calculados com o robô que joga as fases */
   const ESTRELAS = [[1800,2200], [1750,2300], [1700,2200], [1950,2550], [1500,1950], [2650,3050], [1950,2500], [2050,3000], [2300,2750], [4550,5400], [1800,2350], [2600,3250], [2500,2900], [2200,2650], [1850,2250], [1400,1800], [2950,3550], [3000,3250], [2700,3250], [1600,2050], [2750,3350], [2800,3000], [2600,3100], [3150,3700], [2400,3100], [2100,2550], [1500,2100], [2200,3000], [1100,1400], [3800,4300], [1750,2350], [3150,4100], [2650,3150], [1350,1650], [2400,3000], [4000,4500], [1700,2150], [1350,1600], [2600,3150], [2100,2750], [2000,2450], [2100,2550], [4200,4650], [1450,1850], [2500,3250], [3750,4250], [2550,3100], [2800,3200], [950,1250], [4550,5000]];
   FASES.forEach((f, i) => { f.estrelas = ESTRELAS[i]; });
+  /* fases Difíceis (1) e Super Difíceis (2), como no Royal Kingdom: menos jogadas, mais chaves e moedas */
+  const DIFICIL = { 5: [1, 12], 11: [1, 12], 17: [1, 23], 23: [1, 20], 28: [1, 21], 32: [2, 25], 35: [1, 21], 41: [1, 14], 45: [2, 16], 47: [1, 24] }; // fase: [nível, jogadas]
+  FASES.forEach((f, i) => {
+    const d = DIFICIL[i + 1]; if (!d) return;
+    const k = d[1] / f.moves; f.dif = d[0]; f.moves = d[1]; f.estrelas = f.estrelas.map(v => Math.round(v * k / 50) * 50);
+  });
 
   const ilhaDe = L => { let i = 0; while (i < 7 && L >= INICIO[i + 1]) i++; return i; };
   // figurinhas 1 a 36: uma em cada fase que não é de Troll, na ordem (fases 1 a 42)
