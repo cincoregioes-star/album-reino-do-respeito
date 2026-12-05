@@ -176,6 +176,26 @@ img{-webkit-user-drag:none;user-select:none}
 .mIlha .voce{position:absolute;left:50%;top:-6%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;animation:pulo 1.1s ease-in-out infinite;z-index:3}
 .mIlha .voce img{width:92px;height:92px;border-radius:50%;border:5px solid #fff;background:#7cc4ff;box-shadow:0 4px 10px rgba(0,0,0,.35);object-fit:cover}
 .mIlha .voce i{font-style:normal;margin-top:-6px;background:#ff4d6d;color:#fff;font-weight:900;font-size:15px;border:3px solid #fff;border-radius:12px;padding:1px 10px}
+
+.mDec{position:absolute;transform:translate(-50%,-60%);pointer-events:none}
+.mDec img{width:100%;display:block;filter:drop-shadow(0 8px 6px rgba(0,40,80,.3))}
+.mDec::after{content:"";position:absolute;left:8%;right:8%;bottom:2%;height:22%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,255,255,.55),rgba(255,255,255,0));z-index:-1}
+.mDec.navega{animation:navega 9s ease-in-out infinite}
+@keyframes navega{0%,100%{transform:translate(-50%,-60%) rotate(-2deg)}25%{transform:translate(-44%,-63%) rotate(2deg)}50%{transform:translate(-38%,-60%) rotate(-1deg)}75%{transform:translate(-44%,-57%) rotate(2deg)}}
+.mDec.nada{animation:nada 12s ease-in-out infinite}
+@keyframes nada{0%,100%{transform:translate(-50%,-60%) rotate(-4deg)}50%{transform:translate(-20%,-75%) rotate(4deg)}}
+.mDec.boia{animation:boiaD 2.6s ease-in-out infinite}
+@keyframes boiaD{50%{transform:translate(-50%,-68%) rotate(-3deg)}}
+.mDec.baleia{animation:baleiaD 4s ease-in-out infinite}
+@keyframes baleiaD{0%,100%{transform:translate(-50%,-60%) scale(1)}50%{transform:translate(-50%,-66%) scale(1.04,.97)}}
+.mDec.salta{animation:salta 5s ease-in-out infinite}
+@keyframes salta{0%,55%,100%{transform:translate(-50%,-40%) scale(.85);opacity:0}62%{opacity:1;transform:translate(-62%,-75%) rotate(-12deg)}75%{transform:translate(-50%,-95%) rotate(0)}88%{opacity:1;transform:translate(-38%,-70%) rotate(14deg)}95%{opacity:0;transform:translate(-32%,-45%) rotate(20deg)}}
+.mDec.salta::after{display:none}
+.mGaivotas{position:absolute;left:0;width:170px;pointer-events:none;z-index:3;animation:voa 38s linear infinite}
+.mGaivotas.g2{width:130px;animation-duration:46s;animation-delay:-20s}
+.mGaivotas img{width:100%;display:block;filter:drop-shadow(0 30px 6px rgba(0,40,80,.18));animation:asas .5s ease-in-out infinite alternate}
+@keyframes voa{0%{transform:translate(1300px,0)}50%{transform:translate(500px,-60px)}100%{transform:translate(-300px,0)}}
+@keyframes asas{to{transform:translateY(-6px) scaleY(.94)}}
 .mPonte{position:absolute;pointer-events:none;transform-origin:50% 58%}
 .mPonte img{width:100%;display:block;filter:drop-shadow(0 6px 6px rgba(0,30,60,.35))}
 .mBarco{position:absolute;width:54px;opacity:.9;animation:boia 3s ease-in-out infinite}
@@ -867,7 +887,11 @@ $('listaIlhas').onclick = e => {
 /* ================= MAPA DO REINO (mundo arrastável) ================= */
 const MW = 1200, MH = 1950;
 const POS_ILHA = Array.from({ length: 8 }, (_, i) => [i % 2 ? 770 : 430, 1720 - i * 212]);
-const BARCOS = [[110, 1760, 0], [1040, 1800, 1], [1050, 1230, 0], [120, 1300, 1], [1060, 760, 0], [130, 820, 1], [1030, 260, 1], [140, 230, 0], [600, 1880, 1]];
+const MAR_DECOR = [ // [imagem, x, y, largura, animação, espelhar]
+  ['galeao', 1095, 1650, 210, 'navega', 0], ['jangada', 130, 1560, 150, 'navega', 1], ['tartaruga', 900, 1830, 120, 'nada', 0],
+  ['corais', 115, 1860, 150, '', 0], ['polvo', 1090, 1330, 120, 'boia', 0], ['baleia', 125, 1150, 160, 'baleia', 0],
+  ['golfinhos', 1080, 1010, 180, 'salta', 1], ['veleiro', 130, 720, 140, 'navega', 0], ['pesqueiro', 1080, 620, 165, 'navega', 1],
+  ['ilhota', 120, 330, 160, '', 0], ['farol', 1095, 210, 150, '', 0], ['tartaruga', 320, 900, 95, 'nada', 1], ['golfinhos', 960, 1720, 130, 'salta', 0]];
 const BARCO_SVG = v => `<svg viewBox="0 0 60 60"><path d="M8 40 H52 L44 52 H16 Z" fill="#a0522d" stroke="#5a2d0c" stroke-width="2.5"/><path d="M30 8 V40" stroke="#5a2d0c" stroke-width="2.5"/><path d="M31 10 L48 36 H31 Z" fill="${v ? '#fff' : '#ffe9a8'}" stroke="#7a8aa0" stroke-width="2"/><path d="M29 14 L16 36 H29 Z" fill="${v ? '#ff6b81' : '#7cc4ff'}" stroke="#7a8aa0" stroke-width="2"/></svg>`;
 const mv = { x: 0, y: 0, z: .7, ok: false };
 // geometria da arte da ilha (imagem 1280x714): o topo da ilha é uma elipse
@@ -904,7 +928,7 @@ function mundoZoom(f, px, py) {
 function renderMundo() {
   const atual = ilhaAtual();
   let h = `<div class="mar" style="width:${MW}px;height:${MH}px"></div>`;
-  BARCOS.forEach(([x, y, v], k) => { h += `<div class="mBarco" style="left:${x}px;top:${y}px;animation-delay:${k * .4}s">${BARCO_SVG(v)}</div>`; });
+  MAR_DECOR.forEach(([n, x, y, w, an, fl], k) => { h += `<div class="mDec ${an}" style="left:${x}px;top:${y}px;width:${w}px;animation-delay:-${k * 1.3}s"><img src="${IMG('mar/' + n)}" alt="" draggable="false" style="${fl ? 'transform:scaleX(-1)' : ''}"></div>`; });
   for (let i = 0; i < NI - 1; i++) h += ponteEntre(i);
   let totEst = 0, totFases = 0;
   ILHAS.forEach((I, i) => {
@@ -920,6 +944,7 @@ function renderMundo() {
       <div class="placa"><b>${i + 1}. ${I.nome}</b><span>${lib ? `<em style="font-style:normal">★ ${est}/${QTD[i] * 3}</em><em style="font-style:normal">Fases ${feitas}/${QTD[i]}</em>` : `${IC.cadeado(18)} ${aviso}`}</span></div>
     </div>`;
   });
+  h += `<div class="mGaivotas" style="top:560px"><img src="${IMG('mar/gaivotas')}" alt="" draggable="false"></div><div class="mGaivotas g2" style="top:1380px"><img src="${IMG('mar/gaivotas')}" alt="" draggable="false"></div>`;
   $('mundo').style.width = MW + 'px'; $('mundo').style.height = MH + 'px';
   $('mundo').innerHTML = h;
   const libs = ILHAS.filter((_, i) => ilhaLiberada(i)).length;
