@@ -657,6 +657,7 @@ function tocarMusica(n, reserva) {
   musicaReserva = reserva || '';
   if (!S.musica) { musica.pause(); return; }
   if (musicaAtual !== n) { musicaAtual = n; musica.src = BASE_AUD + n + '.mp3'; }
+  musica.volume = n === 'musica-final' ? 1 : .28;
   musica.play().catch(() => { });
 }
 
@@ -792,6 +793,7 @@ $('tarefas').onclick = e => {
   S.cristais -= c[2]; S.cons[i][k] = 1; guardar(); som('construir');
   toast(c[3] === 'ponte' ? `Ponte pronta! ${ILHAS[i + 1].nome} liberada. +${XP_TIPO.ponte} ★` : `${c[0]} pronto! +${XP_TIPO[c[3]]} ★`);
   ganharXp(XP_TIPO[c[3]]);
+  if (i === NI - 1 && S.cons[i].every(Boolean)) { festaFogos(40); setTimeout(() => toast('Reino completo! Festa no Castelo do Respeito!'), 2300); }
   renderTopo(); renderReino();
 };
 function abrirBau(i) {
@@ -1519,6 +1521,57 @@ function desenharTopo(t) {
   }
 }
 
+
+/* ================= FESTA: fogos de artifício com som ================= */
+let festaAte = 0, festaRaf = 0;
+function festaFogos(seg) {
+  festaAte = Math.max(festaAte, performance.now() + seg * 1000);
+  tocarMusica('musica-final');
+  let cv = $('fogosCv');
+  if (!cv) { cv = document.createElement('canvas'); cv.id = 'fogosCv'; cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:9999'; document.body.appendChild(cv); }
+  if (festaRaf) return;
+  const x = cv.getContext('2d'), fogs = [], parts = [];
+  const CORES = ['#ffd23f', '#ff4d6d', '#4fd8ff', '#7dff6b', '#c77dff', '#ff9a2f', '#ffffff'];
+  let ult = 0, ultFesta = 0, ultCanhao = 0;
+  const passo = t => {
+    const dpr = Math.min(2, devicePixelRatio || 1), W = innerWidth, H = innerHeight;
+    if (cv.width !== W * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+    x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, W, H);
+    const vivo = t < festaAte;
+    // lança foguetes (às vezes em rajada)
+    if (vivo && t - ult > 380 + Math.random() * 520) {
+      ult = t; const n = Math.random() < .25 ? 3 : 1;
+      for (let k = 0; k < n; k++) fogs.push({ x: W * (.12 + Math.random() * .76), y: H + 10, vy: -(H * (.0115 + Math.random() * .004)), alvo: H * (.12 + Math.random() * .35), cor: CORES[Math.floor(Math.random() * CORES.length)] });
+      if (Math.random() < .5) som('foguete', .35);
+    }
+    if (vivo && t - ultFesta > 3200) { ultFesta = t; som('festa-final', .9); }
+    if (vivo && t - ultCanhao > 5200) { ultCanhao = t; setTimeout(() => som('bomba', .55), 300); }
+    for (let i = fogs.length - 1; i >= 0; i--) {
+      const f = fogs[i]; f.y += f.vy; f.vy *= .985;
+      x.fillStyle = '#fff8d0'; x.beginPath(); x.arc(f.x, f.y, 3, 0, 6.29); x.fill();
+      x.fillStyle = 'rgba(255,200,80,.5)'; x.fillRect(f.x - 1.5, f.y, 3, 18);
+      if (f.y <= f.alvo || f.vy > -1.5) {
+        fogs.splice(i, 1); som(Math.random() < .5 ? 'bomba' : 'foguete', .6);
+        const tipo = Math.random(), m = 70 + Math.floor(Math.random() * 50), cor2 = CORES[Math.floor(Math.random() * CORES.length)];
+        for (let k = 0; k < m; k++) {
+          const a = (k / m) * 6.283 + Math.random() * .1, v = (tipo < .35 ? 4.2 : 2 + Math.random() * 3.6) * (H / 700 + .4);
+          parts.push({ x: f.x, y: f.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vida: 1, cor: k % 3 ? f.cor : cor2, r: 2 + Math.random() * 1.8, pisca: Math.random() < .3 });
+        }
+      }
+    }
+    for (let i = parts.length - 1; i >= 0; i--) {
+      const p = parts[i]; p.x += p.vx; p.y += p.vy; p.vx *= .965; p.vy = p.vy * .965 + .07; p.vida -= .011;
+      if (p.vida <= 0) { parts.splice(i, 1); continue; }
+      x.globalAlpha = Math.max(0, p.vida) * (p.pisca && Math.random() < .3 ? .3 : 1);
+      x.fillStyle = p.cor; x.beginPath(); x.arc(p.x, p.y, p.r, 0, 6.29); x.fill();
+    }
+    x.globalAlpha = 1;
+    if (vivo || fogs.length || parts.length) festaRaf = requestAnimationFrame(passo);
+    else { festaRaf = 0; x.clearRect(0, 0, W, H); }
+  };
+  festaRaf = requestAnimationFrame(passo);
+}
+
 /* ----- fim de fase ----- */
 async function vitoria() {
   som('vitoria'); aviso('Fase concluída!');
@@ -1529,6 +1582,7 @@ async function vitoria() {
   if (primeira) S.prog = L + 1;
   const fig = figDaFase(L); const falta = fig && !S.figs[fig];
   S.vista = ilhaAtual(); guardar();
+  if (L === NF - 1) festaFogos(60);
   if (FASES[L].troll) { som('troll-derrotado'); const v = document.querySelector('#castelo .vilaoGrande'); if (v) { const im = v.querySelector('img'); if (im) im.src = IMG('personagens/troll-derrotado'); v.style.transition = 'all .8s 1s'; v.style.opacity = '0'; v.style.transform = 'translateX(-50%) scale(.2) rotate(40deg)'; } }
   for (let i = 0; i < 40 && fx.voos.length; i++) await new Promise(r => setTimeout(r, 50));
   if (sobra > 0) { await new Promise(r => setTimeout(r, 500)); aviso('Festa final!'); som('festa-final'); await G.finale(Math.min(sobra, 15)); }
@@ -1603,7 +1657,7 @@ function certificado() {
     <p style="font-size:13px;color:#24365f">Game do álbum Combate ao Bullying e ao Cyberbullying · Prof. Carlos André Tavares de Lima</p></div>
     <div class="botoes"><button class="btn" data-a="ok">Guardar nome</button></div>`,
     { rib: 'Parabéns!', ribCor: 'verde', acao: a => { if (a === 'ok') { S.cert = $('certNome').value.trim(); guardar(); toast('Nome guardado no certificado!'); } } });
-  som('festa-final');
+  festaFogos(45);
 }
 
 /* ================= HISTÓRIA ================= */
