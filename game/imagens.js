@@ -62,14 +62,14 @@
     const pecas = [];
     LOTES[i].forEach((p, k) => {
       const ok = built && built[k];
-      const w = ok ? 25 : 17;
+      const w = ok ? 18.5 : 17;
       pecas.push(`<img class="lote ${ok ? 'pronto' : 'obra'}" src="${img(caminho(ok ? I.cons[k][1] : 'construcao'))}" alt="${I.cons[k][0]}${ok ? '' : ' (em obra)'}" style="left:${p[0] - w / 2}%;top:${p[1] - w * 1.793 * .5}%;width:${w}%;z-index:${Math.round(p[1])}" draggable="false">`);
     });
     let e = 0;
     I.cons.forEach((c, k) => {
       if (c[3] !== 'enfeite') return;
       const p = ENFEITES[i][e++]; if (!p || !(built && built[k])) return;
-      const w = 14;
+      const w = 12;
       pecas.push(`<img class="lote pronto enfeite" src="${img(caminho(c[1]))}" alt="${c[0]}" style="left:${p[0] - w / 2}%;top:${p[1] - w * 1.793 * .78}%;width:${w}%;z-index:${Math.round(p[1])}" draggable="false">`);
     });
     return `<div class="ilhaImg${comCeu ? ' ceu' : ''}" style="${h ? `height:${h}px;` : ''}"><img class="base" src="${img('ilhas/ilha-' + (i + 1))}" alt="${I.nome}" draggable="false">${pecas.join('')}</div>`;
