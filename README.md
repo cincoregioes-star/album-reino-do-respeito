@@ -14,9 +14,10 @@ A escola que aparece no projeto, **Escola Municipal Horizonte Azul**, é **fict�
 - Simulados, Desafio Final, Missões e pesquisas, iguais aos do álbum original.
 
 ## Diferenças em relação ao álbum original
-- O progresso fica salvo **só no aparelho** (sem painel do piloto e sem Supabase). O botão "Reiniciar o álbum" apaga o progresso do aparelho depois de confirmar.
-- As chaves de gravação no navegador são novas, então este projeto **não mistura** o progresso com o álbum original, mesmo no mesmo endereço do GitHub.
-- Não há app Android neste projeto (o site funciona offline como app instalável, PWA).
+- 50 figurinhas e o game Reino do Respeito (o álbum original tem 36 figurinhas e o game Missão Respeito).
+- As chaves de gravação no navegador são novas (`rr_`), então este projeto **não mistura** o progresso com o álbum original.
+- O Painel do Professor usa tabelas próprias no banco (`rrp_`), no mesmo projeto Supabase do painel original.
+- Tem ainda o botão **Pedir ajuda**, o **Dashboard** e o registro de acertos e erros por pergunta (veja abaixo).
 
 ## Onde editar
 - Figurinhas, páginas, simulados e pesquisas: `album-data.js`
