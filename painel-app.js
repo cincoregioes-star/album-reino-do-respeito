@@ -106,7 +106,7 @@ const Painel = (function(){
     const abertos = relatos.filter(r => r.status !== 'concluido');
     const novos = relatos.filter(r => r.status === 'novo').length;
     const item = r => `<div style="border-top:1px solid var(--borda);padding:12px 0">
-        <div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center"><b>${esc(r.escola)} · ${esc(r.turma)}</b>
+        <div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center"><b>${r.numero ? 'nº ' + String(r.numero).padStart(2, '0') + ' · ' : ''}${r.codigo ? '<code>' + esc(r.codigo) + '</code>' : ''}${r.aluno && nomes()[r.aluno] ? ' · ' + esc(nomes()[r.aluno]) : ''}</b><span>${esc(r.escola)} · ${esc(r.turma)}</span>
         <span class="muted peq">${new Date(r.criado_em).toLocaleString('pt-BR')}</span>
         <span class="peq" style="padding:2px 8px;border-radius:99px;background:${r.status === 'novo' ? '#7f1d1d' : r.status === 'lido' ? '#78350f' : '#14532d'}">${r.status === 'novo' ? 'NOVO' : r.status === 'lido' ? 'EM ACOMPANHAMENTO' : 'CONCLUÍDO'}</span></div>
         <div class="peq" style="margin:6px 0">${esc(R_CTX[r.contexto] || r.contexto)}${r.onde ? ' · ' + esc(R_ONDE[r.onde] || r.onde) : ''}${r.data_fato ? ' · data aproximada do fato: ' + new Date(r.data_fato + 'T12:00:00').toLocaleDateString('pt-BR') : ''}${(r.tipos || []).length ? ' · <b>' + r.tipos.map(t => esc(R_TIPO[t] || t)).join(', ') + '</b>' : ''}</div>
@@ -118,7 +118,7 @@ const Painel = (function(){
           : `<div class="muted peq" style="margin-top:6px">Concluído em ${r.concluido_em ? new Date(r.concluido_em).toLocaleString('pt-BR') : '—'}${r.concluido_por ? ' por ' + esc(r.concluido_por) : ''}${r.nota ? ' · ' + esc(r.nota) : ''}</div>`}</div>`;
     atualizarSino(novos, abertos.length);
     box.innerHTML = `<h2>🔔 Alertas de bullying e discriminação${novos ? ` <span style="background:#dc2626;border-radius:99px;padding:2px 10px;font-size:.9rem">${novos} novo${novos > 1 ? 's' : ''}</span>` : ''}</h2>
-      <p class="muted peq">Relatos anônimos enviados pelo botão "🛡️ Pedir ajuda" do álbum. O sino pisca enquanto houver relato novo e fica parado enquanto houver atendimento pendente. O relato chega só com a turma: o nome e o código do aluno não são guardados. Situações graves devem seguir o protocolo da escola (coordenação, família e, se for o caso, Conselho Tutelar).</p>
+      <p class="muted peq">Relatos enviados pelo botão "🛡️ Pedir ajuda" do álbum. O aluno é identificado pelo nº e pelo código do cartão, confirmados pelo celular vinculado: ninguém consegue relatar em nome de outro colega. O nome aparece se você o anotou na coluna "Nome" da turma. O sino pisca enquanto houver relato novo e fica parado enquanto houver atendimento pendente. Só as pesquisas em papel são anônimas. Situações graves devem seguir o protocolo da escola (coordenação, família e, se for o caso, Conselho Tutelar).</p>
       ${abertos.length ? abertos.map(item).join('') : '<p class="muted">Nenhum relato em aberto.</p>'}
       ${relatos.length > abertos.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Concluídos (${relatos.length - abertos.length})</summary>${relatos.filter(r => r.status === 'concluido').map(item).join('')}</details>` : ''}`;
   }

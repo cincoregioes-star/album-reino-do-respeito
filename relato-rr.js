@@ -1,7 +1,8 @@
 // ============================================================
-// Reino do Respeito — Pedir ajuda (relato anônimo)
-// O relato vai só para a turma do aluno. O código e o nome do aluno NÃO são guardados com o relato.
-// Quem lê: o login da escola no Painel do Professor (e a Secretaria).
+// Reino do Respeito — Pedir ajuda (relato identificado pelo código do cartão)
+// O relato chega ao Painel do Professor com o nº e o código do aluno, confirmados pelo aparelho
+// vinculado ao código (ninguém consegue enviar em nome de outro colega). Colegas não veem nada.
+// Só as pesquisas inicial e final são anônimas.
 // ============================================================
 (function(){
   const CFG = window.CB_PAINEL || {};
@@ -60,7 +61,7 @@
   }
 
   const CABECA = `<div class="rr-head"><span class="rr-eyebrow">ESCUTA PROTEGIDA</span><h2>Relatar bullying ou discriminação</h2>
-    <p>Use este espaço para informar algo que aconteceu com você, que você presenciou ou que um colega contou. <b>O relato é anônimo:</b> seu nome e seu código não vão junto, e ele é lido somente pela equipe da sua escola.</p></div>`;
+    <p>Use este espaço para informar algo que aconteceu com você, que você presenciou ou que um colega contou. <b>O relato é sigiloso:</b> vai para o professor com o seu código do cartão, para que ele saiba quem pediu ajuda e possa te apoiar. Seus colegas não veem nada.</p></div>`;
   function abrir(){
     if(typeof modal !== 'function') return;
     fecharMenu();
@@ -81,7 +82,7 @@
           </div></div>
         </div>
         <div class="rr-col">
-          <label class="rr-label">Conte o que aconteceu (opcional)<textarea id="rrTexto" maxlength="3000" placeholder="Descreva o fato, onde aconteceu e o que você considera importante. Não precisa colocar seu nome."></textarea></label>
+          <label class="rr-label">Conte o que aconteceu (opcional)<textarea id="rrTexto" maxlength="3000" placeholder="Descreva o fato, onde aconteceu, quem estava presente e o que você considera importante."></textarea></label>
           <div class="rr-nota">Este espaço não substitui atendimento de emergência. Em risco imediato, procure um adulto responsável da escola no mesmo momento. Em casa, fale com sua família ou ligue 100 (Disque Direitos Humanos).</div>
           <div id="rrMsg" class="rr-msg" role="status" aria-live="polite"></div>
           <div class="rr-acoes"><button class="rr-sec" onclick="fecharModal()">Cancelar</button><button class="rr-pri" id="rrEnviar">Enviar relato</button></div>
@@ -113,7 +114,7 @@
     }
     if(typeof somResposta === 'function') try{ somResposta(true); }catch(e){}
     modal(`<div class="rr-shell"><div class="rr-head"><span class="rr-eyebrow">ESCUTA PROTEGIDA</span><h2>💛 Obrigado por contar</h2>
-      <p>${ok ? 'Relato enviado com segurança para a equipe da sua escola, sem o seu nome.' : 'Relato salvo neste aparelho. Será enviado automaticamente quando a internet voltar.'}</p>
+      <p>${ok ? 'Relato enviado com segurança para a equipe da sua escola. Só o professor vê.' : 'Relato salvo neste aparelho. Será enviado automaticamente quando a internet voltar.'}</p>
       <p>Pedir ajuda é um ato de coragem. Se a situação continuar, procure um adulto de confiança.</p></div>
       <div class="rr-acoes"><button class="rr-pri" onclick="fecharModal()">Fechar</button></div></div>`);
   }

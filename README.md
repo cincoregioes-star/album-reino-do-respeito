@@ -36,7 +36,8 @@ Endereço: `https://cincoregioes-star.github.io/album-reino-do-respeito/`
 - **Banco (Supabase)**: tabelas e funções próprias com prefixo `rrp_`, no mesmo projeto do painel original (`supabase/REINO_PAINEL.sql`).
 - **App Android**: gerado pelo GitHub Actions a cada atualização (`.github/workflows/build-apk.yml`) e publicado em Releases como `reino-do-respeito.apk`. O botão "📲 Baixar o app" do álbum aponta para ele.
 
-## 🛡️ Pedir ajuda (relato anônimo)
-- No álbum: tile "🛡️ Pedir ajuda" e menu ☰ Mais. O aluno marca opções prontas (o que aconteceu, tipo, onde) e, se quiser, escreve.
-- O relato é guardado só com a **turma**; o nome e o código do aluno não ficam no relato. Limite de 5 relatos por dia por aluno. Sem internet, fica guardado e é enviado depois.
-- No Painel do Professor: seção "🛡️ Relatos anônimos dos alunos", com Novo → Em acompanhamento → Concluído e campo de encaminhamento.
+## 🛡️ Pedir ajuda (relato sigiloso e identificado)
+- No álbum: tile "🛡️ Pedir ajuda" e menu ☰ Mais, no formato "Escuta protegida" do Dupla Exclusão: situação, data aproximada, tipos de bullying e texto opcional.
+- O relato chega ao Painel do Professor com o **nº e o código do cartão** do aluno, confirmados pelo celular vinculado ao código: um aluno não consegue relatar em nome de outro. Colegas não veem nada. Limite de 5 relatos por dia. Sem internet, fica guardado e é enviado depois.
+- No painel: "🔔 Alertas de bullying e discriminação", com sino que pisca para relato novo, situação Novo → Em acompanhamento → Concluído e campo de encaminhamento.
+- **Só as pesquisas inicial e final são anônimas.**
