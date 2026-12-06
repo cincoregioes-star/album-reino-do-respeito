@@ -157,13 +157,13 @@
         b.hp--; H.blockHit(y); H.sound('troll-dano');
         if (b.hp > 0) return;
         for (const z of b.cells) z.block = null;
-        ponto(300); goal('gigante', null, 1, b.cells[0]); H.sound('troll-derrotado');
+        ponto(300); goal('gigante', null, 1, b.cells[0]); H.sound('monstro-derrotado');
         virarTroll(b.cells[0], 'trollM'); virarTroll(b.cells[3], 'trollM');
         return;
       }
       b.hp--; H.blockHit(y); H.sound('troll-dano');
       if (b.hp > 0) return;
-      y.block = null; ponto(150); goal('gigante', null, 1, y);
+      y.block = null; ponto(150); goal('gigante', null, 1, y); H.sound('monstro-derrotado');
       if (b.t === 'trollM') { H.sound('troll-risada'); virarTroll(y, 'trollP'); const v = vizinhoLivre(y); if (v) virarTroll(v, 'trollP'); else goal('gigante', null, 1, y); }
     }
     function damageBlock(y) {

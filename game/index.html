@@ -724,6 +724,32 @@ img{-webkit-user-drag:none;user-select:none}
   #btRel{top:auto!important;bottom:166px;right:6px;left:auto}
   #sReino:not(.semTarefas) #btPasse,#sReino:not(.semTarefas) #btRel{display:none}
 }
+
+/* obra animada */
+#sReino.obrando #btFase,#sReino.obrando #btTarefas,#sReino.obrando #btPasse,#sReino.obrando #btRel{opacity:0;pointer-events:none;transition:opacity .3s}
+.obraFx{position:absolute;z-index:5;transform:translate(-50%,-50%);pointer-events:none;display:flex;flex-direction:column;align-items:center}
+.obraFx .oEt{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 10px 8px rgba(0,0,0,.35));transform-origin:50% 90%}
+.obraFx .oEt.bate{animation:oBate .42s ease}
+@keyframes oBate{0%{transform:scale(1)}30%{transform:scale(1.05,.93) rotate(-1.5deg)}60%{transform:scale(.97,1.04) rotate(1.5deg)}100%{transform:scale(1)}}
+.obraFx .oEt.surge{animation:oSurge .7s cubic-bezier(.3,1.6,.5,1)}
+@keyframes oSurge{0%{transform:scale(.2);opacity:.3}100%{transform:scale(1);opacity:1}}
+.obraFx .oBarra{width:70%;min-width:140px;height:16px;border-radius:9px;background:rgba(0,0,0,.45);border:3px solid #ffd23f;margin-top:6px;overflow:hidden}
+.obraFx .oBarra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8bf06a,#2fa51e);transition:width .4s}
+.obraFx .oNome{margin-top:6px;font-family:"Lilita One";font-size:22px;color:#fff;text-shadow:0 2px 0 #0c2a66,0 0 8px rgba(0,0,0,.6);white-space:nowrap}
+.obraFx.flash::before{content:"";position:absolute;left:50%;top:45%;width:10px;height:10px;border-radius:50%;background:#fff;box-shadow:0 0 60px 60px rgba(255,255,220,.9);transform:translate(-50%,-50%);animation:oFlash .7s ease forwards}
+@keyframes oFlash{to{box-shadow:0 0 140px 140px rgba(255,255,220,0);opacity:0}}
+.obraFx.sai{opacity:0;transition:opacity .6s}
+.obraFx .poeira{position:absolute;bottom:22%;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle,rgba(230,210,170,.95),rgba(200,170,120,0) 70%);animation:poeira .9s ease-out forwards}
+@keyframes poeira{to{transform:translate(var(--dx),-40px) scale(2.4);opacity:0}}
+.obraFx .brilho{position:absolute;left:50%;top:45%;width:14px;height:14px;background:#ffd23f;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:brilhoO 1s ease-out forwards}
+@keyframes brilhoO{to{transform:translate(var(--dx),var(--dy)) scale(1.6) rotate(180deg);opacity:0}}
+/* barra de vida piscando quando está na metade ou menos */
+#trollHp.pisca{animation:piscaHp .55s ease-in-out infinite}
+@keyframes piscaHp{50%{filter:brightness(1.8);opacity:.45}}
+.torre .tHp.pisca{animation:piscaHp2 .55s ease-in-out infinite}
+@keyframes piscaHp2{50%{background:linear-gradient(#ff3b5c,#8a0f24);transform:translateX(-50%) scale(1.12)}}
+#tarefas .btn.chama{animation:chamaBt 1s ease-in-out infinite}
+@keyframes chamaBt{50%{transform:scale(1.08);filter:brightness(1.15)}}
 </style>
 <div id="modal"><div class="card" id="mCard"></div></div>
 <div id="historia" role="dialog" aria-label="História"><button class="pulo" id="hPular">Pular</button><button class="pulo hAlbum" id="hAlbum" style="display:none">📖 Álbum</button><div class="quadro" id="hQuadro"></div><div class="texto"><div class="pontos" id="hPontos"></div><p id="hTexto"></p><button class="btn" id="hBtn" style="width:min(300px,90%)">Continuar</button></div></div>
@@ -806,7 +832,7 @@ const figInfo = n => FIGS.find(f => f.n === n) || { t: 'Figurinha ' + n, m: '', 
 /* ================= SONS ================= */
 const SONS = {}, ALIAS = { fogos: 'festa-final', brilho: 'coletar', abertura: 'inicio-fase', troll: 'troll-risada' };
 /* sons novos: se o arquivo ainda não estiver na pasta audio, toca o som parecido */
-const RESERVA = { 'gelo-rachando': 'caixa', 'gelo-quebrando': 'bomba', 'agua-gota': 'coletar', 'fogo-apagando': 'coletar', 'estrela': 'moeda', 'acerto': 'figurinha', 'erro-resposta': 'erro', 'torre-caindo': 'bomba' };
+const RESERVA = { 'martelada': 'caixa', 'serrote': 'embaralhar', 'furadeira': 'helice', 'monstro-derrotado': 'troll-derrotado', 'gelo-rachando': 'caixa', 'gelo-quebrando': 'bomba', 'agua-gota': 'coletar', 'fogo-apagando': 'coletar', 'estrela': 'moeda', 'acerto': 'figurinha', 'erro-resposta': 'erro', 'torre-caindo': 'bomba' };
 const LISTA_SONS = ['troca', 'erro', 'combinar', 'combo-medio', 'combo-grande', 'especial', 'foguete', 'bomba', 'helice', 'bola', 'caixa', 'corrente', 'celular', 'coletar', 'embaralhar', 'poucas-jogadas', 'troll-risada', 'troll-dano', 'troll-derrotado', 'click', 'janela', 'inicio-fase', 'vitoria', 'derrota', 'festa-final', 'moeda', 'bau', 'construir', 'figurinha'];
 const VOL = { coletar: .45, troca: .5, click: .5, 'poucas-jogadas': .6 };
 function carregarSons() { for (const n of LISTA_SONS.concat(Object.keys(RESERVA))) if (!(n in SONS)) { const a = new Audio(); a.preload = 'auto'; a.onerror = () => { SONS[n] = null; }; a.src = BASE_AUD + n + '.mp3'; SONS[n] = a; } }
@@ -827,6 +853,7 @@ musica.addEventListener('error', () => { if (musicaReserva && musicaAtual !== mu
 function musicaDaFase(L) {
   const i = ilhaDe(L), k = L - INICIO[i];
   if (FASES[L].troll) return ['musica-troll', 'musica-troll'];
+  if (FASES[L].torres || FASES[L].goals.some(g => g.t === 'gigante')) { const ms = ['musica-suspense-1', 'musica-suspense-2', 'musica-suspense-3']; return [ms[L % 3], 'musica-troll']; }
   const propria = 'musica-ilha-' + (i + 1);
   if (k % 3 === 0) return [propria, propria];
   return ['musica-extra-' + (((L * 2 + (k % 3 === 2 ? 7 : 0)) % 15) + 1), propria];
@@ -958,7 +985,7 @@ function barraTitulo() {
 }
 const ilhaCompleta = i => S.prog >= INICIO[i] + QTD[i];
 /* arrastar a ilha para os lados no celular, como no Royal Kingdom */
-let cenaPan = 0;
+let cenaPan = 0, avisoObra = false;
 (() => {
   const c = $('cena'); let x0 = null, p0 = 0;
   c.addEventListener('pointerdown', e => { x0 = e.clientX; p0 = cenaPan; });
@@ -995,7 +1022,9 @@ function renderReino() {
   h += `<div class="tarefa bauT">${IC.bau(44)}<div class="nm">Baú da ilha<small>${S.bau[i] ? 'Aberto!' : `Fases ${feitas}/${QTD[i]} · tarefas ${feitasT}/${I.cons.length}${fig ? ' · tem figurinha!' : ''}`}</small></div>${S.bau[i] ? IC.check(32) : `<button class="btn peq laranja" data-bau="1" ${pode ? '' : 'disabled'}>Abrir</button>`}</div>`;
   $('tarefas').innerHTML = h;
   const podeConstruir = I.cons.some((c, k) => !S.cons[i][k] && S.cristais >= c[2]) && ilhaLiberada(i);
-  const aberto = S.tarefasVer ?? !matchMedia('(max-aspect-ratio:5/4)').matches;
+  let aberto = S.tarefasVer ?? !matchMedia('(max-aspect-ratio:5/4)').matches;
+  if (avisoObra) { avisoObra = false; if (podeConstruir) { aberto = true; setTimeout(() => toast('Você tem cristais! Toque numa tarefa para construir.'), 600); } }
+  $('tarefas').querySelectorAll('.btn.laranja').forEach(b => b.classList.add('chama'));
   $('sReino').classList.toggle('semTarefas', !aberto);
   $('btTarefas').innerHTML = `${IC.martelo(30)}<span>${aberto ? 'Esconder tarefas' : `Tarefas ${feitasT}/${I.cons.length}`}</span>${podeConstruir && !aberto ? '<i>!</i>' : ''}`;
   const iProx = ilhaDe(Math.min(S.prog, NF - 1));
@@ -1010,12 +1039,68 @@ $('tarefas').onclick = e => {
   if (b.dataset.bau) { abrirBau(i); return; }
   const k = +b.dataset.k, c = ILHAS[i].cons[k];
   if (S.cristais < c[2]) { som('erro'); toast(`Faltam ${c[2] - S.cristais} cristais. Vença fases para ganhar mais!`); return; }
-  S.cristais -= c[2]; S.cons[i][k] = 1; guardar(); som('construir');
-  toast(c[3] === 'ponte' ? `Ponte pronta! ${ILHAS[i + 1].nome} liberada. +${XP_TIPO.ponte} ★` : `${c[0]} pronto! +${XP_TIPO[c[3]]} ★`);
-  ganharXp(XP_TIPO[c[3]]);
-  if (i === NI - 1 && S.cons[i].every(Boolean)) { festaFogos(40); setTimeout(() => toast('Reino completo! Festa no Castelo do Respeito!'), 2300); }
-  renderTopo(); renderReino();
+  if (obraRodando) return;
+  S.cristais -= c[2]; S.cons[i][k] = 1; guardar(); renderTopo();
+  animarObra(i, k, () => {
+    toast(c[3] === 'ponte' ? `Ponte pronta! ${ILHAS[i + 1].nome} liberada. +${XP_TIPO.ponte} ★` : `${c[0]} pronto! +${XP_TIPO[c[3]]} ★`);
+    ganharXp(XP_TIPO[c[3]]);
+    if (i === NI - 1 && S.cons[i].every(Boolean)) { festaFogos(40); setTimeout(() => toast('Reino completo! Festa no Castelo do Respeito!'), 2300); }
+    renderTopo();
+  });
 };
+/* ===== obra animada na ilha: andaimes, poeira, sons de ferramentas, e o prédio surgindo ===== */
+let obraRodando = false;
+const OBRA_ETAPAS = ['obra/obra-1', 'obra/obra-2', 'obra/obra-3', 'obra/obra-4']; // imagens opcionais do Flow (se não existirem, usa o andaime)
+const SONS_OBRA = ['martelada', 'serrote', 'martelada', 'furadeira', 'martelada'];
+function animarObra(i, k, fim) {
+  obraRodando = true;
+  const c = ILHAS[i].cons[k], cena = $('cena'), im = cena.querySelector('.ilhaImg');
+  const fechar = !$('sReino').classList.contains('semTarefas'); $('sReino').classList.add('semTarefas', 'obrando');
+  // onde fica a obra
+  const alvo = [...cena.querySelectorAll('.lote.obra')].find(e => (e.alt || '').startsWith(c[0]));
+  const rc = cena.getBoundingClientRect(), ri = (alvo || im).getBoundingClientRect();
+  const cx = ri.left + ri.width / 2 - rc.left, cy = ri.top + ri.height * (alvo ? .62 : .5) - rc.top;
+  // aproxima a câmera
+  const ir = im.getBoundingClientRect(), ox = (cx + rc.left - ir.left) / ir.width * 100, oy = (cy + rc.top - ir.top) / ir.height * 100;
+  im.style.transition = 'transform .7s ease'; im.style.transformOrigin = `${ox}% ${oy}%`;
+  im.style.transform = `translate(calc(-50% + var(--pan,0px)),-50%) scale(1.45)`;
+  if (alvo) alvo.style.visibility = 'hidden';
+  const tam = alvo ? Math.min(ri.width * 1.45, rc.width * .6) : Math.min(rc.width * .42, 300);
+  const fx = document.createElement('div'); fx.className = 'obraFx';
+  fx.style.cssText = `left:${cx}px;top:${alvo ? cy - tam * .12 : cy}px;width:${tam}px;height:${tam}px`;
+  fx.innerHTML = `<img class="oEt" src="${IMG('predios/construcao')}" alt=""><div class="oBarra"><i></i></div><b class="oNome">${c[0]}</b>`;
+  cena.appendChild(fx);
+  const et = fx.querySelector('.oEt'), barra = fx.querySelector('.oBarra i');
+  let n = 0; const total = 6;
+  const passo = () => {
+    n++; barra.style.width = (n / total * 100) + '%';
+    som(SONS_OBRA[n % SONS_OBRA.length]);
+    // troca a imagem da etapa (se a imagem do Flow existir), senão balança o andaime
+    const src = IMG(OBRA_ETAPAS[Math.min(OBRA_ETAPAS.length - 1, Math.floor((n - 1) / total * OBRA_ETAPAS.length))]);
+    const teste = new Image(); teste.onload = () => { et.src = src; }; teste.src = src;
+    et.classList.remove('bate'); void et.offsetWidth; et.classList.add('bate');
+    for (let p = 0; p < 4; p++) { const d = document.createElement('span'); d.className = 'poeira'; d.style.left = (20 + Math.random() * 60) + '%'; d.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px'); fx.appendChild(d); setTimeout(() => d.remove(), 900); }
+    if (n < total) setTimeout(passo, 430);
+    else setTimeout(pronto, 450);
+  };
+  const pronto = () => {
+    som('construir'); setTimeout(() => som('estrela'), 250);
+    fx.classList.add('flash');
+    et.src = IMG(c[3] === 'ponte' ? 'decor/ponte' : c[1].startsWith('decor/') ? c[1] : 'predios/' + c[1]);
+    et.classList.remove('bate'); et.classList.add('surge');
+    fx.querySelector('.oNome').textContent = c[0] + ' pronto!';
+    for (let p = 0; p < 14; p++) { const d = document.createElement('span'); d.className = 'brilho'; const a = p / 14 * 6.28; d.style.setProperty('--dx', Math.cos(a) * tam * .6 + 'px'); d.style.setProperty('--dy', Math.sin(a) * tam * .6 + 'px'); fx.appendChild(d); }
+    setTimeout(() => {
+      fx.classList.add('sai'); im.style.transform = ''; 
+      setTimeout(() => {
+        fx.remove(); im.style.transition = ''; $('sReino').classList.remove('obrando');
+        if (!fechar) $('sReino').classList.remove('semTarefas');
+        obraRodando = false; renderReino(); fim && fim();
+      }, 650);
+    }, 1500);
+  };
+  setTimeout(passo, 650);
+}
 function abrirBau(i) {
   if (S.bau[i]) return;
   S.bau[i] = 1; S.moedas += 200; S.inv.foguete++; S.inv.dinamite++; S.inv.martelo++;
@@ -1457,7 +1542,7 @@ function montarTorres() {
   box.classList.toggle('on', tem); $('sJogo').classList.toggle('comTorres', tem);
   if (!tem) { box.innerHTML = ''; return; }
   box.innerHTML = G.torres.map(t => `<div class="torre f${t.fila}" id="tr${t.id}"><img class="tImg" src="${IMG('predios/' + (t.tipo === 'castelo' ? 'troll-castelo' : 'troll-torre'))}" alt="Torre da Fofoca"><div class="tHp">${t.quem ? `<span class="tQuem"><img src="${IMG('personagens/' + ARQ_AMIGO[t.quem])}" alt="${NOMES_AMIGO[t.quem]}"></span>` : ''}<b>${t.hp}</b></div></div>`).join('');
-  G.torres.forEach(t => t.mostra = t.hp);
+  G.torres.forEach(t => { t.mostra = t.hp; t.hp0 = t.hp; });
   posTorres();
 }
 function posTorres() {
@@ -1482,10 +1567,11 @@ function torreAtingida(t) {
   const el = $('tr' + t.id); if (!el || t.mostra <= 0) return;
   t.mostra = Math.max(t.hp, t.mostra - 1);
   el.querySelector('.tHp b').textContent = Math.max(0, t.mostra);
+  el.querySelector('.tHp').classList.toggle('pisca', t.mostra > 0 && t.mostra <= (t.hp0 || 1) / 2);
   el.classList.remove('batida'); void el.offsetWidth; el.classList.add('batida');
   som('caixa');
   if (t.mostra <= 0 && !el.classList.contains('caiu')) {
-    el.classList.add('caiu'); som('torre-caindo'); tremor = agora(); tremorF = 4;
+    el.classList.add('caiu'); som('torre-caindo'); setTimeout(() => som('monstro-derrotado'), 350); tremor = agora(); tremorF = 4;
     if (t.quem) {
       const d = document.createElement('div'); d.className = 'livre';
       d.innerHTML = `<b>${NOMES_AMIGO[t.quem]} livre!</b><img src="${IMG('personagens/' + ARQ_AMIGO[t.quem])}" alt="">`;
@@ -1630,7 +1716,7 @@ function atualizarHud() {
     if (v <= 0 && !el.querySelector('.ok')) el.insertAdjacentHTML('beforeend', `<span class="ok">${IC.check(22)}</span>`);
   });
   atualizarEstrelas();
-  if (G.troll) { $('trollHp').style.width = (100 * G.troll.hp / G.troll.max) + '%'; $('trollNum').textContent = `${G.troll.hp}/${G.troll.max}`; }
+  if (G.troll) { $('trollHp').classList.toggle('pisca', G.troll.hp > 0 && G.troll.hp <= G.troll.max / 2); $('trollHp').style.width = (100 * G.troll.hp / G.troll.max) + '%'; $('trollNum').textContent = `${G.troll.hp}/${G.troll.max}`; }
 }
 function renderRef() {
   $('reforcos').innerHTML = ['martelo', 'ariete', 'broca', 'varinha', 'aviao'].map(k => `<button class="ref ${refSel === k ? 'sel' : ''}" data-k="${k}" aria-label="${NOMES_REF[k]}">${IC[k](44)}<span class="q ${S.inv[k] ? '' : 'mais'}">${S.inv[k] || '+'}</span></button>`).join('');
@@ -1988,7 +2074,7 @@ async function vitoria() {
   const fig = figDaFase(L); const falta = fig && !S.figs[fig];
   S.vista = ilhaAtual(); guardar();
   if (L === NF - 1) festaFogos(60);
-  if (FASES[L].troll) { som('troll-derrotado'); const v = document.querySelector('#castelo .vilaoGrande'); if (v) { const im = v.querySelector('img'); if (im) im.src = IMG('personagens/troll-derrotado'); v.style.transition = 'all .8s 1s'; v.style.opacity = '0'; v.style.transform = 'translateX(-50%) scale(.2) rotate(40deg)'; } }
+  if (FASES[L].troll) { som('monstro-derrotado'); const v = document.querySelector('#castelo .vilaoGrande'); if (v) { const im = v.querySelector('img'); if (im) im.src = IMG('personagens/troll-derrotado'); v.style.transition = 'all .8s 1s'; v.style.opacity = '0'; v.style.transform = 'translateX(-50%) scale(.2) rotate(40deg)'; } }
   for (let i = 0; i < 40 && fx.voos.length; i++) await new Promise(r => setTimeout(r, 50));
   if (sobra > 0) { await new Promise(r => setTimeout(r, 500)); aviso('Festa final!'); som('festa-final'); await G.finale(Math.min(sobra, 15)); }
   await new Promise(r => setTimeout(r, 700));
@@ -2006,7 +2092,7 @@ async function vitoria() {
     { rib: 'Vitória!', ribCor: 'verde', fechar: false, acao: a => { if (a === 'cont') depoisDaVitoria(L, primeira); else if (a === 'perg') pergunta(L, primeira, 0); else if (a === 'album') { guardar(); location.href = ALBUM_URL; } } });
 }
 function depoisDaVitoria(L, primeira) {
-  fecharJanela(); G = null; mostrar('sReino');
+  fecharJanela(); G = null; avisoObra = true; S.vista = ilhaAtual(); mostrar('sReino');
   const cena = primeira && CENA_APOS[L] && !S.cenas[CENA_APOS[L]] ? CENA_APOS[L] : null;
   if (cena) historia(cena, L === NF - 1 ? certificado : null); else if (L === NF - 1 && primeira) certificado();
 }
