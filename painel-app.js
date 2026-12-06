@@ -96,8 +96,8 @@ const Painel = (function(){
 
   // ---------- relatos anônimos dos alunos (Pedir ajuda) ----------
   let relatos = [], relatosOk = true;
-  const R_CTX = { comigo: 'Aconteceu com o aluno', vi: 'O aluno viu acontecer', contaram: 'Um colega contou' };
-  const R_TIPO = { verbal: 'Xingamentos/humilhação', fisico: 'Agressão física', exclusao: 'Exclusão/boatos', cyber: 'Cyberbullying', preconceito: 'Preconceito', aparencia: 'Corpo/aparência', ameaca: 'Ameaça/coação', outro: 'Outra situação' };
+  const R_CTX = { comigo: 'Aconteceu comigo', vi: 'Eu presenciei', contaram: 'Um colega me contou' };
+  const R_TIPO = { verbal: 'Verbal', fisico: 'Físico', social: 'Social', cyberbullying: 'Cyberbullying', racista: 'Racista', capacitista: 'Capacitista', aparencia: 'Aparência/corpo', outro: 'Outro' };
   const R_ONDE = { sala: 'sala de aula', patio: 'pátio/intervalo', internet: 'internet/celular', caminho: 'caminho da escola', outro: 'outro lugar' };
   function renderRelatos(){
     const box = $('areaRelatos'); if(!box) return;
@@ -109,17 +109,35 @@ const Painel = (function(){
         <div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center"><b>${esc(r.escola)} · ${esc(r.turma)}</b>
         <span class="muted peq">${new Date(r.criado_em).toLocaleString('pt-BR')}</span>
         <span class="peq" style="padding:2px 8px;border-radius:99px;background:${r.status === 'novo' ? '#7f1d1d' : r.status === 'lido' ? '#78350f' : '#14532d'}">${r.status === 'novo' ? 'NOVO' : r.status === 'lido' ? 'EM ACOMPANHAMENTO' : 'CONCLUÍDO'}</span></div>
-        <div class="peq" style="margin:6px 0">${esc(R_CTX[r.contexto] || r.contexto)}${r.onde ? ' · ' + esc(R_ONDE[r.onde] || r.onde) : ''}${(r.tipos || []).length ? ' · <b>' + r.tipos.map(t => esc(R_TIPO[t] || t)).join(', ') + '</b>' : ''}</div>
+        <div class="peq" style="margin:6px 0">${esc(R_CTX[r.contexto] || r.contexto)}${r.onde ? ' · ' + esc(R_ONDE[r.onde] || r.onde) : ''}${r.data_fato ? ' · data aproximada do fato: ' + new Date(r.data_fato + 'T12:00:00').toLocaleDateString('pt-BR') : ''}${(r.tipos || []).length ? ' · <b>' + r.tipos.map(t => esc(R_TIPO[t] || t)).join(', ') + '</b>' : ''}</div>
         ${r.texto ? `<div style="white-space:pre-wrap;background:var(--bg2);border-radius:10px;padding:10px">${esc(r.texto)}</div>` : '<div class="muted peq">Sem texto: o aluno só marcou as opções.</div>'}
         ${r.status !== 'concluido' ? `<div class="linha" style="margin-top:8px;flex-wrap:wrap">
             ${r.status === 'novo' ? `<button class="mini" onclick="Painel.relato('${r.id}', 'lido')">👁 Marcar como lido</button>` : ''}
             <input id="nota_${r.id}" placeholder="Encaminhamento (opcional)" style="flex:1;min-width:200px">
             <button class="mini pri" onclick="Painel.relato('${r.id}', 'concluido')">✔ Concluir</button></div>`
           : `<div class="muted peq" style="margin-top:6px">Concluído em ${r.concluido_em ? new Date(r.concluido_em).toLocaleString('pt-BR') : '—'}${r.concluido_por ? ' por ' + esc(r.concluido_por) : ''}${r.nota ? ' · ' + esc(r.nota) : ''}</div>`}</div>`;
-    box.innerHTML = `<h2>🛡️ Relatos anônimos dos alunos${novos ? ` <span style="background:#dc2626;border-radius:99px;padding:2px 10px;font-size:.9rem">${novos} novo${novos > 1 ? 's' : ''}</span>` : ''}</h2>
-      <p class="muted peq">Enviados pelo botão "Pedir ajuda" do álbum. O relato chega só com a turma: o nome e o código do aluno não são guardados. Situações graves devem seguir o protocolo da escola (coordenação, família e, se for o caso, Conselho Tutelar).</p>
+    atualizarSino(novos, abertos.length);
+    box.innerHTML = `<h2>🔔 Alertas de bullying e discriminação${novos ? ` <span style="background:#dc2626;border-radius:99px;padding:2px 10px;font-size:.9rem">${novos} novo${novos > 1 ? 's' : ''}</span>` : ''}</h2>
+      <p class="muted peq">Relatos anônimos enviados pelo botão "🛡️ Pedir ajuda" do álbum. O sino pisca enquanto houver relato novo e fica parado enquanto houver atendimento pendente. O relato chega só com a turma: o nome e o código do aluno não são guardados. Situações graves devem seguir o protocolo da escola (coordenação, família e, se for o caso, Conselho Tutelar).</p>
       ${abertos.length ? abertos.map(item).join('') : '<p class="muted">Nenhum relato em aberto.</p>'}
       ${relatos.length > abertos.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Concluídos (${relatos.length - abertos.length})</summary>${relatos.filter(r => r.status === 'concluido').map(item).join('')}</details>` : ''}`;
+  }
+  function atualizarSino(novos, pend){
+    let b = $('sinoRelatos');
+    if(!b){
+      b = document.createElement('button'); b.id = 'sinoRelatos'; b.type = 'button'; b.setAttribute('aria-label', 'Alertas de bullying');
+      b.innerHTML = '🔔<span></span>';
+      b.onclick = () => { const box = $('areaRelatos'); if(box) box.scrollIntoView({ behavior: 'smooth', block: 'start' }); };
+      document.body.appendChild(b);
+      const st = document.createElement('style');
+      st.textContent = '#sinoRelatos{position:fixed;z-index:50;top:auto;bottom:22px;right:22px;width:52px;height:52px;border-radius:50%;border:1px solid #ef4444;background:#280b12;color:#fecaca;font-size:1.4rem;display:grid;place-items:center;cursor:pointer;box-shadow:0 12px 28px rgba(0,0,0,.35)}#sinoRelatos span{position:absolute;top:-5px;right:-4px;min-width:21px;height:21px;padding:0 5px;border-radius:999px;background:#ef4444;color:#fff;font-size:.7rem;font-weight:900;display:grid;place-items:center}#sinoRelatos.pisca{animation:sinoPisca 1s ease-in-out infinite}@keyframes sinoPisca{50%{transform:rotate(-14deg) scale(1.08);box-shadow:0 0 0 8px rgba(239,68,68,.25)}}';
+      document.head.appendChild(st);
+    }
+    b.hidden = !(novos || pend);
+    b.style.display = (novos || pend) ? '' : 'none';
+    b.querySelector('span').textContent = String(novos || pend);
+    b.classList.toggle('pisca', novos > 0);
+    b.title = novos ? `${novos} relato(s) novo(s)` : `${pend} relato(s) em acompanhamento`;
   }
   async function relato(id, status){
     const nota = ($('nota_' + id) || {}).value || null;
