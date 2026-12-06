@@ -136,6 +136,7 @@ img{-webkit-user-drag:none;user-select:none}
     <button id="ilProx" aria-label="Próxima ilha">›</button></div>
   <div id="cena"></div>
   <div id="tarefas"></div>
+  <button id="btTarefas" aria-label="Mostrar ou esconder as tarefas"></button>
   <button class="btn" id="btFase"></button>
   <button id="btPasse" aria-label="Passe do Reino"></button>
   <button id="btRel" aria-label="Desafio Relâmpago"></button>
@@ -685,6 +686,44 @@ img{-webkit-user-drag:none;user-select:none}
   #hud{border-style:solid!important;border-width:20px!important;border-image:url("img/ui/moldura.webp") 62 stretch!important;border-radius:0!important;background-clip:padding-box!important;box-shadow:0 12px 20px rgba(0,0,0,.35)!important}
   #hud::after{display:none}
 }
+/* ===== Reino em tela cheia, como no Royal Kingdom ===== */
+#sReino{padding:0!important;overflow:hidden}
+#cena{position:absolute!important;inset:0;min-height:0!important;z-index:0;overflow:hidden;touch-action:pan-y;display:block!important}
+#cena .fundoBlur{position:absolute;inset:-30px;background-size:cover;background-position:center;filter:blur(18px) saturate(1.15) brightness(1.03)}
+#cena .ilhaImg{position:absolute!important;left:50%;top:50%;-webkit-mask-image:none!important;mask-image:none!important;max-width:none!important;max-height:none!important;transform:translate(calc(-50% + var(--pan,0px)),-50%)}
+#sReino > :not(#cena){z-index:2}
+#sReino .navIlha{position:absolute!important;left:0;right:0;top:58px}
+#btFase{position:absolute!important;left:50%;transform:translateX(-50%);bottom:96px;margin:0!important;width:min(360px,80%)!important;z-index:3}
+#btFase:active{transform:translateX(-50%) translateY(3px)}
+/* PC / tela deitada: ilha cobre a tela, tarefas num painel à direita */
+@media (min-aspect-ratio:5/4){
+  #cena .ilhaImg{width:max(100vw,calc(100vh * 1.793))!important;height:auto!important}
+  #cena .fundoBlur{display:none}
+  #tarefas{position:absolute!important;right:22px;top:150px;bottom:172px;width:min(400px,34vw)!important;margin:0!important;max-height:none!important;overflow-y:auto}
+  #btRel{top:230px!important;right:auto!important;left:10px}
+}
+/* celular / tela em pé: ilha ampliada (arrastável para os lados), tarefas compactas embaixo */
+@media (max-aspect-ratio:5/4){
+  #cena .ilhaImg{height:min(60vh,600px)!important;width:auto!important;aspect-ratio:1280/714;top:46%;-webkit-mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)!important;mask-image:linear-gradient(transparent,#000 14%,#000 86%,transparent)!important}
+  #tarefas{position:absolute!important;left:10px;right:10px;bottom:168px;margin:0!important;max-height:30vh!important;overflow-y:auto;width:auto!important}
+  #tarefas.fechado{max-height:none!important}
+  #btFase{bottom:94px;min-height:58px}
+}
+#tarefas{align-content:start}
+#sReino.semTarefas #tarefas{display:none!important}
+#btTarefas{position:absolute;z-index:3;display:flex;align-items:center;gap:6px;padding:4px 14px 4px 6px;border-radius:22px;border:3px solid #ffd23f;background:linear-gradient(#ff9a2f,#e0560e);color:#fff;font-family:"Lilita One";font-size:17px;text-shadow:0 2px 0 #8a2d00;box-shadow:0 4px 0 #8a2d00,0 6px 12px rgba(0,0,0,.3)}
+#btTarefas i{position:absolute;right:-8px;top:-10px;font-style:normal;width:24px;height:24px;border-radius:50%;background:#ff3b5c;border:2px solid #fff;display:grid;place-items:center;font-size:15px;animation:pulsoPasse 1s infinite}
+@media (min-aspect-ratio:5/4){
+  #btTarefas{right:22px;top:112px}
+  #tarefas{top:158px;bottom:auto!important;max-height:calc(100vh - 330px)!important;width:min(370px,30vw)!important}
+}
+@media (max-aspect-ratio:5/4){
+  #btTarefas{left:50%;transform:translateX(-50%);bottom:166px}
+  #tarefas{bottom:212px;max-height:42vh!important}
+  #btPasse{top:auto!important;bottom:166px;left:6px}
+  #btRel{top:auto!important;bottom:166px;right:6px;left:auto}
+  #sReino:not(.semTarefas) #btPasse,#sReino:not(.semTarefas) #btRel{display:none}
+}
 </style>
 <div id="modal"><div class="card" id="mCard"></div></div>
 <div id="historia" role="dialog" aria-label="História"><button class="pulo" id="hPular">Pular</button><button class="pulo hAlbum" id="hAlbum" style="display:none">📖 Álbum</button><div class="quadro" id="hQuadro"></div><div class="texto"><div class="pontos" id="hPontos"></div><p id="hTexto"></p><button class="btn" id="hBtn" style="width:min(300px,90%)">Continuar</button></div></div>
@@ -918,12 +957,25 @@ function barraTitulo() {
   return `<div class="titReino"><span class="estR">★</span><div class="tx"><b>${TITULOS[t][1]}</b><small>${prox ? `${S.xp} estrelas · faltam ${prox[0] - S.xp} para ${prox[1]}` : `${S.xp} estrelas · título máximo!`}</small><i><em style="width:${pct}%"></em></i></div></div>`;
 }
 const ilhaCompleta = i => S.prog >= INICIO[i] + QTD[i];
+/* arrastar a ilha para os lados no celular, como no Royal Kingdom */
+let cenaPan = 0;
+(() => {
+  const c = $('cena'); let x0 = null, p0 = 0;
+  c.addEventListener('pointerdown', e => { x0 = e.clientX; p0 = cenaPan; });
+  addEventListener('pointermove', e => {
+    if (x0 == null) return; const im = c.querySelector('.ilhaImg'); if (!im) return;
+    const lim = Math.max(0, (im.offsetWidth - c.clientWidth) / 2);
+    cenaPan = Math.max(-lim, Math.min(lim, p0 + e.clientX - x0)); c.style.setProperty('--pan', cenaPan + 'px');
+  });
+  addEventListener('pointerup', () => { x0 = null; });
+})();
 function renderReino() {
   renderBtPasse(); renderBtRel(); iconeVolume();
   const i = S.vista, I = ILHAS[i];
   $('rNome').textContent = I.nome; $('rTema').textContent = `Ilha ${i + 1} de ${NI} · ${I.tema}`;
   $('ilAnt').disabled = i === 0; $('ilProx').disabled = i === NI - 1 || !ilhaLiberada(i + 1);
-  $('cena').innerHTML = ilhaSVG(i, I, S.cons[i], null, true);
+  $('cena').innerHTML = `<div class="fundoBlur" style="background-image:url('${IMG('ilhas/ilha-' + (i + 1))}')"></div>` + ilhaSVG(i, I, S.cons[i], null, false);
+  cenaPan = 0; $('cena').style.setProperty('--pan', '0px');
   const feitas = Math.max(0, Math.min(QTD[i], S.prog - INICIO[i]));
   let h = barraTitulo();
   const ordem = I.cons.map((c, k) => k).sort((a, b) => (S.cons[i][a] - S.cons[i][b]) || (I.cons[a][3] === 'ponte') - (I.cons[b][3] === 'ponte') || I.cons[a][2] - I.cons[b][2]);
@@ -942,9 +994,14 @@ function renderReino() {
   const pode = S.cons[i].every(Boolean) && ilhaCompleta(i);
   h += `<div class="tarefa bauT">${IC.bau(44)}<div class="nm">Baú da ilha<small>${S.bau[i] ? 'Aberto!' : `Fases ${feitas}/${QTD[i]} · tarefas ${feitasT}/${I.cons.length}${fig ? ' · tem figurinha!' : ''}`}</small></div>${S.bau[i] ? IC.check(32) : `<button class="btn peq laranja" data-bau="1" ${pode ? '' : 'disabled'}>Abrir</button>`}</div>`;
   $('tarefas').innerHTML = h;
+  const podeConstruir = I.cons.some((c, k) => !S.cons[i][k] && S.cristais >= c[2]) && ilhaLiberada(i);
+  const aberto = S.tarefasVer ?? !matchMedia('(max-aspect-ratio:5/4)').matches;
+  $('sReino').classList.toggle('semTarefas', !aberto);
+  $('btTarefas').innerHTML = `${IC.martelo(30)}<span>${aberto ? 'Esconder tarefas' : `Tarefas ${feitasT}/${I.cons.length}`}</span>${podeConstruir && !aberto ? '<i>!</i>' : ''}`;
   const iProx = ilhaDe(Math.min(S.prog, NF - 1));
   $('btFase').textContent = S.prog >= NF ? 'Jogo concluído!' : !ilhaLiberada(iProx) ? 'Construa a ponte' : `Fase ${S.prog + 1}`;
 }
+$('btTarefas').onclick = () => { som('click'); const ab = !$('sReino').classList.contains('semTarefas'); S.tarefasVer = !ab; guardar(); renderReino(); };
 $('ilAnt').onclick = () => { som('click'); S.vista = Math.max(0, S.vista - 1); renderReino(); };
 $('ilProx').onclick = () => { som('click'); S.vista = Math.min(NI - 1, S.vista + 1); renderReino(); };
 $('tarefas').onclick = e => {
