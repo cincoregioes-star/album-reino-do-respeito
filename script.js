@@ -758,9 +758,7 @@ function confirmarReinicio(){
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="fecharModal()">Cancelar</button>
       <button class="btn" id="cbPedOk" onclick="enviarPedidoReinicio()">📨 Enviar pedido ao professor</button></div>`;
   } else {
-    corpo = `<p>Isto apaga <b>todo o progresso deste aparelho</b>: álbum, figurinhas, pacotes, simulados, missões e o game. Não dá para desfazer.</p>
-      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap"><button class="btn" onclick="fecharModal()">Cancelar</button>
-      <button class="btn" style="background:#b91c1c;color:#fff" onclick="if(confirm('Apagar todo o progresso deste aparelho?')){zerarProgressoLocal();localStorage.removeItem('rr_album_game_v1');location.reload();}">Apagar meu progresso</button></div>`;
+    corpo = `<p>Só o professor pode reiniciar o álbum. Fale com ele.</p><button class="btn" onclick="fecharModal()">Ok</button>`;
   }
   const presente = info.ativo ? `<details style="margin-top:16px;font-size:.9rem;opacity:.9"><summary style="cursor:pointer">👩‍🏫 O professor está aqui? Autorizar neste aparelho</summary>
       <input id="cbProfUsuario" autocomplete="off" autocapitalize="none" placeholder="Usuário do professor" style="${CAMPO_PROF}"><br>

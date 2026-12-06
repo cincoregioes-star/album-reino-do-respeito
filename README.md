@@ -28,3 +28,10 @@ Endereço: `https://cincoregioes-star.github.io/album-reino-do-respeito/`
 
 ## QR Code
 `qrcode-reino-do-respeito.png` abre o endereço do projeto. Serve para imprimir ou mostrar no projetor.
+
+## Painel do Professor e app Android (como no álbum original)
+- **Painel do Professor**: `professor.html` (mesmos logins da Secretaria/escolas do painel original). Cartões com código para cada aluno, acompanhamento por turma, pesquisas em papel lançadas, relatório, certificados e exportação.
+- **Código do aluno**: no álbum, "🔑 Digitar código do aluno". O progresso vai para o painel sem nome de aluno.
+- **Reinício só com o professor**: o aluno pede pelo menu; o professor autoriza no painel; antes de zerar, uma cópia do progresso fica no histórico do painel.
+- **Banco (Supabase)**: tabelas e funções próprias com prefixo `rrp_`, no mesmo projeto do painel original (`supabase/REINO_PAINEL.sql`).
+- **App Android**: gerado pelo GitHub Actions a cada atualização (`.github/workflows/build-apk.yml`) e publicado em Releases como `reino-do-respeito.apk`. O botão "📲 Baixar o app" do álbum aponta para ele.

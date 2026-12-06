@@ -1,0 +1,75 @@
+name: Build APK — Reino do Respeito
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "android-wrapper/**"
+      - "index.html"
+      - "*.css"
+      - "*.js"
+      - "professor.html"
+      - "projetor.html"
+      - "manifest.webmanifest"
+      - "figurinhas/**"
+      - "audio/**"
+      - "game/**"
+      - "pesquisas/**"
+      - ".github/workflows/build-apk.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Prepare local web bundle
+        run: |
+          set -e
+          rm -rf android-wrapper/app/src/main/assets/www
+          mkdir -p android-wrapper/app/src/main/assets/www
+          cp index.html professor.html projetor.html manifest.webmanifest *.css *.js logo-projeto.svg logo-projeto-192.png logo-projeto-512.png logo-escola.png android-wrapper/app/src/main/assets/www/
+          rm -f android-wrapper/app/src/main/assets/www/service-worker.js
+          cp -r figurinhas audio game pesquisas android-wrapper/app/src/main/assets/www/
+      - name: JavaScript syntax audit
+        run: |
+          for f in script.js supabase-config.js album-data.js jornada-cb.js simulados-v13.js ux-mobile-fix-v20.js student-ui-v22.js painel-cb.js painel-app.js painel-config.js game/core.js game/fases.js game/perguntas.js; do node --check "$f"; done
+          test -f game/index.html && test -f professor.html && test -f figurinhas/50.webp
+      - name: Build signed release APK
+        working-directory: android-wrapper
+        run: gradle :app:assembleRelease
+      - name: Locate APK
+        run: |
+          set -e
+          APK=$(find android-wrapper/app/build/outputs/apk/release -name '*.apk' | head -1)
+          test -n "$APK"
+          cp "$APK" reino-do-respeito.apk
+          unzip -t reino-do-respeito.apk >/tmp/unzip.txt && tail -1 /tmp/unzip.txt
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: reino-do-respeito-apk
+          path: reino-do-respeito.apk
+          if-no-files-found: error
+      - name: Publicar APK para download no site
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app
+          name: App Reino do Respeito (Android)
+          body: "Aplicativo Android do Reino do Respeito — Álbum Combate ao Bullying e ao Cyberbullying. Funciona sem internet. Baixe o arquivo reino-do-respeito.apk e instale no celular."
+          files: reino-do-respeito.apk
+          make_latest: true

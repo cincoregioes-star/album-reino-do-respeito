@@ -87,7 +87,7 @@
         // antes de zerar, manda uma cópia do progresso para ficar guardada no painel do professor
         const copia = { data: new Date().toISOString(), itens: {} };
         Object.keys(localStorage).forEach(k => {
-          if(k === 'album_reino_respeito_50_v1' || k === 'rr_pagina_36' || /^cb_(missao_|simulados|atividade|pesquisa|resgate|progresso|concluintes)/.test(k)) copia.itens[k] = localStorage.getItem(k);
+          if(k === 'album_reino_respeito_50_v1' || k === 'rr_pagina_36' || /^rr_(album_game|missao_|simulados|atividade|pesquisa|resgate|progresso|concluintes)/.test(k)) copia.itens[k] = localStorage.getItem(k);
         });
         let feito;
         try{ feito = await rpc('rrp_aluno_reinicio_feito', { p_codigo: codigo(), p_device: device(), p_copia: copia }); }

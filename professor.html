@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<link rel="icon" type="image/svg+xml" href="logo-projeto.svg">
+<link rel="apple-touch-icon" href="logo-projeto-192.png">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Painel do Professor — Reino do Respeito</title>
+<style>
+:root{--bg:#0a0f1f;--bg2:#0f1630;--card:#131b36;--card2:#18224a;--borda:rgba(148,163,255,.18);--txt:#e8ecf8;--txt2:#a3aecb;--pri:#6366f1;--sol:#fb923c;--ok:#22c55e;--alerta:#f59e0b;--erro:#f87171}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,var(--bg),var(--bg2)) fixed;color:var(--txt);font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;font-size:15px}
+a{color:#a5b4fc}
+.wrap{max-width:1180px;margin:auto;padding:22px 18px 60px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.marca{display:flex;align-items:center;gap:12px}.marca img{width:46px;height:46px;border-radius:50%}
+.marca b{display:block;font-size:1.2rem}.marca span{color:var(--txt2);font-size:.85rem}
+.card{background:var(--card);border:1px solid var(--borda);border-radius:18px;padding:18px;margin-bottom:16px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+h1,h2,h3{margin:0 0 10px}h2{font-size:1.2rem}h3{font-size:1.05rem}
+.muted{color:var(--txt2)}.peq{font-size:.85rem}
+input,select{padding:11px 13px;border-radius:11px;border:1px solid var(--borda);background:#0b1228;color:#fff;font:inherit;min-width:0}
+button{border:0;border-radius:11px;padding:10px 14px;font:inherit;font-weight:700;cursor:pointer;color:#fff;background:#24305e}
+button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:default}
+.pri{background:linear-gradient(135deg,#6366f1,#8b5cf6)}.sol{background:linear-gradient(135deg,#fb923c,#f43f5e)}.perigo{background:#7f1d1d}.mini{padding:6px 10px;font-size:.8rem;border-radius:9px}
+.linha{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.login{max-width:420px;margin:60px auto}.login form{display:grid;gap:10px}
+.msg{min-height:1.2em;color:var(--erro);font-weight:600}
+.metricas{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}
+.metricas div{background:var(--card2);border-radius:14px;padding:12px}.metricas b{display:block;font-size:1.6rem}.metricas span{color:var(--txt2);font-size:.8rem}
+.escola{border-left:4px solid var(--sol)}
+.turma{background:#0e1530;border:1px solid var(--borda);border-radius:14px;padding:14px;margin-top:12px}
+.tabela{width:100%;border-collapse:collapse;margin-top:10px;font-size:.92rem}
+.tabela th,.tabela td{padding:8px 7px;border-bottom:1px solid rgba(148,163,255,.12);text-align:left;vertical-align:middle}
+.tabela th{color:var(--txt2);font-weight:600;font-size:.8rem;text-transform:uppercase;letter-spacing:.03em}
+.cod{font-family:ui-monospace,Consolas,monospace;font-weight:800;letter-spacing:.12em;color:#fde68a}
+.barra{display:inline-block;width:90px;height:8px;border-radius:99px;background:#0a0f1f;vertical-align:middle;margin-right:6px;overflow:hidden}.barra i{display:block;height:100%;background:linear-gradient(90deg,#fb923c,#facc15)}
+.pill{display:inline-block;padding:3px 8px;border-radius:99px;font-size:.75rem;font-weight:700}
+.p-ok{background:rgba(34,197,94,.18);color:#86efac}.p-nao{background:rgba(148,163,255,.14);color:var(--txt2)}.p-alerta{background:rgba(245,158,11,.2);color:#fcd34d}
+.nome-local{width:100%;max-width:200px;padding:6px 9px;border-radius:8px;font-size:.88rem}
+.oculto{display:none!important}
+.lnk{background:#24305e;color:#fff;border-radius:9px;padding:8px 12px;text-decoration:none;font-weight:700;font-size:.85rem}
+.lanc{margin-top:12px;background:#111a3a;border:1px dashed rgba(250,204,21,.45);border-radius:14px;padding:14px}
+.lanc label{margin-right:12px}
+.lanc-campo{font-family:ui-monospace,Consolas,monospace;font-size:1.6rem;letter-spacing:.35em;width:100%;max-width:520px;margin:6px 0}
+.tabwrap{overflow-x:auto}
+details>summary{cursor:pointer;font-weight:700;color:#c7d2fe;margin:6px 0}
+.aviso{background:rgba(250,204,21,.08);border:1px dashed rgba(250,204,21,.45);border-radius:12px;padding:10px 12px;color:#fde68a;font-size:.88rem}
+@media(max-width:760px){.metricas{grid-template-columns:1fr 1fr}.tabela .esconde-mob{display:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="marca"><img src="logo-escola.png" alt=""><div><b>Painel do Professor</b><span>Reino do Respeito · Álbum Combate ao Bullying e ao Cyberbullying</span></div></div>
+    <div id="topoUsuario" class="linha oculto"><span id="quem" class="muted"></span><button class="mini" onclick="Painel.carregar()">↻ Atualizar</button><button class="mini" onclick="Painel.abrirSenha()">Trocar senha</button><button class="mini perigo" onclick="Painel.sair()">Sair</button></div>
+  </header>
+
+  <section id="semConfig" class="card oculto"><h2>Painel ainda não ativado</h2><p class="muted">O álbum está funcionando em modo local. Para ativar o painel, preencha o arquivo <code>painel-config.js</code> com os dados do banco (veja o README).</p><p><a href="index.html">Voltar ao álbum</a></p></section>
+
+  <section id="telaLogin" class="card login oculto">
+    <h2>Entrar</h2>
+    <p class="muted peq">Use o usuário e a senha fornecidos pela Secretaria de Educação.</p>
+    <form onsubmit="Painel.entrar(event)">
+      <input id="lUsuario" autocomplete="username" placeholder="Usuário" required>
+      <input id="lSenha" type="password" autocomplete="current-password" placeholder="Senha" required>
+      <button class="pri" type="submit" id="lBtn">Entrar</button>
+      <div id="lMsg" class="msg"></div>
+    </form>
+  </section>
+
+  <section id="telaSenha" class="card login oculto">
+    <h2>Trocar senha</h2>
+    <form onsubmit="Painel.trocarSenha(event)">
+      <input id="sAtual" type="password" autocomplete="current-password" placeholder="Senha atual" required>
+      <input id="sNova" type="password" autocomplete="new-password" placeholder="Nova senha (mín. 8 caracteres)" required minlength="8">
+      <div class="linha"><button class="pri" type="submit">Salvar</button><button type="button" onclick="Painel.mostrar('painel')">Cancelar</button></div>
+      <div id="sMsg" class="msg"></div>
+    </form>
+  </section>
+
+  <main id="telaPainel" class="oculto">
+    <section id="areaPedidos" class="card oculto" style="border-color:#f59e0b"></section>
+    <section class="card">
+      <div class="linha" style="justify-content:space-between"><h2 id="tituloVisao">Visão geral</h2><div class="linha"><span class="muted peq" id="atualizadoEm"></span><button class="mini" onclick="Painel.exportarTudo()">⬇ Exportar tudo</button><a class="mini" href="projetor.html" style="background:#24305e;color:#fff;border-radius:9px;padding:6px 10px;text-decoration:none;font-weight:700;font-size:.8rem">📽 Modo Projetor</a></div></div>
+      <div class="metricas" id="metricasGerais"></div>
+      <div id="resumoEscolas"></div>
+      <p class="aviso">🔒 Nenhum nome de aluno é guardado no servidor. A coluna "Nome" fica salva só neste navegador, para você se organizar. Os alunos são identificados pelo código do cartão.</p>
+    </section>
+    <section class="card">
+      <h2>📋 Pesquisas em papel (antes e depois)</h2>
+      <p class="muted peq">Anônimas, só para marcar X. A inicial é aplicada no 1º encontro e a final no 3º. Depois, lance as folhas em cada turma, no botão “📝 Lançar pesquisas”.</p>
+      <div class="linha">
+        <a class="mini lnk" href="pesquisas/pesquisas-inicial-e-final.pdf" target="_blank">🖨 Pesquisas inicial e final (PDF)</a>
+        <a class="mini lnk" href="pesquisas/etiquetas-envelope.pdf" target="_blank">✉ Etiquetas de envelope</a>
+        <a class="mini lnk" href="pesquisas/lista-conferencia-turma.pdf" target="_blank">📄 Lista de conferência da turma</a>
+      </div>
+      <details><summary>📊 Resultado geral das pesquisas</summary><div id="resultadoGeral"></div></details>
+    </section>
+    <section id="areaSecretaria" class="card oculto">
+      <h2>Cadastrar escola</h2>
+      <div class="linha"><input id="novaEscola" placeholder="Nome da escola" style="flex:1;min-width:220px"><button class="pri" onclick="Painel.criarEscola()">Cadastrar</button></div>
+      <div id="msgEscola" class="msg"></div>
+    </section>
+    <div id="escolas"></div>
+  </main>
+</div>
+<script src="qrcode-lib.js"></script>
+<script src="painel-config.js?v=22"></script>
+<script src="painel-app.js?v=27"></script>
+</body>
+</html>

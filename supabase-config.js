@@ -78,7 +78,7 @@ window.SUPABASE_CONFIG = {
     instalarBase();
     carregarScript('simulados-v13.js','dxSimuladosV13');
     carregarScript('jornada-cb.js','cbJornada');
-    carregarScript('painel-cb.js?v=26','cbPainelAluno');
+    carregarScript('painel-cb.js?v=27','cbPainelAluno');
     carregarScript('ux-mobile-fix-v20.js','dxUxV20Js');
     carregarScript('student-ui-v22.js','dxStudentV23Js');
   });

@@ -43,14 +43,16 @@
     <nav id="cbMenu" class="cb-menu" aria-label="Mais opções">
       <button onclick="abrirTela('projeto')">Sobre o projeto</button>
       <button onclick="cbAbrirCriador()">👨‍🏫 Criador do projeto</button>
-            <button id="cbProjetor">📽 Modo Projetor</button>
+      <button id="cbAreaProf">👩‍🏫 Área do professor</button>
+      <button id="cbProjetor">📽 Modo Projetor</button>
       <button id="btnSomAlbum" onclick="alternarSom()">🎵 Música e efeitos: OFF</button>
       <label class="cb-volume">🔊 Volume <input id="cbVolume" type="range" min="0" max="1" step="0.05" aria-label="Volume"></label>
-      <button class="cb-perigo" onclick="confirmarReinicio()">🔒 Reiniciar o álbum</button>
+      <button class="cb-perigo" onclick="confirmarReinicio()">🔒 Pedir ao professor para reiniciar</button>
     </nav>
   </header>
   <script>
-    document.getElementById('cbProjetor').addEventListener('click',function(){location.href='projetor.html'});
+  document.getElementById('cbAreaProf').addEventListener('click',function(){location.href='prof'+'essor.html'});
+  document.getElementById('cbProjetor').addEventListener('click',function(){location.href='projetor.html'});
   (function(){var r=document.getElementById('cbVolume');var v=parseFloat(localStorage.getItem('rr_volume'));r.value=isNaN(v)?0.5:v;r.addEventListener('input',function(){if(window.definirVolume)definirVolume(parseFloat(r.value));});r.addEventListener('change',function(){if(window.somResposta)somResposta(true);});})();
   function cbAlternarMenu(forcar){
     const m=document.getElementById('cbMenu'), b=document.getElementById('cbMaisBtn');
@@ -87,7 +89,8 @@
         <button onclick="abrirTela('simulados')"><span>📝</span><b>Simulados</b><small>10 acertos = 1 pacote</small></button>
         <button onclick="window.location.href='game/index.html'"><span>🎮</span><b>Game</b><small>50 fases, 1 figurinha em cada</small></button>
         <button onclick="document.getElementById('dx13Missoes')?.click()"><span>🎯</span><b>Missões</b><small>Desafios extras</small></button>
-                <button id="cbTilePesquisa" onclick="document.getElementById('dx13Pesquisa1')?.click()"><span>📊</span><b>Pesquisa 1</b><small>Diagnóstico inicial</small></button>
+        <button id="cbTileApp" onclick="window.cbAbrirBaixarApp&&window.cbAbrirBaixarApp()"><span>📲</span><b>Baixar o app</b><small>Use sem internet</small></button>
+        <button id="cbTilePesquisa" onclick="document.getElementById('dx13Pesquisa1')?.click()"><span>📊</span><b>Pesquisa 1</b><small>Diagnóstico inicial</small></button>
       </div>
       <p class="creditos cb-creditos-rodape">Escola Municipal Horizonte Azul (escola fictícia) • Idealização e desenvolvimento: Prof. Carlos André Tavares de Lima</p>
     </section>

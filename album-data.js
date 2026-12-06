@@ -12,7 +12,7 @@ window.ALBUM_INFO = {
   autorEmail: "cincoregioes@gmail.com",
   totalFigurinhas: 50,
   // Link do app Android (gerado automaticamente pelo GitHub a cada atualização)
-  apkUrl: ""
+  apkUrl: "https://github.com/cincoregioes-star/album-reino-do-respeito/releases/latest/download/reino-do-respeito.apk"
 };
 var FIGURINHAS = [
  {
