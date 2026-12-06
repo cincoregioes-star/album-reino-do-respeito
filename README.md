@@ -35,3 +35,8 @@ Endereço: `https://cincoregioes-star.github.io/album-reino-do-respeito/`
 - **Reinício só com o professor**: o aluno pede pelo menu; o professor autoriza no painel; antes de zerar, uma cópia do progresso fica no histórico do painel.
 - **Banco (Supabase)**: tabelas e funções próprias com prefixo `rrp_`, no mesmo projeto do painel original (`supabase/REINO_PAINEL.sql`).
 - **App Android**: gerado pelo GitHub Actions a cada atualização (`.github/workflows/build-apk.yml`) e publicado em Releases como `reino-do-respeito.apk`. O botão "📲 Baixar o app" do álbum aponta para ele.
+
+## 🛡️ Pedir ajuda (relato anônimo)
+- No álbum: tile "🛡️ Pedir ajuda" e menu ☰ Mais. O aluno marca opções prontas (o que aconteceu, tipo, onde) e, se quiser, escreve.
+- O relato é guardado só com a **turma**; o nome e o código do aluno não ficam no relato. Limite de 5 relatos por dia por aluno. Sem internet, fica guardado e é enviado depois.
+- No Painel do Professor: seção "🛡️ Relatos anônimos dos alunos", com Novo → Em acompanhamento → Concluído e campo de encaminhamento.

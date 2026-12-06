@@ -43,6 +43,7 @@
     <nav id="cbMenu" class="cb-menu" aria-label="Mais opções">
       <button onclick="abrirTela('projeto')">Sobre o projeto</button>
       <button onclick="cbAbrirCriador()">👨‍🏫 Criador do projeto</button>
+      <button onclick="window.rrAbrirAjuda&&rrAbrirAjuda()">🛡️ Pedir ajuda (anônimo)</button>
       <button id="cbAreaProf">👩‍🏫 Área do professor</button>
       <button id="cbProjetor">📽 Modo Projetor</button>
       <button id="btnSomAlbum" onclick="alternarSom()">🎵 Música e efeitos: OFF</button>
@@ -89,6 +90,7 @@
         <button onclick="abrirTela('simulados')"><span>📝</span><b>Simulados</b><small>10 acertos = 1 pacote</small></button>
         <button onclick="window.location.href='game/index.html'"><span>🎮</span><b>Game</b><small>50 fases, 1 figurinha em cada</small></button>
         <button onclick="document.getElementById('dx13Missoes')?.click()"><span>🎯</span><b>Missões</b><small>Desafios extras</small></button>
+        <button id="cbTileAjuda" onclick="window.rrAbrirAjuda&&rrAbrirAjuda()"><span>🛡️</span><b>Pedir ajuda</b><small>Anônimo, só o professor lê</small></button>
         <button id="cbTileApp" onclick="window.cbAbrirBaixarApp&&window.cbAbrirBaixarApp()"><span>📲</span><b>Baixar o app</b><small>Use sem internet</small></button>
         <button id="cbTilePesquisa" onclick="document.getElementById('dx13Pesquisa1')?.click()"><span>📊</span><b>Pesquisa 1</b><small>Diagnóstico inicial</small></button>
       </div>
@@ -143,5 +145,6 @@ const SUPABASE_ANON_KEY = (window.SUPABASE_CONFIG && window.SUPABASE_CONFIG.anon
 <script src="supabase-config.js"></script>
 <script src="script.js"></script>
 <script src="nav-cb.js?v=1"></script>
+<script src="relato-rr.js?v=1"></script>
 </body>
 </html>
