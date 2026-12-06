@@ -1581,13 +1581,12 @@ function montarFundo() {
   const g = x.createLinearGradient(0, -PAD, 0, Hh + PAD); g.addColorStop(0, '#fff6b8'); g.addColorStop(.12, '#ffd23f'); g.addColorStop(.5, '#e8a210'); g.addColorStop(.88, '#ffcf3f'); g.addColorStop(1, '#a86b00');
   camada(PAD * .8, g, 12);
   camada(PAD * .42, '#7a4a00', 9);
-  camada(PAD * .3, '#1c2c66', 8);
+  // tabuleiro contínuo, sem linhas entre as casas (como no Cookie Jam): só um xadrez suave
+  camada(PAD * .3, '#e4ecfd', 8);
   for (const k of on) {
     const x0 = k.c * cel, y0 = k.r * cel, par = (k.r + k.c) % 2;
-    const tg = x.createLinearGradient(0, y0, 0, y0 + cel);
-    tg.addColorStop(0, par ? '#e9f0ff' : '#dde7fd'); tg.addColorStop(1, par ? '#c8d6f4' : '#bccbee');
-    x.fillStyle = tg; x.beginPath(); x.roundRect(x0 + 1.2, y0 + 1.2, cel - 2.4, cel - 2.4, cel * .12); x.fill();
-    x.fillStyle = 'rgba(255,255,255,.55)'; x.fillRect(x0 + cel * .14, y0 + 2.2, cel * .72, 1.6);
+    x.fillStyle = par ? '#eef3ff' : '#dde7fc';
+    x.fillRect(Math.floor(x0) - .5, Math.floor(y0) - .5, Math.ceil(cel) + 1, Math.ceil(cel) + 1);
   }
   fundoTab = c;
 }
@@ -1928,7 +1927,7 @@ function desenhar(t) {
   }
   for (const row of G.cells) for (const c of row) if (c.block && c.block.t !== 'fogo' && !/^(gigante|trollM|trollP)$/.test(c.block.t)) {
     const k = c.block.t === 'caixa' ? 'caixa' + Math.min(2, c.block.hp) : c.block.t === 'gelo' ? 'gelo' + Math.min(3, c.block.hp) : 'celular' + Math.min(2, c.block.hp);
-    if (SP[k]) x.drawImage(SP[k], c.c * cel - cel * .02, c.r * cel - cel * .02, cel * 1.04, cel * 1.04);
+    if (SP[k]) x.drawImage(SP[k], c.c * cel - cel * .06, c.r * cel - cel * .06, cel * 1.12, cel * 1.12); // blocos encostados, sem vão entre eles
     if (c.block.troll) { x.save(); x.globalAlpha = .38; x.fillStyle = '#6b2fd6'; x.beginPath(); x.roundRect(c.c * cel + 3, c.r * cel + 3, cel - 6, cel - 6, 8); x.fill(); x.restore(); }
   }
   // peças
