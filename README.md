@@ -41,3 +41,10 @@ Endereço: `https://cincoregioes-star.github.io/album-reino-do-respeito/`
 - O relato chega ao Painel do Professor com o **nº e o código do cartão** do aluno, confirmados pelo celular vinculado ao código: um aluno não consegue relatar em nome de outro. Colegas não veem nada. Limite de 5 relatos por dia. Sem internet, fica guardado e é enviado depois.
 - No painel: "🔔 Alertas de bullying e discriminação", com sino que pisca para relato novo, situação Novo → Em acompanhamento → Concluído e campo de encaminhamento.
 - **Só as pesquisas inicial e final são anônimas.**
+
+## 📊 Dashboard de acompanhamento (Painel do Professor)
+- Filtro por rede, escola ou turma; botão para imprimir.
+- Indicadores: códigos ativados, média de figurinhas, uso na semana, % de acerto, álbuns completos e alertas abertos.
+- **Tomada de decisão:** sugestões automáticas por prioridade (alertas pendentes, turmas com pouca ativação, alunos parados, perguntas e temas com muito erro, sinais da pesquisa inicial, avanço medido na final).
+- Gráficos: perguntas mais erradas (barras horizontais), situação dos alunos (pizza), acerto por tema, turmas (barras verticais), pesquisa inicial × final, alertas por tipo e uso do álbum.
+- Os acertos e erros por pergunta (simulados, Desafio Final, Missão Resgate e game) são somados por turma; não há resposta por aluno no servidor.

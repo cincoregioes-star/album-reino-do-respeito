@@ -788,6 +788,7 @@ img{-webkit-user-drag:none;user-select:none}
 <script src="fases.js"></script>
 <script src="core.js"></script>
 <script src="perguntas.js"></script>
+<script src="../respostas-rr.js?v=1"></script>
 <script>
 {
 /* ================= CONFIGURAÇÃO ================= */
@@ -2166,6 +2167,7 @@ function pergunta(L, primeira, tent) {
       if (a[0] === 'r' && !$('mCard').dataset.resp) {
         $('mCard').dataset.resp = '1';
         const i = +a.slice(1), ok = i === q[2];
+        if (window.rrRegistrarResposta) rrRegistrarResposta(q[0], ok);
         $('mCard').querySelectorAll('.opcoes button').forEach(x => { const j = +x.dataset.a.slice(1); if (j === q[2]) x.classList.add('certa'); else if (j === i) x.classList.add('errada'); x.disabled = true; });
         if (ok) {
           som('acerto'); const nova = darFigurinha(fig); const F = figInfo(fig);

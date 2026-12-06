@@ -471,6 +471,7 @@ function renderPerguntasSimuladoTema(){
 function marcarRespostaSimuladoTema(i,j){
   if(respostasSimuladoAtual[i] !== undefined) return; // resposta fica travada depois de marcada
   respostasSimuladoAtual[i]=j;
+  if(window.rrRegistrarResposta) rrRegistrarResposta(simuladoAtual.perguntas[i][0], simuladoAtual.perguntas[i][2] === j);
   somResposta(simuladoAtual.perguntas[i][2] === j);
   renderPerguntasSimuladoTema();
 }
@@ -549,6 +550,7 @@ function iniciarDesafio(){
     modal(`<h2>Desafio Final</h2><p><b>${pos+1}/10.</b> ${q[0]}</p>${q[1].map((op,idx)=>`<button class="opcao" onclick="responderDesafio(${idx})">${"ABCD"[idx]}) ${op}</button>`).join("")}`);
   }
   window.responderDesafio=(idx)=>{
+    if(window.rrRegistrarResposta) rrRegistrarResposta(perguntas[pos][0], idx===perguntas[pos][2]);
     if(idx===perguntas[pos][2]) acertos++;
     pos++;
     if(pos<perguntas.length) tela();

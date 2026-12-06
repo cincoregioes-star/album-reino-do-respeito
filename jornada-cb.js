@@ -242,7 +242,7 @@
     const qs=(window.CB_RESGATE||[]).map(q=>[q[0],[...q[1]],q[2]]);
     let pos=0,ac=0;
     function tela(){const q=qs[pos];modal(`<div class="dx13-card"><h2>Missão Resgate</h2><p><b>${pos+1}/5.</b> ${q[0]}</p>${q[1].map((o,j)=>`<button class="opcao" onclick="window.dx13RespResgate(${j})">${'ABCD'[j]}) ${o}</button>`).join('')}</div>`)}
-    window.dx13RespResgate=function(j){if(j===qs[pos][2])ac++;pos++;if(pos<qs.length)tela();else finalizar()};
+    window.dx13RespResgate=function(j){if(window.rrRegistrarResposta)rrRegistrarResposta(qs[pos][0],j===qs[pos][2]);if(j===qs[pos][2])ac++;pos++;if(pos<qs.length)tela();else finalizar()};
     function finalizar(){
       if(ac<4){modal(`<div class="dx13-card"><h2>Tente novamente</h2><p>Você acertou ${ac}/5. Para receber o resgate, acerte pelo menos 4.</p><button class="btn" onclick="fecharModal()">Fechar</button></div>`);return}
       const qtd=Math.min(5,50-coladas()); const nums=[];

@@ -86,6 +86,7 @@ const Painel = (function(){
       dados = await rpc('rrp_painel', { p_token: sessao.token });
       try{ pesquisas = indexarPesquisas(await rpc('rrp_pesquisas_resumo', { p_token: sessao.token })); }catch(e){ pesquisas = {}; }
       try{ historico = await rpc('rrp_historico_reinicios', { p_token: sessao.token }); if(!Array.isArray(historico)) historico = []; }catch(e){ historico = []; }
+      try{ respostas = await rpc('rrp_respostas_resumo', { p_token: sessao.token }); if(!Array.isArray(respostas)) respostas = []; }catch(e){ respostas = []; }
       try{ relatos = await rpc('rrp_relatos', { p_token: sessao.token }); relatosOk = Array.isArray(relatos); if(!relatosOk) relatos = []; }catch(e){ relatos = []; relatosOk = false; }
       try{ pedidos = await rpc('rrp_pedidos_reinicio', { p_token: sessao.token }); pedidosOk = Array.isArray(pedidos); if(!pedidosOk) pedidos = []; }catch(e){ pedidos = []; pedidosOk = false; }
       $('quem').textContent = `${dados.nome} · ${dados.perfil === 'secretaria' ? 'Secretaria (todas as escolas)' : 'Escola'}`;
@@ -95,7 +96,8 @@ const Painel = (function(){
 
 
   // ---------- relatos anônimos dos alunos (Pedir ajuda) ----------
-  let relatos = [], relatosOk = true;
+  let relatos = [], relatosOk = true, respostas = [];
+  function renderDash(){ try{ if(window.PainelDash) PainelDash.render({ dados, respostas, relatos, somarPesquisas, PERGUNTAS }); }catch(e){ console.warn('dashboard', e); } }
   const R_CTX = { comigo: 'Aconteceu comigo', vi: 'Eu presenciei', contaram: 'Um colega me contou' };
   const R_TIPO = { verbal: 'Verbal', fisico: 'Físico', social: 'Social', cyberbullying: 'Cyberbullying', racista: 'Racista', capacitista: 'Capacitista', aparencia: 'Aparência/corpo', outro: 'Outro' };
   const R_ONDE = { sala: 'sala de aula', patio: 'pátio/intervalo', internet: 'internet/celular', caminho: 'caminho da escola', outro: 'outro lugar' };
@@ -219,6 +221,7 @@ const Painel = (function(){
   function render(){
     renderRelatos();
     renderPedidos();
+    renderDash();
     const sec = dados.perfil === 'secretaria';
     $('areaSecretaria').classList.toggle('oculto', !sec);
     const todos = dados.escolas.flatMap(e => e.turmas.flatMap(t => t.alunos));
