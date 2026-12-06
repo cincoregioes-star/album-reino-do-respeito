@@ -42,15 +42,24 @@
 
   /* posição dos três terrenos de cada ilha (centro do terreno, em % da imagem) */
   const LOTES = [
-    [[36, 45], [52, 35], [64, 52]],
-    [[41, 37], [58, 32], [61, 61]],
-    [[60, 40], [68, 54], [52, 62]],
-    [[57, 30], [41, 47], [57, 60]],
-    [[40, 37], [54, 31], [63, 45]],
-    [[37, 34], [55, 29], [66, 44]],
-    [[43, 34], [58, 30], [59, 46]],
-    [[41, 38], [66, 44], [52, 57]]
+    [[37, 44], [45, 39], [53, 31]],
+    [[39, 39], [58, 35], [57, 59]],
+    [[60, 37], [66, 48], [56, 59]],
+    [[56, 26], [37, 44], [56, 56]],
+    [[40, 37], [55, 28], [63, 43]],
+    [[36, 34], [53, 26], [66, 40]],
+    [[46, 34], [60, 29], [60, 45]],
+    [[45, 36], [67, 45], [55, 58]]
   ];
+  /* parte visível de cada imagem de prédio (x0, y0, x1, y1 em fração), para assentar o prédio pronto no mesmo terreno da obra */
+  const BBOX = {"1-biblioteca": [0.055, 0.036, 0.948, 0.964], "1-mural": [0.036, 0.146, 0.964, 0.852], "1-patio": [0.036, 0.133, 0.964, 0.867], "2-centro-comunitario": [0.036, 0.07, 0.964, 0.93], "2-ponto-onibus": [0.036, 0.161, 0.964, 0.836], "2-praca": [0.036, 0.148, 0.964, 0.852], "3-arquibancada": [0.036, 0.036, 0.961, 0.964], "3-quadra": [0.036, 0.115, 0.964, 0.885], "3-vestiario": [0.036, 0.049, 0.964, 0.951], "4-central-ajuda": [0.073, 0.036, 0.927, 0.964], "4-praca-wifi": [0.036, 0.151, 0.964, 0.846], "4-torre-sinal": [0.141, 0.036, 0.859, 0.964], "5-arena-gamer": [0.036, 0.154, 0.964, 0.844], "5-laboratorio": [0.036, 0.12, 0.964, 0.88], "5-torre-privacidade": [0.242, 0.036, 0.758, 0.964], "6-jardim": [0.036, 0.091, 0.964, 0.906], "6-ponte": [0.036, 0.167, 0.964, 0.833], "6-sala-escuta": [0.044, 0.036, 0.956, 0.964], "7-casa-familia": [0.036, 0.117, 0.964, 0.883], "7-coordenacao": [0.036, 0.104, 0.964, 0.896], "7-farol": [0.18, 0.036, 0.82, 0.964], "8-anfiteatro": [0.036, 0.146, 0.964, 0.854], "8-arvore-paz": [0.073, 0.036, 0.924, 0.964], "8-castelo": [0.115, 0.036, 0.885, 0.964], "construcao": [0.036, 0.148, 0.964, 0.852]};
+  const W_OBRA = 17, AR = 1280 / 714;
+  function posLote(p, nome) { // devolve {l, t, w} em % para a imagem 'nome' assentada no terreno p
+    const c = BBOX.construcao, b = BBOX[nome] || c;
+    const w = W_OBRA * Math.max(1, Math.min(1.3, (c[2] - c[0]) / (b[2] - b[0])));
+    const base = p[1] - W_OBRA * AR * .5 + c[3] * W_OBRA * AR;   // chão da obra
+    return { l: p[0] - (b[0] + b[2]) / 2 * w, t: base - b[3] * w * AR, w };
+  }
   /* ilha com os prédios: construídos aparecem prontos; os outros mostram a obra */
   /* lugares de grama livre para os enfeites (estátua, fonte...) em cada ilha, em % da imagem */
   const ENFEITES = [
@@ -61,9 +70,8 @@
   function ilha(i, I, built, h, comCeu) {
     const pecas = [];
     LOTES[i].forEach((p, k) => {
-      const ok = built && built[k];
-      const w = ok ? 18.5 : 17;
-      pecas.push(`<img class="lote ${ok ? 'pronto' : 'obra'}" src="${img(caminho(ok ? I.cons[k][1] : 'construcao'))}" alt="${I.cons[k][0]}${ok ? '' : ' (em obra)'}" style="left:${p[0] - w / 2}%;top:${p[1] - w * 1.793 * .5}%;width:${w}%;z-index:${Math.round(p[1])}" draggable="false">`);
+      const ok = built && built[k], nome = ok ? I.cons[k][1] : 'construcao', q = posLote(p, nome);
+      pecas.push(`<img class="lote ${ok ? 'pronto' : 'obra'}" data-k="${k}" src="${img(caminho(nome))}" alt="${I.cons[k][0]}${ok ? '' : ' (em obra)'}" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;z-index:${Math.round(p[1])}" draggable="false">`);
     });
     let e = 0;
     I.cons.forEach((c, k) => {
@@ -76,5 +84,5 @@
   }
   const predio = (c, w) => `<img class="miniImg" src="${img(caminho(c))}" alt="" style="width:${px(w || 44)};height:${px(w || 44)}" draggable="false">`;
 
-  root.RRArte = Object.assign({}, A, { URL_IC: URL, makeSprites, TROLL, HEROI, IC, ilha, predio, IMG: img });
+  root.RRArte = Object.assign({}, A, { URL_IC: URL, makeSprites, TROLL, HEROI, IC, ilha, predio, IMG: img, LOTES, posLote });
 })(window);

@@ -769,6 +769,14 @@ img{-webkit-user-drag:none;user-select:none}
   #cena .ilhaImg{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)!important;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)!important}
   #cena .fundoBlur{display:block!important}
 }
+
+.obraFx{transform:none!important;display:block!important}
+.obraFx .oEt{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.obraInfo{position:absolute;left:50%;bottom:170px;transform:translateX(-50%);z-index:6;display:flex;flex-direction:column;align-items:center;gap:6px;background:rgba(16,41,92,.78);border:3px solid #ffd23f;border-radius:18px;padding:8px 18px 10px;pointer-events:none}
+.obraInfo .oNome{font-family:"Lilita One";font-size:22px;color:#fff;text-shadow:0 2px 0 #0c2a66;white-space:nowrap}
+.obraInfo .oBarra{width:220px;height:16px;border-radius:9px;background:rgba(0,0,0,.45);border:2px solid #ffd23f;overflow:hidden}
+.obraInfo .oBarra i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8bf06a,#2fa51e);transition:width .4s}
+.obraInfo.sai{opacity:0;transition:opacity .6s}
 </style>
 <div id="modal"><div class="card" id="mCard"></div></div>
 <div id="historia" role="dialog" aria-label="História"><button class="pulo" id="hPular">Pular</button><button class="pulo hAlbum" id="hAlbum" style="display:none">📖 Álbum</button><div class="quadro" id="hQuadro"></div><div class="texto"><div class="pontos" id="hPontos"></div><p id="hTexto"></p><button class="btn" id="hBtn" style="width:min(300px,90%)">Continuar</button></div></div>
@@ -1102,21 +1110,23 @@ function animarObra(i, k, fim) {
   obraRodando = true;
   const c = ILHAS[i].cons[k], cena = $('cena'), im = cena.querySelector('.ilhaImg');
   const fechar = !$('sReino').classList.contains('semTarefas'); $('sReino').classList.add('semTarefas', 'obrando');
-  // onde fica a obra
-  const alvo = [...cena.querySelectorAll('.lote.obra')].find(e => (e.alt || '').startsWith(c[0]));
-  const rc = cena.getBoundingClientRect(), ri = (alvo || im).getBoundingClientRect();
-  const cx = ri.left + ri.width / 2 - rc.left, cy = ri.top + ri.height * (alvo ? .62 : .5) - rc.top;
-  // aproxima a câmera
-  const ir = im.getBoundingClientRect(), ox = (cx + rc.left - ir.left) / ir.width * 100, oy = (cy + rc.top - ir.top) / ir.height * 100;
-  im.style.transition = 'transform .7s ease'; im.style.transformOrigin = `${ox}% ${oy}%`;
+  // a obra acontece no próprio terreno da tarefa (prédios); enfeites e ponte usam o centro da ilha
+  const alvo = im.querySelector(`.lote[data-k="${k}"]`);
+  const p = alvo ? RRArte.LOTES[i][k] : [50, 45];
+  const q = RRArte.posLote(p, 'construcao');
+  // aproxima a câmera desse terreno
+  im.style.transition = 'transform .7s ease'; im.style.transformOrigin = `${p[0]}% ${p[1]}%`;
   im.style.transform = `translate(calc(-50% + var(--pan,0px)),-50%) scale(1.45)`;
   if (alvo) alvo.style.visibility = 'hidden';
-  const tam = alvo ? Math.min(ri.width * 1.45, rc.width * .6) : Math.min(rc.width * .42, 300);
   const fx = document.createElement('div'); fx.className = 'obraFx';
-  fx.style.cssText = `left:${cx}px;top:${alvo ? cy - tam * .12 : cy}px;width:${tam}px;height:${tam}px`;
-  fx.innerHTML = `<img class="oEt" src="${IMG('predios/construcao')}" alt=""><div class="oBarra"><i></i></div><b class="oNome">${c[0]}</b>`;
-  cena.appendChild(fx);
-  const et = fx.querySelector('.oEt'), barra = fx.querySelector('.oBarra i');
+  fx.style.cssText = `left:${q.l}%;top:${q.t}%;width:${q.w}%;aspect-ratio:1;z-index:${Math.round(p[1]) + 1}`;
+  fx.innerHTML = `<img class="oEt" src="${IMG('predios/construcao')}" alt="">`;
+  im.appendChild(fx);
+  const info = document.createElement('div'); info.className = 'obraInfo';
+  info.innerHTML = `<b class="oNome">${c[0]}</b><div class="oBarra"><i></i></div>`;
+  cena.appendChild(info);
+  const tam = 1;
+  const et = fx.querySelector('.oEt'), barra = info.querySelector('.oBarra i');
   let n = 0; const total = 8; et.src = IMG(OBRA_ETAPAS[0]);
   const passo = () => {
     n++; barra.style.width = (n / total * 100) + '%';
@@ -1133,13 +1143,14 @@ function animarObra(i, k, fim) {
     som('construir'); setTimeout(() => som('estrela'), 250);
     fx.classList.add('flash');
     et.src = IMG(c[3] === 'ponte' ? 'decor/ponte' : c[1].startsWith('decor/') ? c[1] : 'predios/' + c[1]);
+    if (alvo) { const q2 = RRArte.posLote(p, c[1]); fx.style.left = q2.l + '%'; fx.style.top = q2.t + '%'; fx.style.width = q2.w + '%'; }
     et.classList.remove('bate'); et.classList.add('surge');
-    fx.querySelector('.oNome').textContent = c[0] + ' pronto!';
-    for (let p = 0; p < 14; p++) { const d = document.createElement('span'); d.className = 'brilho'; const a = p / 14 * 6.28; d.style.setProperty('--dx', Math.cos(a) * tam * .6 + 'px'); d.style.setProperty('--dy', Math.sin(a) * tam * .6 + 'px'); fx.appendChild(d); }
+    info.querySelector('.oNome').textContent = c[0] + ' pronto!';
+    for (let p = 0; p < 14; p++) { const d = document.createElement('span'); d.className = 'brilho'; const a = p / 14 * 6.28, r0 = fx.offsetWidth * .7; d.style.setProperty('--dx', Math.cos(a) * r0 + 'px'); d.style.setProperty('--dy', Math.sin(a) * r0 + 'px'); fx.appendChild(d); }
     setTimeout(() => {
-      fx.classList.add('sai'); im.style.transform = ''; 
+      fx.classList.add('sai'); info.classList.add('sai'); im.style.transform = ''; 
       setTimeout(() => {
-        fx.remove(); im.style.transition = ''; $('sReino').classList.remove('obrando');
+        fx.remove(); info.remove(); im.style.transition = ''; im.style.transformOrigin = ''; $('sReino').classList.remove('obrando');
         if (!fechar) $('sReino').classList.remove('semTarefas');
         obraRodando = false; renderReino(); fim && fim();
       }, 650);
