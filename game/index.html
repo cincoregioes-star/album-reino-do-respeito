@@ -872,7 +872,7 @@ musica.addEventListener('error', () => { if (musicaReserva && musicaAtual !== mu
 function musicaDaFase(L) {
   const i = ilhaDe(L), k = L - INICIO[i];
   if (FASES[L].troll) return ['musica-troll', 'musica-troll'];
-  if (FASES[L].torres || FASES[L].goals.some(g => g.t === 'gigante')) { const ms = ['musica-suspense-1', 'musica-suspense-2', 'musica-suspense-3']; return [ms[L % 3], 'musica-troll']; }
+  if (FASES[L].torres || FASES[L].goals.some(g => g.t === 'gigante')) { return ['musica-suspense-1', 'musica-troll']; }
   const propria = 'musica-ilha-' + (i + 1);
   if (k % 3 === 0) return [propria, propria];
   return ['musica-extra-' + (((L * 2 + (k % 3 === 2 ? 7 : 0)) % 15) + 1), propria];
@@ -1095,8 +1095,9 @@ $('tarefas').onclick = e => {
 };
 /* ===== obra animada na ilha: andaimes, poeira, sons de ferramentas, e o prédio surgindo ===== */
 let obraRodando = false;
-const OBRA_ETAPAS = ['obra/obra-1', 'obra/obra-2', 'obra/obra-3', 'obra/obra-4']; // imagens opcionais do Flow (se não existirem, usa o andaime)
-const SONS_OBRA = ['martelada', 'serrote', 'martelada', 'furadeira', 'martelada'];
+const OBRA_ETAPAS = ['obra/obra-1', 'obra/obra-2', 'obra/obra-3', 'obra/obra-4', 'obra/obra-5', 'obra/obra-6', 'obra/obra-7', 'obra/obra-8']; // imagens opcionais do Flow (se não existirem, usa o andaime)
+const SONS_OBRA = ['martelada', 'serrote', 'martelada', 'furadeira', 'martelada', 'serrote', 'furadeira', 'martelada'];
+OBRA_ETAPAS.forEach(n => { const im = new Image(); im.src = IMG(n); });
 function animarObra(i, k, fim) {
   obraRodando = true;
   const c = ILHAS[i].cons[k], cena = $('cena'), im = cena.querySelector('.ilhaImg');
@@ -1116,16 +1117,16 @@ function animarObra(i, k, fim) {
   fx.innerHTML = `<img class="oEt" src="${IMG('predios/construcao')}" alt=""><div class="oBarra"><i></i></div><b class="oNome">${c[0]}</b>`;
   cena.appendChild(fx);
   const et = fx.querySelector('.oEt'), barra = fx.querySelector('.oBarra i');
-  let n = 0; const total = 6;
+  let n = 0; const total = 8; et.src = IMG(OBRA_ETAPAS[0]);
   const passo = () => {
     n++; barra.style.width = (n / total * 100) + '%';
     som(SONS_OBRA[n % SONS_OBRA.length]);
     // troca a imagem da etapa (se a imagem do Flow existir), senão balança o andaime
-    const src = IMG(OBRA_ETAPAS[Math.min(OBRA_ETAPAS.length - 1, Math.floor((n - 1) / total * OBRA_ETAPAS.length))]);
+    const src = IMG(OBRA_ETAPAS[Math.min(OBRA_ETAPAS.length - 1, n - 1)]);
     const teste = new Image(); teste.onload = () => { et.src = src; }; teste.src = src;
     et.classList.remove('bate'); void et.offsetWidth; et.classList.add('bate');
     for (let p = 0; p < 4; p++) { const d = document.createElement('span'); d.className = 'poeira'; d.style.left = (20 + Math.random() * 60) + '%'; d.style.setProperty('--dx', (Math.random() * 80 - 40) + 'px'); fx.appendChild(d); setTimeout(() => d.remove(), 900); }
-    if (n < total) setTimeout(passo, 430);
+    if (n < total) setTimeout(passo, 520);
     else setTimeout(pronto, 450);
   };
   const pronto = () => {
