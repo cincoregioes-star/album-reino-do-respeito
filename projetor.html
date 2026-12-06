@@ -5,7 +5,7 @@
 <link rel="icon" type="image/svg+xml" href="logo-projeto.svg">
 <link rel="apple-touch-icon" href="logo-projeto-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Modo Projetor — Combate ao Bullying</title>
+<title>Modo Projetor — Reino do Respeito</title>
 <style>
 :root{--bg:#070b1a;--card:#111a3a;--borda:rgba(148,163,255,.22);--txt:#eef1fb;--txt2:#aab4d4;--ok:#22c55e;--erro:#ef4444}
 *{box-sizing:border-box}
@@ -49,7 +49,7 @@ main{flex:1;display:flex;flex-direction:column;padding:1vh 3vw 3vh;min-height:0}
 </head>
 <body>
 <header>
-  <div class="marca"><img src="logo-escola.png" alt="">Combate ao Bullying · Modo Projetor</div>
+  <div class="marca"><img src="logo-escola.png" alt="">Reino do Respeito · Modo Projetor</div>
   <nav><button onclick="P.inicio()">Início</button><button onclick="P.telaFigurinhas(1)">Figurinhas</button><button onclick="P.tela()">⛶ Tela cheia</button><button onclick="location.href='index.html'">Sair</button></nav>
 </header>
 <main id="m"></main>
@@ -66,7 +66,7 @@ const P=(function(){
     sim=null;
     m.innerHTML=`<div class="inicio"><div><h1>Vamos aprender juntos?</h1><p>Escolha um simulado para a turma responder junta, ou mostre as figurinhas do álbum.</p>
       <div class="escolha">${SIM.map((s,k)=>`<button onclick="P.comecar(${k})">Simulado ${k+1}<small>${esc(s.titulo)} · ${s.perguntas.length} perguntas</small></button>`).join('')}
-      <button class="sol" onclick="P.telaFigurinhas(1)">Figurinhas<small style="color:#fff">50 figurinhas em ${PAG.length} páginas</small></button></div></div></div>`;
+      <button class="sol" onclick="P.telaFigurinhas(1)">Figurinhas<small style="color:#fff">50 figurinhas em ${PAG.length} temas</small></button></div></div></div>`;
   }
   function comecar(k){sim=SIM[k];i=0;pontos=0;pergunta();}
   function pergunta(){

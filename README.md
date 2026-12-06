@@ -25,3 +25,6 @@ A escola que aparece no projeto, **Escola Municipal Horizonte Azul**, é **fict�
 ## Publicar no GitHub Pages
 Em **Settings → Pages**, escolha *Deploy from a branch*, a branch `main` e a pasta `/ (root)`.
 Endereço: `https://cincoregioes-star.github.io/album-reino-do-respeito/`
+
+## QR Code
+`qrcode-reino-do-respeito.png` abre o endereço do projeto. Serve para imprimir ou mostrar no projetor.
