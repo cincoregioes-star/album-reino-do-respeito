@@ -132,6 +132,7 @@
         localStorage.removeItem(K_ULT);
         await enviar(true);
         atualizarBotoes();
+        carregarMural();
         abrirCodigo();
         return;
       }
@@ -162,6 +163,37 @@
     rpc('rrp_visitante_ping', { p_device: device(), p_figurinhas: p.figurinhas, p_fases: g.fases, p_simulados: p.simulados })
       .then(r => { if(r && r.ok !== undefined) localStorage.setItem('rrp_visita_v1', hoje); }).catch(() => {});
   }
+
+  /* ---------- mural da turma: mensagens positivas publicadas pelo professor ---------- */
+  let muralMsgs = [];
+  const K_MURAL = 'rrp_mural_visto_v1';
+  function novasMural(){ const v = localStorage.getItem(K_MURAL) || ''; return muralMsgs.filter(m => m.criado_em > v).length; }
+  function botaoMural(){
+    const grade = document.getElementById('cbTileAjuda');
+    let t = document.getElementById('cbTileMural');
+    if(!codigo()){ if(t) t.remove(); return; }
+    if(grade && !t){
+      t = document.createElement('button'); t.id = 'cbTileMural'; t.onclick = () => window.cbpAbrirMural();
+      grade.insertAdjacentElement('beforebegin', t);
+    }
+    const n = novasMural();
+    if(t) t.innerHTML = `<span>📌</span><b>Mural da turma${n ? ` <i style="background:#ef4444;color:#fff;border-radius:99px;padding:0 7px;font-style:normal;font-size:.8em">${n}</i>` : ''}</b><small>Mensagens da sua turma</small>`;
+  }
+  async function carregarMural(){
+    if(!ATIVO || !codigo() || !navigator.onLine) return botaoMural();
+    try{ const r = await rpc('rrp_aluno_mural', { p_codigo: codigo(), p_device: device() }); if(r && r.ok) muralMsgs = r.mensagens || []; }catch(e){}
+    botaoMural();
+  }
+  window.cbpAbrirMural = function(){
+    if(typeof modal !== 'function') return;
+    if(muralMsgs[0]) localStorage.setItem(K_MURAL, muralMsgs[0].criado_em);
+    botaoMural();
+    const inf = info() || {};
+    modal(`<div class="dx13-card" style="text-align:left"><h2 style="text-align:center">📌 Mural da turma ${esc(inf.turma || '')}</h2>
+      ${muralMsgs.length ? muralMsgs.map(m => `<div style="background:rgba(255,200,61,.12);border:1px solid rgba(255,200,61,.45);border-radius:14px;padding:10px 12px;margin:8px 0"><div style="font-size:1.05rem">“${esc(m.texto)}”</div><small style="opacity:.75">${new Date(m.criado_em).toLocaleDateString('pt-BR')}</small></div>`).join('')
+        : '<p style="text-align:center">Ainda não há mensagens. Quando a turma criar mensagens com o professor, elas aparecem aqui.</p>'}
+      <div style="text-align:center;margin-top:10px"><button class="btn" onclick="fecharModal()">Fechar</button></div></div>`);
+  };
 
   let enviando = false;
   async function enviar(forcar){
@@ -197,6 +229,7 @@
       hero.insertAdjacentElement('afterend', aviso);
     }
     if(aviso && codigo()) aviso.remove();
+    botaoMural();
   }
 
   if(!ATIVO) return;
@@ -213,6 +246,7 @@
     window.addEventListener('online', conferirReinicio);
     enviar(false);
     setTimeout(contarVisitante, 3000);
+    carregarMural(); setInterval(carregarMural, 300000); window.addEventListener('online', carregarMural);
     window.addEventListener('online', contarVisitante);
     setInterval(() => enviar(false), 30000);
     window.addEventListener('online', () => enviar(false));

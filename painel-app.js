@@ -91,19 +91,21 @@ const Painel = (function(){
   async function carregar(){
     try{
       dados = await rpc('rrp_painel', { p_token: sessao.token });
-      const [p, h, pe, rs, rl, lx, vs] = await Promise.all([
+      const [p, h, pe, rs, rl, lx, vs, mu] = await Promise.all([
         rpc('rrp_pesquisas_resumo', { p_token: sessao.token }).catch(() => []),
         rpc('rrp_historico_reinicios', { p_token: sessao.token }).catch(() => []),
         rpc('rrp_pedidos_reinicio', { p_token: sessao.token }).catch(() => []),
         rpc('rrp_respostas_resumo', { p_token: sessao.token }).catch(() => []),
         rpc('rrp_relatos', { p_token: sessao.token }).catch(() => null),
         rpc('rrp_lixeira', { p_token: sessao.token }).catch(() => []),
-        dados.perfil === 'admin' ? rpc('rrp_visitantes_resumo', { p_token: sessao.token }).catch(() => null) : null
+        dados.perfil === 'admin' ? rpc('rrp_visitantes_resumo', { p_token: sessao.token }).catch(() => null) : null,
+        rpc('rrp_mural_lista', { p_token: sessao.token }).catch(() => [])
       ]);
       respostas = Array.isArray(rs) ? rs : [];
       relatosOk = Array.isArray(rl); relatos = relatosOk ? rl : [];
       lixeira = Array.isArray(lx) ? lx : [];
       visitantes = vs && vs.ok ? vs : null;
+      mural = {}; (Array.isArray(mu) ? mu : []).forEach(m => (mural[m.turma] = mural[m.turma] || []).push(m));
       pesquisas = indexarPesquisas(p);
       historico = Array.isArray(h) ? h : [];
       pedidos = Array.isArray(pe) ? pe : [];
@@ -280,6 +282,21 @@ const Painel = (function(){
     });
   }
 
+  // ---------- mural da turma (mensagens positivas que aparecem no app dos alunos da turma) ----------
+  let mural = {};
+  function blocoMural(t, pode){
+    const lista = mural[t.id] || [];
+    return `<details><summary>📌 Mural da turma (${lista.length})</summary>
+      <p class="muted peq">Mensagens positivas criadas pela turma. Aparecem no app de todos os alunos desta turma (botão 📌 Mural da turma). Publique só depois de combinar com a turma. Não use nomes de alunos.</p>
+      ${pode ? `<div class="linha"><textarea id="mu_${t.id}" maxlength="280" rows="2" placeholder="Ex.: Na nossa turma ninguém fica de fora!" style="flex:1;min-width:240px;padding:10px;border-radius:11px;border:1px solid var(--borda);background:#0b1228;color:#fff;font:inherit"></textarea><button class="pri" onclick="Painel.publicarMural('${t.id}')">Publicar</button></div><div id="mum_${t.id}" class="msg"></div>` : ''}
+      ${lista.map(m => `<div class="lx"><div>“${esc(m.texto)}”<br><span class="muted peq">${esc(m.autor || '')} · ${new Date(m.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div>${pode ? `<button class="mini perigo" onclick="Painel.removerMural('${m.id}')">Remover</button>` : ''}</div>`).join('') || '<p class="muted peq">Nenhuma mensagem ainda.</p>'}</details>`;
+  }
+  const publicarMural = t => acao('rrp_mural_publicar', { p_turma: t, p_texto: ($('mu_' + t) || {}).value || '' }, 'mum_' + t);
+  async function removerMural(id){
+    if(await confirmar({ icone: '📌', titulo: 'Remover mensagem do mural', palavra: 'REMOVER', botao: 'Remover',
+      texto: 'A mensagem some do app dos alunos desta turma.' })) acao('rrp_mural_remover', { p_id: id });
+  }
+
   // ---------- visitantes sem código (contador anônimo, só administrador) ----------
   let visitantes = null;
   function blocoVisitantes(){
@@ -296,7 +313,7 @@ const Painel = (function(){
 
   // ---------- lixeira e histórico de ações ----------
   let lixeira = [];
-  const ICONE_LX = { turma: '🏫', usuario: '👤', codigo: '🔑', aparelho: '📱', pesquisa: '📝', relato: '🛡️', reinicio: '🔄', reinicio_local: '📱' };
+  const ICONE_LX = { turma: '🏫', usuario: '👤', codigo: '🔑', aparelho: '📱', pesquisa: '📝', relato: '🛡️', reinicio: '🔄', reinicio_local: '📱', mural: '📌' };
   function renderLixeira(){
     const box = $('areaLixeira'); if(!box) return;
     const lista = lixeira.filter(l => (!escSel || l.escola_id === escSel) && (!turSel || l.turma_id === turSel));
@@ -307,7 +324,7 @@ const Painel = (function(){
         <span class="muted peq">${l.escola ? esc(l.escola) + ' · ' : ''}por ${esc(l.feito_por || '—')} em ${dt(l.feito_em)}${l.desfeito_em ? ` · <b style="color:#86efac">desfeito</b> por ${esc(l.desfeito_por || '—')} em ${dt(l.desfeito_em)}` : ` · pode ser desfeito até <b>${new Date(l.expira_em).toLocaleDateString('pt-BR')}</b>`}</span></div>
         ${l.pode ? `<button class="mini pri" onclick="Painel.desfazer('${l.id}')">↩ Desfazer</button>` : ''}</div>`;
     box.innerHTML = `<details ${abertos.length ? '' : ''}><summary>🗑️ Lixeira e histórico de ações (${abertos.length} que ainda podem ser desfeitas)</summary>
-      <p class="muted peq">Toda ação que apaga ou troca informação fica registrada aqui por ${PRAZO_DIAS} dias: excluir turma ou login, gerar código novo, liberar celular, remover folha de pesquisa, concluir relato e autorizar reinício. Dentro do prazo, quem tem permissão sobre a escola ou a turma pode desfazer. Depois do prazo, a cópia é apagada para sempre.${leitura() ? ' A Secretaria acompanha o histórico, mas não desfaz ações.' : ''}</p>
+      <p class="muted peq">Toda ação que apaga ou troca informação fica registrada aqui por ${PRAZO_DIAS} dias: excluir turma ou login, gerar código novo, liberar celular, remover folha de pesquisa ou mensagem do mural, concluir relato e autorizar reinício. Dentro do prazo, quem tem permissão sobre a escola ou a turma pode desfazer. Depois do prazo, a cópia é apagada para sempre.${leitura() ? ' A Secretaria acompanha o histórico, mas não desfaz ações.' : ''}</p>
       ${lista.length ? lista.map(item).join('') : '<p class="muted">Nenhuma ação registrada.</p>'}</details>`;
   }
   async function desfazer(id){
@@ -471,6 +488,7 @@ const Painel = (function(){
       </tr>`).join('')}
       </tbody></table></div>
       ${lancando === t.id ? blocoLancamento(t) : ''}
+      ${blocoMural(t, pode)}
       <details><summary>📊 Resultado das pesquisas desta turma</summary>${tabelaPesquisas([t.id])}</details></div>`;
   }
 
@@ -673,7 +691,7 @@ const Painel = (function(){
     if(sessao) carregar(); else mostrar('login');
   }
 
-  return { desfazer, relato, responderReinicio, baixarCopia, abrirLancamento, tipoLanc: trocarTipo, digitarLanc, desfazerLanc, exportarTudo, relatorio, certificados,
+  return { publicarMural, removerMural, desfazer, relato, responderReinicio, baixarCopia, abrirLancamento, tipoLanc: trocarTipo, digitarLanc, desfazerLanc, exportarTudo, relatorio, certificados,
     entrar, sair, abrirSenha, trocarSenha, carregar, mostrar, ano: trocarAno, escola: trocarEscola, turma: trocarTurma, criarEscola, criarTurma, criarLogin, vincular, ativar, novaSenha, excluirUsuario,
     addAluno, liberar, excluirTurma, cartoes, csv, nome: salvarNome };
 })();

@@ -1,0 +1,3 @@
+-- Mural da turma (aplicado em 10/12/2026 como migrações rrp_mural_turma e rrp_lixeira_desfazer_mural_branch).
+-- Tabela rrp_mural; funções rrp_mural_publicar / rrp_mural_remover / rrp_mural_lista (painel) e rrp_aluno_mural (app).
+-- Remover uma mensagem guarda cópia na Lixeira (tipo 'mural') e pode ser desfeito em até 30 dias.

@@ -39,6 +39,9 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ilhaImg .lote{position:absolute;height:auto;filter:drop-shadow(0 6px 5px rgba(0,30,60,.35))}
 .ilhaImg .lote.pronto{animation:surge .6s cubic-bezier(.3,1.5,.5,1)}
 .ilhaImg .lote.obra{opacity:.92}
+.ilhaImg .lote.pronto{cursor:pointer}
+.ilhaImg .boia{position:absolute;transform:translate(-50%,-90%);font-size:clamp(14px,1.8vw,24px);cursor:pointer;animation:boia 2.4s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+@keyframes boia{50%{transform:translate(-50%,-110%)}}
 .ilhaImg .lote.gente{filter:drop-shadow(0 3px 2px rgba(0,30,60,.35));transform-origin:50% 100%;animation:passeia 7s ease-in-out infinite;pointer-events:none}
 @keyframes passeia{0%,100%{transform:translateX(0) scaleX(var(--vira,1))}25%{transform:translateX(-18%) translateY(-3%) scaleX(var(--vira,1))}50%{transform:translateX(-30%) scaleX(var(--vira,1))}75%{transform:translateX(-12%) translateY(-3%) scaleX(var(--vira,1))}}
 @keyframes surge{from{transform:scale(.3) translateY(30%);opacity:0}}
@@ -1043,7 +1046,51 @@ let cenaPan = 0, avisoObra = false;
     cenaPan = Math.max(-lim, Math.min(lim, p0 + e.clientX - x0)); c.style.setProperty('--pan', cenaPan + 'px');
   });
   addEventListener('pointerup', () => { x0 = null; });
+  // tocar numa construção pronta mostra o que ela é; as da rede de proteção dizem onde pedir ajuda
+  let xd = 0;
+  c.addEventListener('pointerdown', e => { xd = e.clientX; }, true);
+  c.addEventListener('click', e => {
+    if (Math.abs(e.clientX - xd) > 8 || obraRodando) return;
+    const el = e.target.closest('.lote.pronto'); if (!el) return;
+    const I = ILHAS[S.vista], k = +el.dataset.k; if (!I || isNaN(k) || !I.cons[k]) return;
+    cartaoLugar(I.cons[k]);
+  });
 })();
+/* o que cada lugar do reino ensina; os marcados com rede: true são lugares onde se pode pedir ajuda */
+const LUGARES = {
+  'Pátio Acolhedor': ['No pátio, ninguém fica sozinho. Chame quem está de lado para brincar junto.'],
+  'Biblioteca': ['Ler histórias de outras pessoas ajuda a entender o que elas sentem.'],
+  'Mural do Respeito': ['No mural, a turma escreve os combinados de convivência e as mensagens de respeito.'],
+  'Praça das Culturas': ['Cada pessoa tem seu jeito, sua cor, sua fé e seu sotaque. A diferença é o que deixa a praça bonita.'],
+  'Ponto de Ônibus': ['No caminho da escola também vale o respeito. Se vir alguém sendo humilhado, avise um adulto.'],
+  'Centro Comunitário': ['No bairro também há quem ajude: o CRAS, o Conselho Tutelar e os serviços de saúde atendem crianças, adolescentes e famílias.', true],
+  'Quadra': ['Na quadra, todo mundo joga. Ninguém é escolhido por último sob risadas.'],
+  'Vestiário': ['Mexer nas coisas dos colegas de propósito também é bullying.'],
+  'Arquibancada': ['Torcer é apoiar o seu time, não xingar o outro.'],
+  'Torre de Sinal Seguro': ['Antes de postar, pense: é verdade? É gentil? É necessário?'],
+  'Praça Wi-Fi': ['Senha não se empresta, nem para o melhor amigo.'],
+  'Central de Ajuda': ['Sofreu ataque na internet? Não responda, guarde prints, bloqueie, denuncie na plataforma e mostre a um adulto. O Disque 100 recebe denúncias de violência contra crianças e adolescentes.', true],
+  'Arena Gamer': ['Errar uma jogada faz parte. Xingar quem erra, não.'],
+  'Laboratório de Informática': ['Cidadania digital: respeitar, proteger dados e defender quem é atacado.'],
+  'Torre da Privacidade': ['Fotos e vídeos de alguém só podem ser compartilhados com a permissão da pessoa.'],
+  'Jardim do Cuidado': ['Isolamento, tristeza e medo de ir à escola podem ser sinais de bullying. Pergunte: está tudo bem?'],
+  'Sala de Escuta': ['Falar sobre o que sente ajuda. Procure um professor, a coordenação ou outro adulto de confiança da escola.', true],
+  'Ponte da Amizade': ['Empatia é atravessar a ponte e tentar sentir o que o outro sente.'],
+  'Farol da Proteção': ['O farol lembra: ninguém precisa enfrentar o bullying sozinho. Pedir ajuda é coragem.', true],
+  'Sala da Coordenação': ['Aqui você pode pedir ajuda. A coordenação escuta, registra e chama a família quando é preciso.', true],
+  'Casa da Família': ['Conte em casa o que está acontecendo. A família pode procurar a escola junto com você.', true],
+  'Secretaria de Educação': ['A Secretaria de Educação acompanha todas as escolas do projeto e apoia professores, alunos e famílias.', true],
+  'Árvore da Paz': ['Cultura de paz é escolher o diálogo e o respeito todos os dias.'],
+  'Anfiteatro do Diálogo': ['Nas rodas de conversa, a turma fala dos conflitos e combina como reparar o que machucou.'],
+  'Castelo do Respeito': ['Uma escola sem bullying é construída por todos: estudantes, professores, funcionários e famílias.'],
+  'Horta Pedagógica': ['Na horta, a turma planta, cuida e colhe junto. Cuidar da terra também ensina a cuidar uns dos outros.'],
+  'Pomar de Frutas': ['Cada árvore dá um fruto diferente, e todas fazem o pomar ficar completo.'],
+  'Pés de Tomate-Cereja': ['Tomate-cereja cresce melhor amarrado na estaca: apoio faz a diferença, nas plantas e nas pessoas.']
+};
+function cartaoLugar(c) {
+  const L = LUGARES[c[0]] || ['Mais uma parte do Reino do Respeito reconstruída por você.'];
+  janela(`<h3>${c[0]}</h3>${L[1] ? '<p style="display:inline-block;background:#1f8a4c;color:#fff;font-weight:900;border-radius:12px;padding:3px 12px;margin:0 0 6px">🛟 Rede de proteção: aqui você pode pedir ajuda</p>' : ''}<p>${L[0]}</p><div class="botoes"><button class="btn" data-a="fechar">Ok</button></div>`, { rib: L[1] ? 'Pedir ajuda' : 'Reino do Respeito', ribCor: L[1] ? 'verde' : '' });
+}
 function ajustarCena() {
   const c = $('cena'), im = c.querySelector('.ilhaImg'); if (!im) return;
   if (!matchMedia('(min-aspect-ratio:5/4)').matches) { im.style.width = im.style.height = im.style.top = ''; return; }
@@ -1063,6 +1110,13 @@ function renderReino() {
   $('rNome').textContent = I.nome; $('rTema').textContent = `Ilha ${i + 1} de ${NI} · ${I.tema}`;
   $('ilAnt').disabled = i === 0; $('ilProx').disabled = i === NI - 1 || !ilhaLiberada(i + 1);
   $('cena').innerHTML = `<div class="fundoBlur" style="background-image:url('${IMG('ilhas/ilha-' + (i + 1))}')"></div>` + ilhaSVG(i, I, S.cons[i], null, false, genteIlha(i));
+  // placa 🛟 sobre os lugares da rede de proteção (tocar abre o cartão "aqui você pode pedir ajuda")
+  $('cena').querySelectorAll('.ilhaImg .lote.pronto[data-k]').forEach(el => {
+    const c = I.cons[+el.dataset.k]; if (!c || !(LUGARES[c[0]] || [])[1]) return;
+    const b = document.createElement('div'); b.className = 'boia'; b.textContent = '🛟';
+    b.style.left = (parseFloat(el.style.left) + parseFloat(el.style.width) / 2) + '%'; b.style.top = el.style.top; b.style.zIndex = 300;
+    b.onclick = () => cartaoLugar(c); el.parentNode.appendChild(b);
+  });
   cenaPan = 0; $('cena').style.setProperty('--pan', '0px'); ajustarCena();
   const feitas = Math.max(0, Math.min(QTD[i], S.prog - INICIO[i]));
   let h = barraTitulo();
