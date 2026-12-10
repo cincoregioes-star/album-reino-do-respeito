@@ -60,21 +60,29 @@
     const base = p[1] - W_OBRA * AR * .5 + c[3] * W_OBRA * AR;   // chão da obra
     return { l: p[0] - (b[0] + b[2]) / 2 * w, t: base - b[3] * w * AR, w };
   }
-  /* canteiro de obras assentado no chão: as imagens 'construcao-chao' e 'obra/chao-N' (384x480) têm o losango do chão
-     sempre no mesmo lugar (centro em 50,5% x 63,3%), sem o bloco de terra por baixo; aqui o centro do losango vai no centro do terreno */
-  const OBRA_W = 13, OBRA_CX = .505, OBRA_CY = .633, OBRA_RAZAO = 480 / 384;
-  const posObra = (p, w) => { w = w || OBRA_W; return { l: p[0] - OBRA_CX * w, t: p[1] + 2.5 - OBRA_CY * OBRA_RAZAO * w * AR, w }; };
+  /* ===== objetos assentados no chão =====
+     Todas as imagens de img/base/ (prédios, enfeites e etapas de obra) foram tratadas: sem o bloco de terra por baixo
+     e com o losango do chão sempre no mesmo lugar da tela 384x640 (centro em 192,530; largura = 90% da tela).
+     Assim, qualquer objeto é colocado dizendo só ONDE fica o centro do chão (p, em % da ilha) e a LARGURA do chão (w). */
+  const BASE_CX = .5, BASE_CY = 530 / 384, BASE_DW = .9, BASE_RAZAO = 640 / 384;
+  const BASE_TOPO = {"predios/6-ponte": 0.547, "decor/arvore": 0.359, "decor/bancos": 0.506, "decor/canteiro": 0.509, "decor/coreto": 0.459, "decor/estatua": 0.441, "decor/fonte": 0.495, "decor/horta": 0.503, "decor/horta2": 0.53, "decor/pomar": 0.478, "decor/pomar2": 0.52, "decor/secretaria": 0.531, "decor/tomate": 0.494, "decor/tomate2": 0.519, "obra/obra-1": 0.566, "obra/obra-2": 0.531, "obra/obra-3": 0.544, "obra/obra-4": 0.541, "obra/obra-5": 0.525, "obra/obra-6": 0.486, "obra/obra-7": 0.495, "obra/obra-8": 0.453, "predios/1-biblioteca": 0.392, "predios/1-mural": 0.492, "predios/1-patio": 0.534, "predios/2-centro-comunitario": 0.456, "predios/2-ponto-onibus": 0.545, "predios/2-praca": 0.531, "predios/3-arquibancada": 0.434, "predios/3-quadra": 0.509, "predios/3-vestiario": 0.444, "predios/4-central-ajuda": 0.4, "predios/4-praca-wifi": 0.547, "predios/4-torre-sinal": 0.167, "predios/5-arena-gamer": 0.548, "predios/5-laboratorio": 0.48, "predios/5-torre-privacidade": 0.017, "predios/6-jardim": 0.502, "predios/6-sala-escuta": 0.436, "predios/7-casa-familia": 0.495, "predios/7-coordenacao": 0.484, "predios/7-farol": 0.205, "predios/8-anfiteatro": 0.528, "predios/8-arvore-paz": 0.145, "predios/8-castelo": 0.364, "predios/construcao": 0.523};
+  const W_LOTE = 12.5; // largura do chão de um prédio/obra (cabe no terreno cercado do desenho)
+  const ESCALA = { 'predios/5-torre-privacidade': .72, 'predios/4-torre-sinal': .8, 'predios/7-farol': .85, 'predios/8-arvore-paz': .85 };
+  const posBase = (p, wChao) => { const w = wChao / BASE_DW; return { l: p[0] - BASE_CX * w, t: p[1] - BASE_CY * w * AR, w }; };
+  const DY_LOTE = 2; // o centro do terreno fica um pouco abaixo do ponto marcado em LOTES
+  const posObra = (p, w) => posBase([p[0], p[1] + DY_LOTE], w || W_LOTE);
+  const OBRA_RAZAO = BASE_RAZAO;
   /* ilha com os prédios: construídos aparecem prontos; os outros mostram a obra */
   /* lugares de grama livre para os enfeites (estátua, fonte...) em cada ilha, em % da imagem */
-  const ENFEITES = [ // os três últimos de cada ilha: horta pedagógica, pomar e pés de tomate-cereja
-    [[41,60], [51,68], [74,46], [38,34], [66,43], [35,56]],
-    [[48,66], [74,48], [33,30], [68,40], [64,64], [51,27]],
-    [[49,34], [64,67], [40,70], [69,60], [42,43], [75,53]],
-    [[72,46], [36,30], [66,72], [64,50], [43,36], [58,64]],
-    [[61,68], [47,58], [73,40], [52,48], [66,54], [29,31]],
-    [[54,40], [78,50], [30,42], [40,46], [61,33], [68,48]],
-    [[71,41], [50,56], [70,60], [41,38], [55,38], [64,40], [62,63]],
-    [[75,53], [57,72], [28,45], [36,64], [52,30], [36,26], [66,58]],
+  const ENFEITES = [ // centro do chão de cada enfeite (na ordem das tarefas de enfeite da ilha), em gramado livre
+    [[38.5,60.0], [51.0,54.5], [33.0,52.0], [68.0,41.5], [58.5,49.0], [44.0,59.0]],
+    [[30.0,58.0], [73.0,35.5], [24.5,33.5], [67.5,63.0], [46.5,67.0], [43.5,53.0]],
+    [[50.5,35.0], [65.5,66.5], [36.0,42.5], [43.5,41.5], [42.5,20.0], [41.5,57.5]],
+    [[73.0,67.5], [43.5,25.5], [57.0,67.0], [66.5,49.0], [66.5,62.0], [46.0,40.0]],
+    [[49.0,65.0], [30.0,29.5], [55.0,44.5], [56.5,59.0], [29.5,61.5], [22.0,52.5]],
+    [[56.0,41.5], [28.5,61.0], [49.0,57.5], [46.5,46.5], [57.5,57.0], [79.0,47.0]],
+    [[71,41], [50,56], [46.0,63.5], [38.4,32.9], [51.5,28.5], [48.5,54.0], [53.5,66.5]],
+    [[45.5,60.5], [77.0,60.5], [39.0,60.5], [26.5,37.5], [54.5,31.5], [35.5,24.0], [32.0,51.5]]
   ];
   /* personagens do álbum passeando pelas ruas de cada ilha (aparecem conforme as fases da ilha são vencidas) */
   /* quem passeia em cada ilha: alunos do álbum e gente da comunidade (os primeiros aparecem primeiro) */
@@ -106,6 +114,7 @@
   const W_PONTE = 13, AR_PONTE = 283 / 768;
   const posPonte = p => ({ l: p[0] - W_PONTE / 2, t: p[1] - W_PONTE * AR_PONTE * AR / 2, w: W_PONTE });
   const maxGente = i => Math.min(RUAS[i].length, (GENTE_ILHA[i] || []).length, 2 + Math.floor(i * 3 / 7)); // poucas pessoas nas primeiras ilhas, mais nas últimas
+  const W_CHAO = { 'decor/arvore': 7, 'decor/bancos': 6, 'decor/canteiro': 6, 'decor/coreto': 6.5, 'decor/estatua': 5.5, 'decor/fonte': 6.5, 'decor/horta': 7.5, 'decor/horta2': 7.5, 'decor/pomar': 7.5, 'decor/pomar2': 7.5, 'decor/tomate': 4.5, 'decor/tomate2': 4.5, 'decor/secretaria': 8.5 }; // largura do chão de cada enfeite
   const W_DECOR = { 'decor/horta': 8.5, 'decor/horta2': 8.5, 'decor/pomar': 8, 'decor/pomar2': 8, 'decor/tomate': 4.5, 'decor/tomate2': 4.5, 'decor/secretaria': 9.5 };
   const posEnfeite = (p, nome) => { const w = W_DECOR[nome] || W_ENF; return { l: p[0] - w / 2, t: p[1] - w * AR * .78, w }; };
   const caminho = c => c === 'ponte' ? 'decor/ponte' : c.startsWith('decor/') ? c : 'predios/' + c;
@@ -118,8 +127,8 @@
       pecas.push(`<img class="lote gente${nome === 'rendeira' ? ' parado' : ''}" src="${img('personagens/' + nome)}" alt="" style="left:${p[0] - w / 2}%;top:${p[1] - hh}%;width:${w}%;z-index:${Math.round(p[1])};animation-delay:-${g * 1.7}s${g % 2 ? ';--vira:-1' : ''}" draggable="false">`);
     }
     LOTES[i].forEach((p, k) => {
-      const ok = built && built[k], nome = ok ? I.cons[k][1] : 'construcao-chao', q = ok ? posLote(p, nome) : posObra(p);
-      pecas.push(`<img class="lote ${ok ? 'pronto' : 'obra'}" data-k="${k}" src="${img(caminho(nome))}" alt="${I.cons[k][0]}${ok ? '' : ' (em obra)'}" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;z-index:${Math.round(p[1])}" draggable="false">`);
+      const ok = built && built[k], arq = ok ? caminho(I.cons[k][1]) : 'predios/construcao', q = posObra(p, W_LOTE * (ESCALA[arq] || 1));
+      pecas.push(`<img class="lote ${ok ? 'pronto' : 'obra'}" data-k="${k}" data-topo="${BASE_TOPO[arq] || 0}" src="${img('base/' + arq)}" alt="${I.cons[k][0]}${ok ? '' : ' (em obra)'}" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;z-index:${Math.round(p[1])}" draggable="false">`);
     });
     I.cons.forEach((c, k) => {
       if (c[3] !== 'ponte' || !(built && built[k]) || !PONTES[i]) return;
@@ -130,12 +139,12 @@
     I.cons.forEach((c, k) => {
       if (c[3] !== 'enfeite') return;
       const p = ENFEITES[i][e++]; if (!p || !(built && built[k])) return;
-      const q = posEnfeite(p, c[1]);
-      pecas.push(`<img class="lote pronto enfeite" data-k="${k}" src="${img(caminho(c[1]))}" alt="${c[0]}" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;z-index:${Math.round(p[1])}" draggable="false">`);
+      const q = posBase(p, W_CHAO[c[1]] || 7);
+      pecas.push(`<img class="lote pronto enfeite" data-k="${k}" data-topo="${BASE_TOPO[c[1]] || 0}" src="${img('base/' + c[1])}" alt="${c[0]}" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;z-index:${Math.round(p[1])}" draggable="false">`);
     });
     return `<div class="ilhaImg${comCeu ? ' ceu' : ''}" style="${h ? `height:${h}px;` : ''}"><img class="base" src="${img('ilhas/ilha-' + (i + 1))}" alt="${I.nome}" draggable="false">${pecas.join('')}</div>`;
   }
   const predio = (c, w) => `<img class="miniImg" src="${img(caminho(c))}" alt="" style="width:${px(w || 44)};height:${px(w || 44)}" draggable="false">`;
 
-  root.RRArte = Object.assign({}, A, { URL_IC: URL, makeSprites, TROLL, HEROI, IC, ilha, predio, IMG: img, LOTES, posLote, ENFEITES, posEnfeite, maxGente, PONTES, posPonte, posObra, OBRA_RAZAO });
+  root.RRArte = Object.assign({}, A, { URL_IC: URL, makeSprites, TROLL, HEROI, IC, ilha, predio, IMG: img, LOTES, posLote, ENFEITES, posEnfeite, maxGente, PONTES, posPonte, posObra, OBRA_RAZAO, posBase, W_CHAO, W_LOTE, ESCALA, BASE_TOPO });
 })(window);
