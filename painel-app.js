@@ -21,6 +21,7 @@ const Painel = (function(){
   };
   let sessao = null, dados = null, pesquisas = {}, lancando = null, pedidos = [], historico = [];
   let anoSel = localStorage.getItem(K_ANO) || '';
+  let escSel = localStorage.getItem('rrp_escola_painel') || '', turSel = localStorage.getItem('rrp_turma_painel') || '';
 
   const PERGUNTAS = ['Diferenciar bullying de brincadeira','Identificar cyberbullying','Saber como agir','Empatia antes de postar','Conhecer leis e canais de ajuda',
     'Presenciou humilhação na escola*','Viu exposição nas redes*','Participou de algo que machucou*','Sentiu-se alvo*','Procuraria um adulto',
@@ -113,8 +114,33 @@ const Painel = (function(){
     dados.escolas.forEach(e => e.turmas.forEach(t => s.add(t.ano)));
     return [...s].sort((a, b) => b - a);
   }
-  const turmasDoAno = e => e.turmas.filter(t => !anoSel || String(t.ano) === String(anoSel));
-  function trocarAno(v){ anoSel = v; localStorage.setItem(K_ANO, v); lancando = null; render(); }
+  // ---------- filtros: ano letivo, escola e turma ----------
+  const turmasDoAno = e => e.turmas.filter(t => (!anoSel || String(t.ano) === String(anoSel)) && (!turSel || t.id === turSel));
+  const escolasVis = () => dados.escolas.filter(e => !escSel || e.id === escSel);
+  function nomesFiltro(){
+    const e = escSel && dados.escolas.find(x => x.id === escSel);
+    let t = null; if(turSel) dados.escolas.some(x => (t = x.turmas.find(y => y.id === turSel)));
+    return { escola: e ? e.nome : null, turma: t ? t.nome : null };
+  }
+  function noFiltro(x){ const f = nomesFiltro(); return (!f.escola || x.escola === f.escola) && (!f.turma || x.turma === f.turma); }
+  function salvarFiltros(){ localStorage.setItem(K_ANO, anoSel); localStorage.setItem('rrp_escola_painel', escSel); localStorage.setItem('rrp_turma_painel', turSel); }
+  function trocarAno(v){ anoSel = v; turSel = ''; salvarFiltros(); lancando = null; render(); }
+  function trocarEscola(v){ escSel = v; turSel = ''; salvarFiltros(); lancando = null; render(); }
+  function trocarTurma(v){ turSel = v; salvarFiltros(); lancando = null; render(); }
+  function montarFiltros(){
+    if(escSel && !dados.escolas.some(e => e.id === escSel)) escSel = '';
+    if(turSel && !dados.escolas.some(e => e.turmas.some(t => t.id === turSel))) turSel = '';
+    const se = $('filtroEscola'), st = $('filtroTurma');
+    if(se){
+      se.innerHTML = `<option value="">Todas</option>` + dados.escolas.map(e => `<option value="${e.id}" ${e.id === escSel ? 'selected' : ''}>${esc(e.nome)}</option>`).join('');
+      se.closest('label').classList.toggle('oculto', dados.escolas.length < 2);
+    }
+    if(st){
+      const ts = dados.escolas.filter(e => !escSel || e.id === escSel).flatMap(e => e.turmas.filter(t => !anoSel || String(t.ano) === String(anoSel)).map(t => ({ t, e })));
+      st.innerHTML = `<option value="">Todas</option>` + ts.map(({ t, e }) => `<option value="${t.id}" ${t.id === turSel ? 'selected' : ''}>${dados.escolas.length > 1 && !escSel ? esc(e.nome) + ' · ' : ''}${esc(t.nome)}${anoSel ? '' : ' (' + t.ano + ')'}</option>`).join('');
+      st.closest('label').classList.toggle('oculto', !ts.length);
+    }
+  }
 
   // ---------- nomes só neste navegador ----------
   function nomes(){ try{ return JSON.parse(localStorage.getItem(K_NOMES) || '{}'); }catch(e){ return {}; } }
@@ -163,7 +189,7 @@ const Painel = (function(){
 
   // ---------- relatos dos alunos (Pedir ajuda) e dashboard ----------
   let relatos = [], relatosOk = true, respostas = [];
-  function dadosDoAno(){ return Object.assign({}, dados, { escolas: dados.escolas.map(e => Object.assign({}, e, { turmas: turmasDoAno(e) })) }); }
+  function dadosDoAno(){ return Object.assign({}, dados, { escolas: escolasVis().map(e => Object.assign({}, e, { turmas: turmasDoAno(e) })) }); }
   function renderDash(){ try{ if(window.PainelDash) PainelDash.render({ dados: dadosDoAno(), respostas, relatos, somarPesquisas, PERGUNTAS }); }catch(e){ console.warn('dashboard', e); } }
   const R_CTX = { comigo: 'Aconteceu comigo', vi: 'Eu presenciei', contaram: 'Um colega me contou' };
   const R_TIPO = { verbal: 'Verbal', fisico: 'Físico', social: 'Social', cyberbullying: 'Cyberbullying', racista: 'Racista', capacitista: 'Capacitista', aparencia: 'Aparência/corpo', outro: 'Outro' };
@@ -172,8 +198,9 @@ const Painel = (function(){
     const box = $('areaRelatos'); if(!box) return;
     box.classList.remove('oculto');
     if(!relatosOk){ box.innerHTML = '<h2>🛡️ Relatos dos alunos</h2><p class="muted">Os relatos ainda não estão ativados no banco.</p>'; return; }
-    const abertos = relatos.filter(r => r.status !== 'concluido');
-    const novos = relatos.filter(r => r.status === 'novo').length;
+    const lista = relatos.filter(noFiltro);
+    const abertos = lista.filter(r => r.status !== 'concluido');
+    const novos = lista.filter(r => r.status === 'novo').length;
     const item = r => `<div style="border-top:1px solid var(--borda);padding:12px 0">
         <div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center"><b>${r.numero ? 'nº ' + String(r.numero).padStart(2, '0') + ' · ' : ''}${r.codigo && !leitura() ? '<code>' + esc(r.codigo) + '</code>' : ''}${r.aluno && nomes()[r.aluno] ? ' · ' + esc(nomes()[r.aluno]) : ''}</b><span>${esc(r.escola)} · ${esc(r.turma)}</span>
         <span class="muted peq">${new Date(r.criado_em).toLocaleString('pt-BR')}</span>
@@ -189,7 +216,7 @@ const Painel = (function(){
     box.innerHTML = `<h2>🔔 Alertas de bullying e discriminação${novos ? ` <span style="background:#dc2626;border-radius:99px;padding:2px 10px;font-size:.9rem">${novos} novo${novos > 1 ? 's' : ''}</span>` : ''}</h2>
       <p class="muted peq">Relatos enviados pelo botão "🛡️ Pedir ajuda" do álbum. O aluno é identificado pelo nº e pelo código do cartão, confirmados pelo celular vinculado: ninguém consegue relatar em nome de outro colega. O nome aparece se você o anotou na coluna "Nome" da turma. O sino pisca enquanto houver relato novo e fica parado enquanto houver atendimento pendente. Só as pesquisas em papel são anônimas. Situações graves devem seguir o protocolo da escola (coordenação, família e, se for o caso, Conselho Tutelar).</p>
       ${abertos.length ? abertos.map(item).join('') : '<p class="muted">Nenhum relato em aberto.</p>'}
-      ${relatos.length > abertos.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Concluídos (${relatos.length - abertos.length})</summary>${relatos.filter(r => r.status === 'concluido').map(item).join('')}</details>` : ''}`;
+      ${lista.length > abertos.length ? `<details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700">Concluídos (${lista.length - abertos.length})</summary>${lista.filter(r => r.status === 'concluido').map(item).join('')}</details>` : ''}`;
   }
   function atualizarSino(novos, pend){
     let b = $('sinoRelatos');
@@ -221,8 +248,8 @@ const Painel = (function(){
   // ---------- pedidos de reinício ----------
   function renderPedidos(){
     const box = $('areaPedidos');
-    const pend = pedidos;
-    if(!pend.length && !historico.length){ box.classList.add('oculto'); return; }
+    const pend = pedidos.filter(noFiltro), hist = historico.filter(noFiltro);
+    if(!pend.length && !hist.length){ box.classList.add('oculto'); return; }
     box.classList.remove('oculto');
     const n = nomes();
     box.innerHTML = `<h2>🔄 Pedidos para reiniciar o álbum (${pend.length})</h2>
@@ -233,9 +260,9 @@ const Painel = (function(){
           ${p.autorizado ? '<span class="muted peq">✅ Autorizado — aguardando o aparelho abrir</span>'
             : p.pode ? `<div class="linha"><button class="mini perigo" onclick="Painel.responderReinicio('${p.id}', true)">Autorizar</button><button class="mini" onclick="Painel.responderReinicio('${p.id}', false)">Recusar</button></div>`
             : '<span class="muted peq">Aguardando o professor da turma</span>'}</div>`).join('')}
-      ${blocoHistorico()}`;
+      ${blocoHistorico(hist)}`;
   }
-  function blocoHistorico(){
+  function blocoHistorico(historico){
     if(!historico.length) return '';
     return `<details style="margin-top:12px"><summary>📜 Histórico de reinícios (${historico.length}) — progresso guardado antes de zerar</summary>
       ${historico.map(h => `<div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-top:1px solid var(--borda);padding:10px 0">
@@ -301,24 +328,26 @@ const Painel = (function(){
     const anosLista = anos();
     if(anoSel && !anosLista.map(String).includes(String(anoSel))) anoSel = '';
     $('filtroAno').innerHTML = `<option value="">Todos</option>` + anosLista.map(a => `<option value="${a}" ${String(a) === String(anoSel) ? 'selected' : ''}>${a}</option>`).join('');
+    montarFiltros();
     $('papel').innerHTML = PAPEIS[perfil()] || '';
     renderRelatos();
     renderPedidos();
     renderDash();
     renderAdmin();
     const rede = perfil() === 'admin' || perfil() === 'secretaria';
-    const todos = dados.escolas.flatMap(e => turmasDoAno(e).flatMap(t => t.alunos));
-    $('tituloVisao').textContent = rede ? 'Visão da rede' : (perfil() === 'professor' ? 'Minhas turmas' : (dados.escolas[0] ? dados.escolas[0].nome : 'Minha escola'));
+    const todos = escolasVis().flatMap(e => turmasDoAno(e).flatMap(t => t.alunos));
+    const fn = nomesFiltro();
+    $('tituloVisao').textContent = fn.turma ? `${fn.escola || (dados.escolas.find(e => e.turmas.some(t => t.id === turSel)) || {}).nome} · ${fn.turma}` : fn.escola ? fn.escola : rede ? 'Visão da rede' : (perfil() === 'professor' ? 'Minhas turmas' : (dados.escolas[0] ? dados.escolas[0].nome : 'Minha escola'));
     $('metricasGerais').innerHTML = blocoMetricas(metricas(todos));
     $('atualizadoEm').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    $('resultadoGeral').innerHTML = tabelaPesquisas(dados.escolas.flatMap(e => turmasDoAno(e).map(t => t.id)));
-    $('resumoEscolas').innerHTML = rede && dados.escolas.length ? `<div class="tabwrap"><table class="tabela"><thead><tr><th>Escola</th><th>Turmas</th><th>Alunos</th><th>Ativados</th><th>Figurinhas (média)</th><th>Fases do game (média)</th><th>Simulados (média)</th><th>Completos</th></tr></thead><tbody>${
-      dados.escolas.map(e => { const ts = turmasDoAno(e); const m = metricas(ts.flatMap(t => t.alunos)); return `<tr><td>${esc(e.nome)}</td><td>${ts.length}</td><td>${m.total}</td><td>${m.ativos}</td><td>${dec(m.fig)}</td><td>${dec(m.fases)}</td><td>${dec(m.sim)}</td><td>${m.completos}</td></tr>`; }).join('')
+    $('resultadoGeral').innerHTML = tabelaPesquisas(escolasVis().flatMap(e => turmasDoAno(e).map(t => t.id)));
+    $('resumoEscolas').innerHTML = rede && escolasVis().length > 1 && !turSel ? `<div class="tabwrap"><table class="tabela"><thead><tr><th>Escola</th><th>Turmas</th><th>Alunos</th><th>Ativados</th><th>Figurinhas (média)</th><th>Fases do game (média)</th><th>Simulados (média)</th><th>Completos</th></tr></thead><tbody>${
+      escolasVis().map(e => { const ts = turmasDoAno(e); const m = metricas(ts.flatMap(t => t.alunos)); return `<tr><td>${esc(e.nome)}</td><td>${ts.length}</td><td>${m.total}</td><td>${m.ativos}</td><td>${dec(m.fig)}</td><td>${dec(m.fases)}</td><td>${dec(m.sim)}</td><td>${m.completos}</td></tr>`; }).join('')
     }</tbody></table></div>` : '';
 
     const n = nomes();
     const anoNovo = anoSel || anosLista[0];
-    $('escolas').innerHTML = dados.escolas.map(e => {
+    $('escolas').innerHTML = escolasVis().filter(e => !turSel || turmasDoAno(e).length).map(e => {
       const ts = turmasDoAno(e), gere = gereEscola(e);
       const usuarios = (e.usuarios || []);
       return `<section class="card escola">
@@ -439,7 +468,7 @@ const Painel = (function(){
   function exportarTudo(){
     if(!dados) return;
     const n = nomes(), linhas = [CAB];
-    dados.escolas.forEach(e => turmasDoAno(e).forEach(t => t.alunos.forEach(a => linhas.push(linhaCsv(e, t, a, n)))));
+    escolasVis().forEach(e => turmasDoAno(e).forEach(t => t.alunos.forEach(a => linhas.push(linhaCsv(e, t, a, n)))));
     baixarCsv(linhas, `progresso_${anoSel || 'todos'}_${new Date().toISOString().slice(0, 10)}.csv`);
   }
   function baixarCsv(linhas, nome){
@@ -551,6 +580,6 @@ const Painel = (function(){
   }
 
   return { relato, responderReinicio, baixarCopia, abrirLancamento, tipoLanc: trocarTipo, digitarLanc, desfazerLanc, exportarTudo, relatorio, certificados,
-    entrar, sair, abrirSenha, trocarSenha, carregar, mostrar, ano: trocarAno, criarEscola, criarTurma, criarLogin, vincular, ativar, novaSenha, excluirUsuario,
+    entrar, sair, abrirSenha, trocarSenha, carregar, mostrar, ano: trocarAno, escola: trocarEscola, turma: trocarTurma, criarEscola, criarTurma, criarLogin, vincular, ativar, novaSenha, excluirUsuario,
     addAluno, liberar, excluirTurma, cartoes, csv, nome: salvarNome };
 })();

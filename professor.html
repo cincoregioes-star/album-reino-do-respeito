@@ -98,7 +98,7 @@ select{padding:9px 11px;border-radius:11px;border:1px solid var(--borda);backgro
     <section id="areaDash" class="card oculto" style="border-color:#6366f1"></section>
     <section class="card">
       <div class="linha" style="justify-content:space-between"><h2 id="tituloVisao">Visão geral</h2>
-        <div class="linha"><label class="peq muted">Ano letivo <select id="filtroAno" onchange="Painel.ano(this.value)"></select></label><span class="muted peq" id="atualizadoEm"></span><button class="mini" onclick="Painel.exportarTudo()">⬇ Exportar planilha</button><a class="mini lnk" href="projetor.html">📽 Modo Projetor</a></div></div>
+        <div class="linha"><label class="peq muted">Ano letivo <select id="filtroAno" onchange="Painel.ano(this.value)"></select></label><label class="peq muted">Escola <select id="filtroEscola" onchange="Painel.escola(this.value)" style="max-width:260px"></select></label><label class="peq muted">Turma <select id="filtroTurma" onchange="Painel.turma(this.value)" style="max-width:220px"></select></label><span class="muted peq" id="atualizadoEm"></span><button class="mini" onclick="Painel.exportarTudo()">⬇ Exportar planilha</button><a class="mini lnk" href="projetor.html">📽 Modo Projetor</a></div></div>
       <div class="metricas" id="metricasGerais"></div>
       <div id="resumoEscolas"></div>
       <p class="aviso">🔒 Nenhum nome de aluno é guardado no servidor. A coluna "Nome" fica salva só neste navegador. Os alunos são identificados pelo código do cartão. As pesquisas em papel são anônimas e não são ligadas aos códigos.</p>
@@ -123,6 +123,6 @@ select{padding:9px 11px;border-radius:11px;border:1px solid var(--borda);backgro
 <script src="game/perguntas.js"></script>
 <script src="respostas-rr.js?v=1"></script>
 <script src="painel-dash.js?v=2"></script>
-<script src="painel-app.js?v=40"></script>
+<script src="painel-app.js?v=41"></script>
 </body>
 </html>
