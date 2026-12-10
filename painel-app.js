@@ -91,15 +91,17 @@ const Painel = (function(){
   async function carregar(){
     try{
       dados = await rpc('rrp_painel', { p_token: sessao.token });
-      const [p, h, pe, rs, rl] = await Promise.all([
+      const [p, h, pe, rs, rl, lx] = await Promise.all([
         rpc('rrp_pesquisas_resumo', { p_token: sessao.token }).catch(() => []),
         rpc('rrp_historico_reinicios', { p_token: sessao.token }).catch(() => []),
         rpc('rrp_pedidos_reinicio', { p_token: sessao.token }).catch(() => []),
         rpc('rrp_respostas_resumo', { p_token: sessao.token }).catch(() => []),
-        rpc('rrp_relatos', { p_token: sessao.token }).catch(() => null)
+        rpc('rrp_relatos', { p_token: sessao.token }).catch(() => null),
+        rpc('rrp_lixeira', { p_token: sessao.token }).catch(() => [])
       ]);
       respostas = Array.isArray(rs) ? rs : [];
       relatosOk = Array.isArray(rl); relatos = relatosOk ? rl : [];
+      lixeira = Array.isArray(lx) ? lx : [];
       pesquisas = indexarPesquisas(p);
       historico = Array.isArray(h) ? h : [];
       pedidos = Array.isArray(pe) ? pe : [];
@@ -237,6 +239,8 @@ const Painel = (function(){
   }
   async function relato(id, status){
     const nota = ($('nota_' + id) || {}).value || null;
+    if(status === 'concluido' && !await confirmar({ icone: '🛡️', titulo: 'Concluir relato', palavra: 'CONCLUIR', botao: 'Concluir',
+      texto: 'O relato sai da lista de alertas em aberto e passa para "Concluídos". Confirme só depois do encaminhamento ter sido feito.' })) return;
     try{
       const r = await rpc('rrp_relato_atualizar', { p_token: sessao.token, p_id: id, p_status: status, p_nota: nota });
       if(!r || !r.ok){ alert((r && r.erro) || 'Não foi possível atualizar.'); return; }
@@ -244,6 +248,61 @@ const Painel = (function(){
     }catch(e){ alert(e.message); }
   }
 
+
+
+  // ---------- confirmação explícita ----------
+  const PRAZO_DIAS = 30;
+  const dataPrazo = () => new Date(Date.now() + PRAZO_DIAS * 864e5).toLocaleDateString('pt-BR');
+  function confirmar(o){
+    return new Promise(ok => {
+      const fundo = document.createElement('div');
+      fundo.className = 'cfm-fundo';
+      fundo.innerHTML = `<div class="cfm" role="dialog" aria-modal="true">
+        <h2>${o.icone || '⚠️'} ${esc(o.titulo)}</h2>
+        <p>${o.texto}</p>
+        ${o.desfaz === false ? '<p class="cfm-alerta">Esta ação <b>não pode ser desfeita</b> depois.</p>'
+          : `<p class="cfm-ok">↩ Se for engano, dá para desfazer até <b>${dataPrazo()}</b> em <b>🗑️ Lixeira e histórico de ações</b>, no fim do painel.</p>`}
+        <label>Para confirmar, digite <b>${o.palavra}</b>:<input class="cfm-campo" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+        <div class="linha" style="justify-content:flex-end;margin-top:12px"><button class="cfm-nao">Cancelar</button><button class="perigo cfm-sim" disabled>${esc(o.botao || 'Confirmar')}</button></div></div>`;
+      document.body.appendChild(fundo);
+      const campo = fundo.querySelector('.cfm-campo'), sim = fundo.querySelector('.cfm-sim');
+      const fim = v => { fundo.remove(); document.removeEventListener('keydown', tecla); ok(v); };
+      const tecla = ev => { if(ev.key === 'Escape') fim(false); };
+      document.addEventListener('keydown', tecla);
+      campo.addEventListener('input', () => { sim.disabled = campo.value.trim().toUpperCase() !== o.palavra; });
+      campo.addEventListener('keydown', ev => { if(ev.key === 'Enter' && !sim.disabled) fim(true); });
+      sim.onclick = () => fim(true);
+      fundo.querySelector('.cfm-nao').onclick = () => fim(false);
+      fundo.addEventListener('click', ev => { if(ev.target === fundo) fim(false); });
+      setTimeout(() => campo.focus(), 30);
+    });
+  }
+
+  // ---------- lixeira e histórico de ações ----------
+  let lixeira = [];
+  const ICONE_LX = { turma: '🏫', usuario: '👤', codigo: '🔑', aparelho: '📱', pesquisa: '📝', relato: '🛡️', reinicio: '🔄' };
+  function renderLixeira(){
+    const box = $('areaLixeira'); if(!box) return;
+    const lista = lixeira.filter(l => (!escSel || l.escola_id === escSel) && (!turSel || l.turma_id === turSel));
+    const abertos = lista.filter(l => !l.desfeito_em);
+    const dt = iso => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    const item = l => `<div class="lx ${l.desfeito_em ? 'lx-feito' : ''}">
+        <div><b>${ICONE_LX[l.tipo] || '•'} ${esc(l.resumo)}</b><br>
+        <span class="muted peq">${l.escola ? esc(l.escola) + ' · ' : ''}por ${esc(l.feito_por || '—')} em ${dt(l.feito_em)}${l.desfeito_em ? ` · <b style="color:#86efac">desfeito</b> por ${esc(l.desfeito_por || '—')} em ${dt(l.desfeito_em)}` : ` · pode ser desfeito até <b>${new Date(l.expira_em).toLocaleDateString('pt-BR')}</b>`}</span></div>
+        ${l.pode ? `<button class="mini pri" onclick="Painel.desfazer('${l.id}')">↩ Desfazer</button>` : ''}</div>`;
+    box.innerHTML = `<details ${abertos.length ? '' : ''}><summary>🗑️ Lixeira e histórico de ações (${abertos.length} que ainda podem ser desfeitas)</summary>
+      <p class="muted peq">Toda ação que apaga ou troca informação fica registrada aqui por ${PRAZO_DIAS} dias: excluir turma ou login, gerar código novo, liberar celular, remover folha de pesquisa, concluir relato e autorizar reinício. Dentro do prazo, quem tem permissão sobre a escola ou a turma pode desfazer. Depois do prazo, a cópia é apagada para sempre.${leitura() ? ' A Secretaria acompanha o histórico, mas não desfaz ações.' : ''}</p>
+      ${lista.length ? lista.map(item).join('') : '<p class="muted">Nenhuma ação registrada.</p>'}</details>`;
+  }
+  async function desfazer(id){
+    const l = lixeira.find(x => x.id === id); if(!l) return;
+    let aviso = '';
+    if(l.tipo === 'aparelho' || l.tipo === 'codigo') aviso = '<br><br>O aluno volta a usar o código e o celular de antes. Se ele já ativou outro celular, esse outro deixa de funcionar.';
+    if(l.tipo === 'turma') aviso = '<br><br>A turma volta com todos os alunos, códigos, progresso, pesquisas, relatos e professores vinculados.';
+    if(l.tipo === 'reinicio') aviso = '<br><br>A autorização é cancelada. Só funciona se o celular do aluno ainda não reiniciou o álbum.';
+    if(!await confirmar({ icone: '↩', titulo: 'Desfazer ação', texto: `<b>${esc(l.resumo)}</b>${aviso}`, palavra: 'DESFAZER', botao: 'Desfazer', desfaz: false })) return;
+    await acao('rrp_lixeira_desfazer', { p_id: id });
+  }
 
   // ---------- pedidos de reinício ----------
   function renderPedidos(){
@@ -281,7 +340,11 @@ const Painel = (function(){
     }catch(e){ alert(e.message); }
   }
   async function responderReinicio(id, autorizar){
-    if(autorizar && !confirm('Autorizar? Todo o progresso deste aluno no aparelho será apagado e não tem como desfazer.')) return;
+    const p = pedidos.find(x => x.id === id) || {};
+    if(autorizar && !await confirmar({ icone: '🔄', titulo: 'Autorizar reinício do álbum', palavra: 'AUTORIZAR', botao: 'Autorizar',
+      texto: `Aluno <b>nº ${p.numero || '?'}</b> da turma <b>${esc(p.turma || '')}</b>. Quando o celular dele abrir com internet, todo o progresso do aparelho (álbum, simulados, missões e game) será apagado. Antes disso, uma cópia fica guardada no Histórico de reinícios.<br><br>Enquanto o celular ainda não tiver reiniciado, a autorização pode ser cancelada.` })) return;
+    if(!autorizar && !await confirmar({ icone: '✋', titulo: 'Recusar pedido de reinício', palavra: 'RECUSAR', botao: 'Recusar', desfaz: false,
+      texto: `O pedido do aluno <b>nº ${p.numero || '?'}</b> será apagado. Se for engano, o aluno pode pedir de novo pelo álbum.` })) return;
     await acao('rrp_responder_reinicio', { p_aluno: id, p_autorizar: autorizar });
   }
 
@@ -334,6 +397,7 @@ const Painel = (function(){
     renderPedidos();
     renderDash();
     renderAdmin();
+    renderLixeira();
     const rede = perfil() === 'admin' || perfil() === 'secretaria';
     const todos = escolasVis().flatMap(e => turmasDoAno(e).flatMap(t => t.alunos));
     const fn = nomesFiltro();
@@ -408,21 +472,34 @@ const Painel = (function(){
     return acao('rrp_criar_usuario', { p_perfil: $(prefixo + '_p').value, p_escola: escola, p_usuario: $(prefixo + '_u').value, p_nome: $(prefixo + '_n').value, p_senha: $(prefixo + '_s').value }, prefixo + '_m');
   }
   const vincular = (u, t, ligar) => acao('rrp_usuario_turma', { p_usuario: u, p_turma: t, p_ligar: ligar });
-  const ativar = (u, ativo) => acao('rrp_usuario_ativo', { p_usuario: u, p_ativo: ativo });
-  function novaSenha(u, usuario){
-    const s = prompt(`Nova senha para ${usuario} (mínimo 8 caracteres). Entregue a senha pessoalmente.`);
-    if(s) acao('rrp_redefinir_senha', { p_usuario: u, p_senha: s });
+  async function ativar(u, ativo){
+    if(!ativo && !await confirmar({ icone: '⏸', titulo: 'Desativar login', palavra: 'DESATIVAR', botao: 'Desativar', desfaz: false,
+      texto: 'A pessoa sai do painel na hora e não consegue mais entrar. Para voltar, basta clicar em <b>Reativar</b> no mesmo login.' })) return;
+    acao('rrp_usuario_ativo', { p_usuario: u, p_ativo: ativo });
   }
-  function excluirUsuario(u, usuario){
-    if(confirm(`Excluir o login ${usuario}? O progresso dos alunos não é apagado.`)) acao('rrp_excluir_usuario', { p_usuario: u });
+  async function novaSenha(u, usuario){
+    const s = prompt(`Nova senha para ${usuario} (mínimo 8 caracteres). Entregue a senha pessoalmente.`);
+    if(!s) return;
+    if(!await confirmar({ icone: '🔒', titulo: 'Trocar a senha de ' + usuario, palavra: 'CONFIRMAR', desfaz: false,
+      texto: 'A senha antiga deixa de funcionar e a pessoa sai do painel. Ela entra de novo com a senha nova.' })) return;
+    acao('rrp_redefinir_senha', { p_usuario: u, p_senha: s });
+  }
+  async function excluirUsuario(u, usuario){
+    if(await confirmar({ icone: '👤', titulo: 'Excluir o login ' + usuario, palavra: 'EXCLUIR', botao: 'Excluir login',
+      texto: 'A pessoa não consegue mais entrar no painel. O progresso dos alunos não é apagado.' })) acao('rrp_excluir_usuario', { p_usuario: u });
   }
   const addAluno = t => acao('rrp_adicionar_aluno', { p_turma: t });
-  function liberar(a, novo){
-    const txt = novo ? 'Gerar um código novo para este aluno? O cartão antigo deixa de funcionar e será preciso imprimir outro.' : 'Liberar o código para ser usado em outro celular? Use quando o aluno trocar de aparelho.';
-    if(confirm(txt)) acao('rrp_liberar_aparelho', { p_aluno: a, p_novo_codigo: novo });
+  async function liberar(a, novo){
+    const ok = novo
+      ? await confirmar({ icone: '🔑', titulo: 'Gerar código novo', palavra: 'CONFIRMAR', botao: 'Gerar código novo',
+          texto: 'Use quando o aluno perdeu o cartão. O código antigo deixa de funcionar e será preciso imprimir um cartão novo. O progresso do aluno continua guardado.' })
+      : await confirmar({ icone: '📱', titulo: 'Liberar celular', palavra: 'CONFIRMAR', botao: 'Liberar',
+          texto: 'Use quando o aluno trocar de celular. O mesmo código poderá ser digitado no aparelho novo.' });
+    if(ok) acao('rrp_liberar_aparelho', { p_aluno: a, p_novo_codigo: novo });
   }
-  function excluirTurma(t, nome){
-    if(prompt(`Isto apaga a turma ${nome} e todos os códigos e progressos dela. Para confirmar, digite EXCLUIR`) === 'EXCLUIR') acao('rrp_excluir_turma', { p_turma: t });
+  async function excluirTurma(t, nome){
+    if(await confirmar({ icone: '🏫', titulo: 'Excluir a turma ' + nome, palavra: 'EXCLUIR', botao: 'Excluir turma',
+      texto: `A turma <b>${esc(nome)}</b> some do painel com todos os códigos, o progresso dos alunos, as pesquisas lançadas, os relatos e os professores vinculados. Os cartões impressos deixam de funcionar.` })) acao('rrp_excluir_turma', { p_turma: t });
   }
 
   function achar(eId, tId){ const e = dados.escolas.find(x => x.id === eId); return { e, t: e && e.turmas.find(x => x.id === tId) }; }
@@ -579,7 +656,7 @@ const Painel = (function(){
     if(sessao) carregar(); else mostrar('login');
   }
 
-  return { relato, responderReinicio, baixarCopia, abrirLancamento, tipoLanc: trocarTipo, digitarLanc, desfazerLanc, exportarTudo, relatorio, certificados,
+  return { desfazer, relato, responderReinicio, baixarCopia, abrirLancamento, tipoLanc: trocarTipo, digitarLanc, desfazerLanc, exportarTudo, relatorio, certificados,
     entrar, sair, abrirSenha, trocarSenha, carregar, mostrar, ano: trocarAno, escola: trocarEscola, turma: trocarTurma, criarEscola, criarTurma, criarLogin, vincular, ativar, novaSenha, excluirUsuario,
     addAluno, liberar, excluirTurma, cartoes, csv, nome: salvarNome };
 })();
