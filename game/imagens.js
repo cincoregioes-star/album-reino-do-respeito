@@ -90,7 +90,7 @@
   const W_PONTE = 13, AR_PONTE = 283 / 768;
   const posPonte = p => ({ l: p[0] - W_PONTE / 2, t: p[1] - W_PONTE * AR_PONTE * AR / 2, w: W_PONTE });
   const maxGente = i => Math.min(RUAS[i].length, 2 + Math.floor(i * 3 / 7)); // poucas pessoas nas primeiras ilhas, mais nas últimas
-  const W_DECOR = { 'decor/horta': 10, 'decor/pomar': 9, 'decor/tomate': 5, 'decor/secretaria': 9.5 };
+  const W_DECOR = { 'decor/horta': 10, 'decor/horta2': 10, 'decor/pomar': 9, 'decor/pomar2': 9, 'decor/tomate': 5.5, 'decor/tomate2': 5.5, 'decor/secretaria': 9.5 };
   const posEnfeite = (p, nome) => { const w = W_DECOR[nome] || W_ENF; return { l: p[0] - w / 2, t: p[1] - w * AR * .78, w }; };
   const caminho = c => c === 'ponte' ? 'decor/ponte' : c.startsWith('decor/') ? c : 'predios/' + c;
   function ilha(i, I, built, h, comCeu, gente) {
