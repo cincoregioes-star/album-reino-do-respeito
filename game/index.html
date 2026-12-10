@@ -39,6 +39,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ilhaImg .lote{position:absolute;height:auto;filter:drop-shadow(0 6px 5px rgba(0,30,60,.35))}
 .ilhaImg .lote.pronto{animation:surge .6s cubic-bezier(.3,1.5,.5,1)}
 .ilhaImg .lote.obra{opacity:.92}
+.ilhaImg .lote.gente{filter:drop-shadow(0 3px 2px rgba(0,30,60,.35));transform-origin:50% 100%;animation:passeia 7s ease-in-out infinite;pointer-events:none}
+@keyframes passeia{0%,100%{transform:translateX(0) scaleX(var(--vira,1))}25%{transform:translateX(-18%) translateY(-3%) scaleX(var(--vira,1))}50%{transform:translateX(-30%) scaleX(var(--vira,1))}75%{transform:translateX(-12%) translateY(-3%) scaleX(var(--vira,1))}}
 @keyframes surge{from{transform:scale(.3) translateY(30%);opacity:0}}
 img{-webkit-user-drag:none;user-select:none}
 .icImg{display:inline-block;vertical-align:middle}
@@ -783,11 +785,11 @@ img{-webkit-user-drag:none;user-select:none}
 <div id="toast"></div>
 </div>
 
-<script src="arte.js"></script>
-<script src="imagens.js"></script>
-<script src="fases.js"></script>
-<script src="core.js"></script>
-<script src="perguntas.js"></script>
+<script src="arte.js?v=20261210b"></script>
+<script src="imagens.js?v=20261210b"></script>
+<script src="fases.js?v=20261210b"></script>
+<script src="core.js?v=20261210b"></script>
+<script src="perguntas.js?v=20261210b"></script>
 <script src="../respostas-rr.js?v=1"></script>
 <script>
 {
@@ -1018,6 +1020,11 @@ function ganharXp(n) {
   }
 }
 /* ilha para mostrar no reino: a da próxima fase, ou a anterior se a ponte ainda não foi construída */
+/* quantos personagens do álbum aparecem na ilha: crescem conforme as fases da ilha são vencidas */
+function genteIlha(i) {
+  const max = RRArte.maxGente ? RRArte.maxGente(i) : 0, feitas = Math.max(0, Math.min(QTD[i], S.prog - INICIO[i]));
+  return Math.ceil(max * feitas / QTD[i]);
+}
 function ilhaAtual() { const i = ilhaDe(Math.min(S.prog, NF - 1)); return ilhaLiberada(i) ? i : i - 1; }
 function barraTitulo() {
   const t = S.titulo, prox = TITULOS[t + 1];
@@ -1055,7 +1062,7 @@ function renderReino() {
   const i = S.vista, I = ILHAS[i];
   $('rNome').textContent = I.nome; $('rTema').textContent = `Ilha ${i + 1} de ${NI} · ${I.tema}`;
   $('ilAnt').disabled = i === 0; $('ilProx').disabled = i === NI - 1 || !ilhaLiberada(i + 1);
-  $('cena').innerHTML = `<div class="fundoBlur" style="background-image:url('${IMG('ilhas/ilha-' + (i + 1))}')"></div>` + ilhaSVG(i, I, S.cons[i], null, false);
+  $('cena').innerHTML = `<div class="fundoBlur" style="background-image:url('${IMG('ilhas/ilha-' + (i + 1))}')"></div>` + ilhaSVG(i, I, S.cons[i], null, false, genteIlha(i));
   cenaPan = 0; $('cena').style.setProperty('--pan', '0px'); ajustarCena();
   const feitas = Math.max(0, Math.min(QTD[i], S.prog - INICIO[i]));
   let h = barraTitulo();
@@ -1116,7 +1123,8 @@ function animarObra(i, k, fim) {
   // enfeites: a obra acontece no lugar de grama reservado para aquele enfeite
   const nEnf = ILHAS[i].cons.slice(0, k).filter(x => x[3] === 'enfeite').length;
   const pEnf = c[3] === 'enfeite' && RRArte.ENFEITES ? (RRArte.ENFEITES[i] || [])[nEnf] : null;
-  const p = alvo ? RRArte.LOTES[i][k] : pEnf || [50, 45];
+  const pPonte = c[3] === 'ponte' && RRArte.PONTES ? RRArte.PONTES[i] : null;
+  const p = alvo ? RRArte.LOTES[i][k] : pEnf || pPonte || [50, 45];
   const q = pEnf ? (() => { const e = RRArte.posEnfeite(pEnf), w = e.w * 1.25; return { l: pEnf[0] - w / 2, t: pEnf[1] - w * (1280 / 714) * .8, w }; })() : RRArte.posLote(p, 'construcao');
   // aproxima a câmera desse terreno
   im.style.transition = 'transform .7s ease'; im.style.transformOrigin = `${p[0]}% ${p[1]}%`;
@@ -1147,7 +1155,7 @@ function animarObra(i, k, fim) {
     som('construir'); setTimeout(() => som('estrela'), 250);
     fx.classList.add('flash');
     et.src = IMG(c[3] === 'ponte' ? 'decor/ponte' : c[1].startsWith('decor/') ? c[1] : 'predios/' + c[1]);
-    const q2 = alvo ? RRArte.posLote(p, c[1]) : pEnf ? RRArte.posEnfeite(pEnf) : null;
+    const q2 = alvo ? RRArte.posLote(p, c[1]) : pEnf ? RRArte.posEnfeite(pEnf) : pPonte ? RRArte.posPonte(pPonte) : null;
     if (q2) { fx.style.left = q2.l + '%'; fx.style.top = q2.t + '%'; fx.style.width = q2.w + '%'; }
     et.classList.remove('bate'); et.classList.add('surge');
     info.querySelector('.oNome').textContent = c[0] + ' pronto!';
@@ -1196,7 +1204,7 @@ function renderMapa() {
     const aviso = lib ? '' : S.prog >= INICIO[i] ? `Construa a ponte ${artI(i - 1, 'na', 'no')} ${ILHAS[i - 1].nome}` : `Conclua ${artI(i - 1, 'a', 'o')} ${ILHAS[i - 1].nome}`;
     h += `<section class="secIlha ${lado} ${lib ? '' : 'fechada'}" id="secIlha${i}" style="--c1:${I.ceu[0]}">
       <div class="rotIlha t">${i + 1}. ${I.nome}</div>
-      <div class="ilhaMapa" data-ilha="${i}">${ilhaSVG(i, I, S.cons[i], null)}${lib ? '' : `<div class="cadeadoMapa">${IC.cadeado(40)}<span>${aviso}</span></div>`}</div>
+      <div class="ilhaMapa" data-ilha="${i}">${ilhaSVG(i, I, S.cons[i], null, false, genteIlha(i))}${lib ? '' : `<div class="cadeadoMapa">${IC.cadeado(40)}<span>${aviso}</span></div>`}</div>
       <div class="nos">${nos}</div></section>`;
     if (i < NI - 1) {
       const pf = ponteFeita(i), k = I.cons.findIndex(c => c[3] === 'ponte');
@@ -1279,7 +1287,7 @@ function renderMundo() {
     const completa = feitas === QTD[i];
     const aviso = lib ? '' : S.prog >= INICIO[i] ? 'Construa a ponte' : 'Bloqueada';
     h += `<div class="mIlha ${lib ? '' : 'fechada'} ${i === atual ? 'atual' : ''} ${completa ? 'completa' : ''}" data-mi="${i}" style="left:${x}px;top:${y - ART_H * ART_CY}px;--px:${i % 2 ? 95 : -95}px">
-      <div class="arte">${ilhaSVG(i, I, S.cons[i], null)}${lib ? '' : `<div class="nevoa"></div><div class="cad">${IC.cadeado(54)}</div>`}</div>
+      <div class="arte">${ilhaSVG(i, I, S.cons[i], null, false, genteIlha(i))}${lib ? '' : `<div class="nevoa"></div><div class="cad">${IC.cadeado(54)}</div>`}</div>
       ${i === atual ? `<div class="voce"><img src="${IMG('personagens/leo-retrato')}" alt=""><i>Você</i></div>` : ''}
       <div class="placa"><b>${i + 1}. ${I.nome}</b><span>${lib ? `<em style="font-style:normal">★ ${est}/${QTD[i] * 3}</em><em style="font-style:normal">Fases ${feitas}/${QTD[i]}</em>` : `${IC.cadeado(18)} ${aviso}`}</span></div>
     </div>`;
