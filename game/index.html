@@ -1350,12 +1350,12 @@ function config(apagar) {
   janela(`${htmlVolume()}
     <p style="font-size:13.5px;margin-top:12px">Idealização e projeto pedagógico: <b>Prof. Carlos André Tavares de Lima</b><br>Game do álbum Combate ao Bullying e ao Cyberbullying</p>
     <p><a href="../index.html" style="font-weight:900;color:#1f5fbf">📖 Voltar ao álbum</a></p>
-    <div class="botoes"><button class="btn azul peq" data-a="cheia">${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</button><button class="btn azul peq" data-a="historia">Rever a história</button><button class="btn ${apagar ? 'laranja' : 'cinza'} peq" data-a="apagar">${apagar ? 'Tem certeza? Toque para apagar' : 'Apagar progresso do jogo'}</button></div>`,
+    <div class="botoes"><button class="btn azul peq" data-a="cheia">${document.fullscreenElement ? 'Sair da tela cheia' : 'Tela cheia'}</button><button class="btn azul peq" data-a="historia">Rever a história</button><button class="btn cinza peq" data-a="pedir">🔒 Pedir ao professor para reiniciar</button></div>`,
     { rib: 'Configurações', acao: a => {
       if (trocarSomMusica(a)) config();
       else if (a === 'historia') { fecharJanela(); historia('tudo'); }
       else if (a === 'cheia') { telaCheia(); fecharJanela(); }
-      else if (a === 'apagar') { if (!apagar) config(true); else { const som0 = S.som, mus = S.musica; S = novo(); S.som = som0; S.musica = mus; guardar(); fecharJanela(); mostrar('sReino'); toast('Progresso apagado.'); } }
+      else if (a === 'pedir') { location.href = '../index.html?reiniciar=1'; }
     } });
 }
 
