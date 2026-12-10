@@ -91,17 +91,19 @@ const Painel = (function(){
   async function carregar(){
     try{
       dados = await rpc('rrp_painel', { p_token: sessao.token });
-      const [p, h, pe, rs, rl, lx] = await Promise.all([
+      const [p, h, pe, rs, rl, lx, vs] = await Promise.all([
         rpc('rrp_pesquisas_resumo', { p_token: sessao.token }).catch(() => []),
         rpc('rrp_historico_reinicios', { p_token: sessao.token }).catch(() => []),
         rpc('rrp_pedidos_reinicio', { p_token: sessao.token }).catch(() => []),
         rpc('rrp_respostas_resumo', { p_token: sessao.token }).catch(() => []),
         rpc('rrp_relatos', { p_token: sessao.token }).catch(() => null),
-        rpc('rrp_lixeira', { p_token: sessao.token }).catch(() => [])
+        rpc('rrp_lixeira', { p_token: sessao.token }).catch(() => []),
+        dados.perfil === 'admin' ? rpc('rrp_visitantes_resumo', { p_token: sessao.token }).catch(() => null) : null
       ]);
       respostas = Array.isArray(rs) ? rs : [];
       relatosOk = Array.isArray(rl); relatos = relatosOk ? rl : [];
       lixeira = Array.isArray(lx) ? lx : [];
+      visitantes = vs && vs.ok ? vs : null;
       pesquisas = indexarPesquisas(p);
       historico = Array.isArray(h) ? h : [];
       pedidos = Array.isArray(pe) ? pe : [];
@@ -278,6 +280,20 @@ const Painel = (function(){
     });
   }
 
+  // ---------- visitantes sem código (contador anônimo, só administrador) ----------
+  let visitantes = null;
+  function blocoVisitantes(){
+    if(!visitantes) return '<p class="muted peq">Contador de visitantes indisponível no momento.</p>';
+    const v = visitantes, n = x => x == null ? '0' : String(x).replace('.', ',');
+    const max = Math.max(1, ...v.dias.map(d => d.n));
+    const barras = v.dias.map(d => { const dt = new Date(d.dia + 'T12:00:00'); return `<div class="vb" title="${dt.toLocaleDateString('pt-BR')}: ${d.n}"><span style="height:${Math.round(d.n / max * 100)}%"></span><b>${d.n || ''}</b><i>${dt.getDate()}/${dt.getMonth() + 1}</i></div>`; }).join('');
+    return `<p class="muted peq">Pessoas que abriram o álbum <b>sem código de aluno</b> (fora das turmas do piloto). Cada celular conta uma vez por dia, identificado só por um número aleatório: nenhum nome, telefone ou localização. Quem depois recebe um código deixa de contar aqui. Visível apenas para o administrador.</p>
+      <div class="metricas"><div><span>Hoje · últimos 7 dias</span><b>${n(v.hoje)} · ${n(v.semana)}</b></div><div><span>Últimos 30 dias · total</span><b>${n(v.mes)} · ${n(v.total)}</b></div>
+      <div><span>Voltaram em outro dia</span><b>${n(v.voltaram)}</b></div><div><span>Jogaram o game · completaram o álbum</span><b>${n(v.jogaram)} · ${n(v.completos)}</b></div></div>
+      <p class="peq">Média por visitante: <b>${n(v.media_fig)}</b> figurinhas e <b>${n(v.media_fases)}</b> fases do game.${v.primeiro ? ' Contando desde ' + new Date(v.primeiro).toLocaleDateString('pt-BR') + '.' : ''}</p>
+      <div class="vgraf">${barras}</div>`;
+  }
+
   // ---------- lixeira e histórico de ações ----------
   let lixeira = [];
   const ICONE_LX = { turma: '🏫', usuario: '👤', codigo: '🔑', aparelho: '📱', pesquisa: '📝', relato: '🛡️', reinicio: '🔄', reinicio_local: '📱' };
@@ -383,7 +399,8 @@ const Painel = (function(){
       <details><summary>Logins da Secretaria e da administração (${dados.rede.length})</summary>
         <div class="usuarios">${dados.rede.map(u => linhaUsuario(u, [])).join('') || '<p class="muted peq">Nenhum.</p>'}</div>
         ${formLogin('rede', ['secretaria', 'admin'])}</details>
-      <p class="muted peq">Logins de coordenação e de professores são criados dentro de cada escola, abaixo.</p>`;
+      <p class="muted peq">Logins de coordenação e de professores são criados dentro de cada escola, abaixo.</p>
+      <details><summary>👀 Visitantes sem código (anônimo)${visitantes ? ` · ${visitantes.semana} nos últimos 7 dias` : ''}</summary>${blocoVisitantes()}</details>`;
   }
 
   // ---------- tela principal ----------

@@ -1,0 +1,3 @@
+-- Contador anônimo de quem usa o álbum sem código de aluno (aplicado em 10/12/2026 como migração rrp_visitantes_anonimos).
+-- Guarda só: número aleatório do aparelho, dias de uso, figurinhas, fases e simulados. Sem nome, telefone ou localização.
+-- Funções: rrp_visitante_ping (app, no máximo 1 envio por dia) e rrp_visitantes_resumo (só administrador).

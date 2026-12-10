@@ -146,12 +146,28 @@
     if(btn){ btn.disabled = false; btn.textContent = 'Confirmar código'; }
   };
 
+  function progressoGame(){
+    let fases = 0, estrelas = 0;
+    try{ const g = JSON.parse(localStorage.getItem('rr_album_game_v1') || 'null'); if(g){ fases = Math.min(50, g.prog || 0); estrelas = Object.values(g.est || {}).reduce((s, v) => s + (+v || 0), 0); } }catch(e){}
+    return { fases, estrelas };
+  }
+
+  /* Quem usa sem código de aluno entra só num contador anônimo (no máximo um envio por dia):
+     um número aleatório do aparelho e quantas figurinhas, fases e simulados fez. Nenhum nome ou localização. */
+  function contarVisitante(){
+    if(!ATIVO || codigo() || !navigator.onLine || typeof window.cbProgresso !== 'function') return;
+    const hoje = new Date().toDateString();
+    if(localStorage.getItem('rrp_visita_v1') === hoje) return;
+    const p = window.cbProgresso(), g = progressoGame();
+    rpc('rrp_visitante_ping', { p_device: device(), p_figurinhas: p.figurinhas, p_fases: g.fases, p_simulados: p.simulados })
+      .then(r => { if(r && r.ok !== undefined) localStorage.setItem('rrp_visita_v1', hoje); }).catch(() => {});
+  }
+
   let enviando = false;
   async function enviar(forcar){
     if(!ATIVO || !codigo() || enviando || !navigator.onLine || typeof window.cbProgresso !== 'function') return;
     const p = window.cbProgresso();
-    let fases = 0, estrelas = 0;
-    try{ const g = JSON.parse(localStorage.getItem('rr_album_game_v1') || 'null'); if(g){ fases = Math.min(50, g.prog || 0); estrelas = Object.values(g.est || {}).reduce((s, v) => s + (+v || 0), 0); } }catch(e){}
+    const { fases, estrelas } = progressoGame();
     const assinatura = `${p.figurinhas}|${p.simulados}|${p.pacotes}|${fases}|${estrelas}|${new Date().toDateString()}`;
     if(!forcar && localStorage.getItem(K_ULT) === assinatura) return;
     enviando = true;
@@ -196,6 +212,8 @@
     setInterval(conferirReinicio, 60000);
     window.addEventListener('online', conferirReinicio);
     enviar(false);
+    setTimeout(contarVisitante, 3000);
+    window.addEventListener('online', contarVisitante);
     setInterval(() => enviar(false), 30000);
     window.addEventListener('online', () => enviar(false));
     document.addEventListener('visibilitychange', () => { if(document.visibilityState === 'hidden') enviar(false); });
