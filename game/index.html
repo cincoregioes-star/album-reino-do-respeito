@@ -1112,9 +1112,12 @@ function animarObra(i, k, fim) {
   const c = ILHAS[i].cons[k], cena = $('cena'), im = cena.querySelector('.ilhaImg');
   const fechar = !$('sReino').classList.contains('semTarefas'); $('sReino').classList.add('semTarefas', 'obrando');
   // a obra acontece no próprio terreno da tarefa (prédios); enfeites e ponte usam o centro da ilha
-  const alvo = im.querySelector(`.lote[data-k="${k}"]`);
-  const p = alvo ? RRArte.LOTES[i][k] : [50, 45];
-  const q = RRArte.posLote(p, 'construcao');
+  const alvo = c[3] === 'predio' ? im.querySelector(`.lote.obra[data-k="${k}"], .lote[data-k="${k}"]:not(.enfeite)`) : null;
+  // enfeites: a obra acontece no lugar de grama reservado para aquele enfeite
+  const nEnf = ILHAS[i].cons.slice(0, k).filter(x => x[3] === 'enfeite').length;
+  const pEnf = c[3] === 'enfeite' && RRArte.ENFEITES ? (RRArte.ENFEITES[i] || [])[nEnf] : null;
+  const p = alvo ? RRArte.LOTES[i][k] : pEnf || [50, 45];
+  const q = pEnf ? (() => { const e = RRArte.posEnfeite(pEnf), w = e.w * 1.25; return { l: pEnf[0] - w / 2, t: pEnf[1] - w * (1280 / 714) * .8, w }; })() : RRArte.posLote(p, 'construcao');
   // aproxima a câmera desse terreno
   im.style.transition = 'transform .7s ease'; im.style.transformOrigin = `${p[0]}% ${p[1]}%`;
   im.style.transform = `translate(calc(-50% + var(--pan,0px)),-50%) scale(1.45)`;
@@ -1144,7 +1147,8 @@ function animarObra(i, k, fim) {
     som('construir'); setTimeout(() => som('estrela'), 250);
     fx.classList.add('flash');
     et.src = IMG(c[3] === 'ponte' ? 'decor/ponte' : c[1].startsWith('decor/') ? c[1] : 'predios/' + c[1]);
-    if (alvo) { const q2 = RRArte.posLote(p, c[1]); fx.style.left = q2.l + '%'; fx.style.top = q2.t + '%'; fx.style.width = q2.w + '%'; }
+    const q2 = alvo ? RRArte.posLote(p, c[1]) : pEnf ? RRArte.posEnfeite(pEnf) : null;
+    if (q2) { fx.style.left = q2.l + '%'; fx.style.top = q2.t + '%'; fx.style.width = q2.w + '%'; }
     et.classList.remove('bate'); et.classList.add('surge');
     info.querySelector('.oNome').textContent = c[0] + ' pronto!';
     for (let p = 0; p < 14; p++) { const d = document.createElement('span'); d.className = 'brilho'; const a = p / 14 * 6.28, r0 = fx.offsetWidth * .7; d.style.setProperty('--dx', Math.cos(a) * r0 + 'px'); d.style.setProperty('--dy', Math.sin(a) * r0 + 'px'); fx.appendChild(d); }

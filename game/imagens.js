@@ -53,19 +53,20 @@
   ];
   /* parte visível de cada imagem de prédio (x0, y0, x1, y1 em fração), para assentar o prédio pronto no mesmo terreno da obra */
   const BBOX = {"1-biblioteca": [0.055, 0.036, 0.948, 0.964], "1-mural": [0.036, 0.146, 0.964, 0.852], "1-patio": [0.036, 0.133, 0.964, 0.867], "2-centro-comunitario": [0.036, 0.07, 0.964, 0.93], "2-ponto-onibus": [0.036, 0.161, 0.964, 0.836], "2-praca": [0.036, 0.148, 0.964, 0.852], "3-arquibancada": [0.036, 0.036, 0.961, 0.964], "3-quadra": [0.036, 0.115, 0.964, 0.885], "3-vestiario": [0.036, 0.049, 0.964, 0.951], "4-central-ajuda": [0.073, 0.036, 0.927, 0.964], "4-praca-wifi": [0.036, 0.151, 0.964, 0.846], "4-torre-sinal": [0.141, 0.036, 0.859, 0.964], "5-arena-gamer": [0.036, 0.154, 0.964, 0.844], "5-laboratorio": [0.036, 0.12, 0.964, 0.88], "5-torre-privacidade": [0.242, 0.036, 0.758, 0.964], "6-jardim": [0.036, 0.091, 0.964, 0.906], "6-ponte": [0.036, 0.167, 0.964, 0.833], "6-sala-escuta": [0.044, 0.036, 0.956, 0.964], "7-casa-familia": [0.036, 0.117, 0.964, 0.883], "7-coordenacao": [0.036, 0.104, 0.964, 0.896], "7-farol": [0.18, 0.036, 0.82, 0.964], "8-anfiteatro": [0.036, 0.146, 0.964, 0.854], "8-arvore-paz": [0.073, 0.036, 0.924, 0.964], "8-castelo": [0.115, 0.036, 0.885, 0.964], "construcao": [0.036, 0.148, 0.964, 0.852]};
-  const W_OBRA = 17, AR = 1280 / 714;
+  const W_OBRA = 11, W_ENF = 7, AR = 1280 / 714; // larguras em % da ilha: cabem dentro da cerca de cada terreno
   function posLote(p, nome) { // devolve {l, t, w} em % para a imagem 'nome' assentada no terreno p
     const c = BBOX.construcao, b = BBOX[nome] || c;
-    const w = W_OBRA * Math.max(1, Math.min(1.3, (c[2] - c[0]) / (b[2] - b[0])));
+    const w = W_OBRA * Math.max(1, Math.min(1.15, (c[2] - c[0]) / (b[2] - b[0])));
     const base = p[1] - W_OBRA * AR * .5 + c[3] * W_OBRA * AR;   // chão da obra
     return { l: p[0] - (b[0] + b[2]) / 2 * w, t: base - b[3] * w * AR, w };
   }
   /* ilha com os prédios: construídos aparecem prontos; os outros mostram a obra */
   /* lugares de grama livre para os enfeites (estátua, fonte...) em cada ilha, em % da imagem */
   const ENFEITES = [
-    [[41, 60], [62, 70], [74, 46]], [[48, 66], [74, 48], [33, 30]], [[49, 34], [64, 67], [40, 70]], [[72, 46], [36, 30], [66, 72]],
+    [[41, 60], [51, 68], [74, 46]], [[48, 66], [74, 48], [33, 30]], [[49, 34], [64, 67], [40, 70]], [[72, 46], [36, 30], [66, 72]],
     [[61, 68], [47, 58], [73, 40]], [[54, 40], [78, 50], [30, 42]], [[71, 41], [50, 56], [70, 60]], [[75, 53], [57, 72], [28, 45], [36, 64]]
   ];
+  const posEnfeite = p => ({ l: p[0] - W_ENF / 2, t: p[1] - W_ENF * AR * .78, w: W_ENF });
   const caminho = c => c === 'ponte' ? 'decor/ponte' : c.startsWith('decor/') ? c : 'predios/' + c;
   function ilha(i, I, built, h, comCeu) {
     const pecas = [];
@@ -77,12 +78,12 @@
     I.cons.forEach((c, k) => {
       if (c[3] !== 'enfeite') return;
       const p = ENFEITES[i][e++]; if (!p || !(built && built[k])) return;
-      const w = 12;
-      pecas.push(`<img class="lote pronto enfeite" src="${img(caminho(c[1]))}" alt="${c[0]}" style="left:${p[0] - w / 2}%;top:${p[1] - w * 1.793 * .78}%;width:${w}%;z-index:${Math.round(p[1])}" draggable="false">`);
+      const q = posEnfeite(p);
+      pecas.push(`<img class="lote pronto enfeite" data-k="${k}" src="${img(caminho(c[1]))}" alt="${c[0]}" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;z-index:${Math.round(p[1])}" draggable="false">`);
     });
     return `<div class="ilhaImg${comCeu ? ' ceu' : ''}" style="${h ? `height:${h}px;` : ''}"><img class="base" src="${img('ilhas/ilha-' + (i + 1))}" alt="${I.nome}" draggable="false">${pecas.join('')}</div>`;
   }
   const predio = (c, w) => `<img class="miniImg" src="${img(caminho(c))}" alt="" style="width:${px(w || 44)};height:${px(w || 44)}" draggable="false">`;
 
-  root.RRArte = Object.assign({}, A, { URL_IC: URL, makeSprites, TROLL, HEROI, IC, ilha, predio, IMG: img, LOTES, posLote });
+  root.RRArte = Object.assign({}, A, { URL_IC: URL, makeSprites, TROLL, HEROI, IC, ilha, predio, IMG: img, LOTES, posLote, ENFEITES, posEnfeite });
 })(window);
