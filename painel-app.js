@@ -280,7 +280,7 @@ const Painel = (function(){
 
   // ---------- lixeira e histórico de ações ----------
   let lixeira = [];
-  const ICONE_LX = { turma: '🏫', usuario: '👤', codigo: '🔑', aparelho: '📱', pesquisa: '📝', relato: '🛡️', reinicio: '🔄' };
+  const ICONE_LX = { turma: '🏫', usuario: '👤', codigo: '🔑', aparelho: '📱', pesquisa: '📝', relato: '🛡️', reinicio: '🔄', reinicio_local: '📱' };
   function renderLixeira(){
     const box = $('areaLixeira'); if(!box) return;
     const lista = lixeira.filter(l => (!escSel || l.escola_id === escSel) && (!turSel || l.turma_id === turSel));

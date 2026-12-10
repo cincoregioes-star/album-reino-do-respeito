@@ -245,3 +245,9 @@ revoke all on function rrp_pode_desfazer(rrp_usuarios, rrp_lixeira) from public,
 grant execute on function rrp_lixeira(uuid), rrp_lixeira_desfazer(uuid, uuid), rrp_excluir_turma(uuid, uuid), rrp_excluir_usuario(uuid, uuid),
   rrp_liberar_aparelho(uuid, uuid, boolean), rrp_excluir_pesquisa(uuid, uuid), rrp_relato_atualizar(uuid, uuid, text, text),
   rrp_responder_reinicio(uuid, uuid, boolean) to anon, authenticated;
+
+-- ============================================================
+-- Autorização do reinício no próprio celular do aluno (aplicado em 10/12/2026)
+-- Só professor (da turma), coordenação (da escola) ou administrador. Fica registrado no histórico.
+-- O texto completo está na migração rrp_autorizar_presencial do Supabase.
+-- ============================================================

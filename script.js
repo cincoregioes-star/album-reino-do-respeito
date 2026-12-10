@@ -764,7 +764,9 @@ function confirmarReinicio(){
   }
   const presente = info.ativo ? `<details style="margin-top:16px;font-size:.9rem;opacity:.9"><summary style="cursor:pointer">👩‍🏫 O professor está aqui? Autorizar neste aparelho</summary>
       <input id="cbProfUsuario" autocomplete="off" autocapitalize="none" placeholder="Usuário do professor" style="${CAMPO_PROF}"><br>
-      <input id="cbProfSenha" type="password" autocomplete="new-password" placeholder="Senha" style="${CAMPO_PROF}">
+      <input id="cbProfSenha" type="password" autocomplete="new-password" placeholder="Senha" style="${CAMPO_PROF}"><br>
+      <p style="margin:8px 0 2px;font-size:.85rem">Isto apaga <b>todo o progresso deste celular</b> (álbum, simulados, missões e game). Para confirmar, digite <b>REINICIAR</b>:</p>
+      <input id="cbProfPalavra" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="REINICIAR" style="${CAMPO_PROF}">
       <p id="cbProfMsg" style="min-height:1.3em;color:#fca5a5;font-weight:700;margin:6px 0"></p>
       <button class="btn" id="cbProfOk" style="background:#b91c1c;color:#fff" onclick="executarReinicio()">Autorizar e reiniciar</button></details>` : "";
   modal(`<div class="dx13-card" style="text-align:center"><h2>🔒 Pedir ao professor para reiniciar</h2>${corpo}${presente}</div>`);
@@ -783,6 +785,8 @@ async function executarReinicio(){
   const u = document.getElementById("cbProfUsuario"), s = document.getElementById("cbProfSenha"), msg = document.getElementById("cbProfMsg"), ok = document.getElementById("cbProfOk");
   if(!u || !s) return;
   if(!u.value.trim() || !s.value){ msg.textContent = "Digite o usuário e a senha do professor."; return; }
+  const pal = document.getElementById("cbProfPalavra");
+  if(!pal || pal.value.trim().toUpperCase() !== "REINICIAR"){ msg.textContent = "Para confirmar, digite REINICIAR."; return; }
   if(typeof window.cbpAutorizarProfessor !== "function"){ msg.textContent = "Não foi possível verificar o professor."; return; }
   ok.disabled = true; msg.style.color = "#fde68a"; msg.textContent = "Verificando...";
   const r = await window.cbpAutorizarProfessor(u.value.trim(), s.value);

@@ -6,6 +6,8 @@
 (function(){
   const CFG = window.CB_PAINEL || {};
   const ATIVO = !!(CFG.url && CFG.key);
+  const K_PED = 'rrp_reinicio_pedido_v1';
+  let conferindo = false;
   const K_DEV = 'rrp_device_v1', K_COD = 'rrp_codigo_v1', K_INFO = 'rrp_info_v1', K_ULT = 'rrp_ultimo_envio_v1';
 
   function device(){
@@ -57,15 +59,20 @@
   window.cbpAutorizarProfessor = async function(usuario, senha){
     if(!CFG.url || !CFG.key) return { ok: false, erro: 'O painel do professor não está configurado.' };
     let r;
-    try{ r = await rpc('rrp_login', { p_usuario: usuario, p_senha: senha }); }
+    try{ r = await rpc('rrp_autorizar_presencial', { p_usuario: usuario, p_senha: senha, p_codigo: codigo() || null, p_device: device() }); }
     catch(e){ return { ok: false, erro: 'Sem internet. Conecte o aparelho para o professor autorizar.' }; }
     if(!r || !r.ok) return { ok: false, erro: (r && r.erro) || 'Usuário ou senha incorretos.' };
-    try{ await rpc('rrp_logout', { p_token: r.token }); }catch(e){}
+    if(r.com_codigo){
+      // com código: o painel registra a autorização, recebe a cópia do progresso e só então o aparelho é zerado
+      localStorage.setItem(K_PED, new Date().toISOString());
+      conferindo = false;
+      await conferirReinicio(); // recarrega a página quando terminar
+      return { ok: false, erro: 'Não foi possível guardar a cópia do progresso no painel agora. Tente de novo com internet.' };
+    }
     return { ok: true, nome: r.nome };
   };
 
   /* ---------- pedido de reinício pelo painel ---------- */
-  const K_PED = 'rrp_reinicio_pedido_v1';
   window.cbpReinicioInfo = () => ({ ativo: ATIVO, temCodigo: !!codigo(), pedidoEm: localStorage.getItem(K_PED) });
   window.cbpPedirReinicio = async function(){
     if(!ATIVO) return { ok: false, erro: 'O painel do professor não está ativado.' };
@@ -77,7 +84,6 @@
     localStorage.setItem(K_PED, new Date().toISOString());
     return { ok: true };
   };
-  let conferindo = false;
   async function conferirReinicio(){
     if(!ATIVO || !codigo() || !localStorage.getItem(K_PED) || conferindo || !navigator.onLine) return;
     conferindo = true;
