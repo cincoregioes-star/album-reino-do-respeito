@@ -63,14 +63,14 @@
   /* ilha com os prédios: construídos aparecem prontos; os outros mostram a obra */
   /* lugares de grama livre para os enfeites (estátua, fonte...) em cada ilha, em % da imagem */
   const ENFEITES = [ // os três últimos de cada ilha: horta pedagógica, pomar e pés de tomate-cereja
-    [[41, 60], [51, 68], [74, 46], [30, 58], [70, 46], [42, 64]],
-    [[48, 66], [74, 48], [33, 30], [72, 52], [30, 60], [62, 44]],
-    [[49, 34], [64, 67], [40, 70], [40, 27], [31, 44], [52, 48]],
-    [[72, 46], [36, 30], [66, 72], [70, 40], [30, 50], [56, 66]],
-    [[61, 68], [47, 58], [73, 40], [66, 52], [27, 40], [60, 64]],
-    [[54, 40], [78, 50], [30, 42], [66, 58], [34, 28], [58, 50]],
-    [[71, 41], [50, 56], [70, 60], [66, 36], [33, 36], [56, 64], [62, 63]],
-    [[75, 53], [57, 72], [28, 45], [36, 64], [62, 62], [33, 30], [47, 66]]
+    [[41,60], [51,68], [74,46], [38,34], [66,43], [35,56]],
+    [[48,66], [74,48], [33,30], [68,40], [64,64], [51,27]],
+    [[49,34], [64,67], [40,70], [69,60], [42,43], [75,53]],
+    [[72,46], [36,30], [66,72], [64,50], [43,36], [58,64]],
+    [[61,68], [47,58], [73,40], [52,48], [66,54], [29,31]],
+    [[54,40], [78,50], [30,42], [40,46], [61,33], [68,48]],
+    [[71,41], [50,56], [70,60], [41,38], [55,38], [64,40], [62,63]],
+    [[75,53], [57,72], [28,45], [36,64], [52,30], [36,26], [66,58]],
   ];
   /* personagens do álbum passeando pelas ruas de cada ilha (aparecem conforme as fases da ilha são vencidas) */
   /* quem passeia em cada ilha: alunos do álbum e gente da comunidade (os primeiros aparecem primeiro) */
@@ -102,7 +102,7 @@
   const W_PONTE = 13, AR_PONTE = 283 / 768;
   const posPonte = p => ({ l: p[0] - W_PONTE / 2, t: p[1] - W_PONTE * AR_PONTE * AR / 2, w: W_PONTE });
   const maxGente = i => Math.min(RUAS[i].length, (GENTE_ILHA[i] || []).length, 2 + Math.floor(i * 3 / 7)); // poucas pessoas nas primeiras ilhas, mais nas últimas
-  const W_DECOR = { 'decor/horta': 10, 'decor/horta2': 10, 'decor/pomar': 9, 'decor/pomar2': 9, 'decor/tomate': 5.5, 'decor/tomate2': 5.5, 'decor/secretaria': 9.5 };
+  const W_DECOR = { 'decor/horta': 8.5, 'decor/horta2': 8.5, 'decor/pomar': 8, 'decor/pomar2': 8, 'decor/tomate': 4.5, 'decor/tomate2': 4.5, 'decor/secretaria': 9.5 };
   const posEnfeite = (p, nome) => { const w = W_DECOR[nome] || W_ENF; return { l: p[0] - w / 2, t: p[1] - w * AR * .78, w }; };
   const caminho = c => c === 'ponte' ? 'decor/ponte' : c.startsWith('decor/') ? c : 'predios/' + c;
   function ilha(i, I, built, h, comCeu, gente) {
