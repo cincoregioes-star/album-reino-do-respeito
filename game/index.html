@@ -43,6 +43,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .ilhaImg .boia{position:absolute;transform:translate(-50%,-90%);font-size:clamp(14px,1.8vw,24px);cursor:pointer;animation:boia 2.4s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
 @keyframes boia{50%{transform:translate(-50%,-110%)}}
 .ilhaImg .lote.gente{filter:drop-shadow(0 3px 2px rgba(0,30,60,.35));transform-origin:50% 100%;animation:passeia 7s ease-in-out infinite;pointer-events:none}
+.ilhaImg .lote.gente.parado{animation:none}
 @keyframes passeia{0%,100%{transform:translateX(0) scaleX(var(--vira,1))}25%{transform:translateX(-18%) translateY(-3%) scaleX(var(--vira,1))}50%{transform:translateX(-30%) scaleX(var(--vira,1))}75%{transform:translateX(-12%) translateY(-3%) scaleX(var(--vira,1))}}
 @keyframes surge{from{transform:scale(.3) translateY(30%);opacity:0}}
 img{-webkit-user-drag:none;user-select:none}

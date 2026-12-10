@@ -73,7 +73,19 @@
     [[75, 53], [57, 72], [28, 45], [36, 64], [62, 62], [33, 30], [47, 66]]
   ];
   /* personagens do álbum passeando pelas ruas de cada ilha (aparecem conforme as fases da ilha são vencidas) */
-  const GENTE = ['leo-corpo', 'bia', 'davi', 'tito', 'professora-ana', 'dona-lucia'];
+  /* quem passeia em cada ilha: alunos do álbum e gente da comunidade (os primeiros aparecem primeiro) */
+  const GENTE_ILHA = [
+    ['leo-corpo', 'merendeira'],
+    ['bia', 'vendedora'],
+    ['davi', 'porteiro'],
+    ['tito', 'conselheira', 'leo-corpo'],
+    ['bia', 'agente-saude', 'davi'],
+    ['professora-ana', 'rendeira', 'tito', 'agente-saude'],
+    ['dona-lucia', 'pescador', 'conselheira', 'leo-corpo'],
+    ['leo-corpo', 'bia', 'vendedora', 'rendeira', 'merendeira']
+  ];
+  const RAZAO = { 'leo-corpo': 2.246, bia: 1.616, davi: 2.7, tito: 2.5, 'professora-ana': 2.14, 'dona-lucia': 2.246, merendeira: 1.981, porteiro: 1.888, pescador: 1.922, 'agente-saude': 2.634, rendeira: 1.823, conselheira: 3.107, vendedora: 2.051 };
+  const ALTURA = n => n === 'rendeira' ? 8.5 : ['leo-corpo', 'bia', 'davi', 'tito'].includes(n) ? 9 : 10.5; // % da altura da ilha
   const RUAS = [
     [[56, 40], [55, 52], [63, 49], [40, 57], [47, 47]],
     [[50, 42], [50, 55], [44, 62], [66, 46], [34, 48]],
@@ -89,7 +101,7 @@
   const PONTES = [[79, 58], [82, 52], [81, 48], [82, 48], [80, 52], [82, 54], [77, 50], [80, 50]];
   const W_PONTE = 13, AR_PONTE = 283 / 768;
   const posPonte = p => ({ l: p[0] - W_PONTE / 2, t: p[1] - W_PONTE * AR_PONTE * AR / 2, w: W_PONTE });
-  const maxGente = i => Math.min(RUAS[i].length, 2 + Math.floor(i * 3 / 7)); // poucas pessoas nas primeiras ilhas, mais nas últimas
+  const maxGente = i => Math.min(RUAS[i].length, (GENTE_ILHA[i] || []).length, 2 + Math.floor(i * 3 / 7)); // poucas pessoas nas primeiras ilhas, mais nas últimas
   const W_DECOR = { 'decor/horta': 10, 'decor/horta2': 10, 'decor/pomar': 9, 'decor/pomar2': 9, 'decor/tomate': 5.5, 'decor/tomate2': 5.5, 'decor/secretaria': 9.5 };
   const posEnfeite = (p, nome) => { const w = W_DECOR[nome] || W_ENF; return { l: p[0] - w / 2, t: p[1] - w * AR * .78, w }; };
   const caminho = c => c === 'ponte' ? 'decor/ponte' : c.startsWith('decor/') ? c : 'predios/' + c;
@@ -97,8 +109,9 @@
     const pecas = [];
     const nG = Math.min(maxGente(i), Math.max(0, gente | 0));
     for (let g = 0; g < nG; g++) {
-      const p = RUAS[i][g], nome = GENTE[(i * 2 + g) % GENTE.length], ar = nome.startsWith('leo') ? 640 / 285 : 640 / 300;
-      pecas.push(`<img class="lote gente" src="${img('personagens/' + nome)}" alt="" style="left:${p[0] - W_GENTE / 2}%;top:${p[1] - W_GENTE * ar * AR}%;width:${W_GENTE}%;z-index:${Math.round(p[1])};animation-delay:-${g * 1.7}s${g % 2 ? ';--vira:-1' : ''}" draggable="false">`);
+      const p = RUAS[i][g], nome = (GENTE_ILHA[i] || [])[g]; if (!nome) continue;
+      const hh = ALTURA(nome), w = hh / ((RAZAO[nome] || 2.2) * AR);
+      pecas.push(`<img class="lote gente${nome === 'rendeira' ? ' parado' : ''}" src="${img('personagens/' + nome)}" alt="" style="left:${p[0] - w / 2}%;top:${p[1] - hh}%;width:${w}%;z-index:${Math.round(p[1])};animation-delay:-${g * 1.7}s${g % 2 ? ';--vira:-1' : ''}" draggable="false">`);
     }
     LOTES[i].forEach((p, k) => {
       const ok = built && built[k], nome = ok ? I.cons[k][1] : 'construcao', q = posLote(p, nome);
