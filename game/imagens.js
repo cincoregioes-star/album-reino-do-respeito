@@ -69,7 +69,7 @@
     [[72, 46], [36, 30], [66, 72], [70, 40], [30, 50], [56, 66]],
     [[61, 68], [47, 58], [73, 40], [66, 52], [27, 40], [60, 64]],
     [[54, 40], [78, 50], [30, 42], [66, 58], [34, 28], [58, 50]],
-    [[71, 41], [50, 56], [70, 60], [66, 36], [33, 36], [56, 64]],
+    [[71, 41], [50, 56], [70, 60], [66, 36], [33, 36], [56, 64], [62, 63]],
     [[75, 53], [57, 72], [28, 45], [36, 64], [62, 62], [33, 30], [47, 66]]
   ];
   /* personagens do álbum passeando pelas ruas de cada ilha (aparecem conforme as fases da ilha são vencidas) */
@@ -81,7 +81,7 @@
     [[49, 40], [49, 55], [60, 62], [40, 64], [66, 40]],
     [[46, 45], [50, 62], [60, 55], [50, 70], [52, 30]],
     [[47, 44], [49, 60], [58, 52], [52, 66], [64, 44]],
-    [[50, 42], [46, 54], [40, 62], [60, 58], [56, 30]],
+    [[50, 42], [46, 54], [40, 62], [54, 46], [56, 30]],
     [[50, 38], [52, 52], [44, 62], [62, 64], [70, 40]]
   ];
   const W_GENTE = 2.6;
@@ -90,7 +90,7 @@
   const W_PONTE = 13, AR_PONTE = 283 / 768;
   const posPonte = p => ({ l: p[0] - W_PONTE / 2, t: p[1] - W_PONTE * AR_PONTE * AR / 2, w: W_PONTE });
   const maxGente = i => Math.min(RUAS[i].length, 2 + Math.floor(i * 3 / 7)); // poucas pessoas nas primeiras ilhas, mais nas últimas
-  const W_DECOR = { 'decor/horta': 10, 'decor/pomar': 9, 'decor/tomate': 5 };
+  const W_DECOR = { 'decor/horta': 10, 'decor/pomar': 9, 'decor/tomate': 5, 'decor/secretaria': 9.5 };
   const posEnfeite = (p, nome) => { const w = W_DECOR[nome] || W_ENF; return { l: p[0] - w / 2, t: p[1] - w * AR * .78, w }; };
   const caminho = c => c === 'ponte' ? 'decor/ponte' : c.startsWith('decor/') ? c : 'predios/' + c;
   function ilha(i, I, built, h, comCeu, gente) {
