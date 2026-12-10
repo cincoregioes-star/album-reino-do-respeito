@@ -144,11 +144,13 @@
   async function enviar(forcar){
     if(!ATIVO || !codigo() || enviando || !navigator.onLine || typeof window.cbProgresso !== 'function') return;
     const p = window.cbProgresso();
-    const assinatura = `${p.figurinhas}|${p.simulados}|${p.pacotes}|${new Date().toDateString()}`;
+    let fases = 0, estrelas = 0;
+    try{ const g = JSON.parse(localStorage.getItem('rr_album_game_v1') || 'null'); if(g){ fases = Math.min(50, g.prog || 0); estrelas = Object.values(g.est || {}).reduce((s, v) => s + (+v || 0), 0); } }catch(e){}
+    const assinatura = `${p.figurinhas}|${p.simulados}|${p.pacotes}|${fases}|${estrelas}|${new Date().toDateString()}`;
     if(!forcar && localStorage.getItem(K_ULT) === assinatura) return;
     enviando = true;
     try{
-      const r = await rpc('rrp_aluno_progresso', { p_codigo: codigo(), p_device: device(), p_figurinhas: p.figurinhas, p_simulados: p.simulados, p_pacotes: p.pacotes });
+      const r = await rpc('rrp_aluno_progresso', { p_codigo: codigo(), p_device: device(), p_figurinhas: p.figurinhas, p_simulados: p.simulados, p_pacotes: p.pacotes, p_fases: fases, p_estrelas: estrelas });
       if(r && r.ok) localStorage.setItem(K_ULT, assinatura);
       else if(r && r.ok === false) esquecerCodigo(); // código que não existe mais no painel (ou é de outro aparelho): libera para digitar um novo
     }catch(e){}

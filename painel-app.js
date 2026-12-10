@@ -1,33 +1,37 @@
 // ============================================================
-// Painel do Professor / Secretaria — Reino do Respeito
+// Área da Escola — Reino do Respeito
+// Um único painel com quatro perfis:
+//  admin       → suporte e configuração de toda a rede
+//  secretaria  → vê todas as escolas, somente leitura
+//  coordenador → gerencia a própria escola (turmas, professores, códigos)
+//  professor   → acompanha e opera as turmas vinculadas a ele
 // ============================================================
 const Painel = (function(){
   const CFG = window.CB_PAINEL || {};
   const K_SESSAO = 'rrp_sessao_painel';
   const K_NOMES = 'rrp_nomes_locais_v1';
-  let sessao = null, dados = null, pesquisas = {}, lancando = null;
+  const K_ANO = 'rrp_ano_painel';
+  const TOT_FIG = 50, TOT_FASES = 50, TOT_SIM = 5;
+  const PERFIS = { admin: 'Administrador', secretaria: 'Secretaria de Educação', coordenador: 'Coordenação', professor: 'Professor(a)' };
+  const PAPEIS = {
+    admin: '<b>Administrador.</b> Cadastra escolas e logins de toda a rede, dá suporte e pode ajustar qualquer turma.',
+    secretaria: '<b>Secretaria de Educação.</b> Acesso a todas as escolas e turmas para acompanhamento. Este perfil é somente leitura: alterações são feitas pela coordenação de cada escola ou pelo administrador.',
+    coordenador: '<b>Coordenação.</b> Cria as turmas da escola, gera os códigos dos alunos, cria os logins dos professores e define quais turmas cada um acompanha.',
+    professor: '<b>Professor(a).</b> Acompanha as turmas vinculadas ao seu login: imprime os cartões, libera celulares, autoriza reinícios e lança as pesquisas em papel.'
+  };
+  let sessao = null, dados = null, pesquisas = {}, lancando = null, pedidos = [], historico = [];
+  let anoSel = localStorage.getItem(K_ANO) || '';
+
   const PERGUNTAS = ['Diferenciar bullying de brincadeira','Identificar cyberbullying','Saber como agir','Empatia antes de postar','Conhecer leis e canais de ajuda',
     'Presenciou humilhação na escola*','Viu exposição nas redes*','Participou de algo que machucou*','Sentiu-se alvo*','Procuraria um adulto',
     'Álbum ajudou a compreender','Simulados ajudaram','Game ajudou a aprender','Missões e desafio ajudaram','Mudou a percepção do tema'];
-  function indexarPesquisas(lista){ const m = {}; (lista || []).forEach(r => { (m[r.turma] = m[r.turma] || {})[r.tipo] = r; }); return m; }
-  function somarPesquisas(turmaIds, tipo){
-    const n = tipo === 'inicial' ? 10 : 15, pos = Array(n).fill(0), resp = Array(n).fill(0); let folhas = 0;
-    turmaIds.forEach(id => { const r = (pesquisas[id] || {})[tipo]; if(!r) return; folhas += r.folhas; r.positivas.forEach((v, i) => pos[i] += v); r.respondidas.forEach((v, i) => resp[i] += v); });
-    return { folhas, pct: pos.map((v, i) => resp[i] ? v / resp[i] : null) };
-  }
-  function tabelaPesquisas(turmaIds, classe){
-    const a = somarPesquisas(turmaIds, 'inicial'), b = somarPesquisas(turmaIds, 'final');
-    if(!a.folhas && !b.folhas) return '<p class="muted peq">Nenhuma folha lançada ainda.</p>';
-    const f = v => v == null ? '—' : Math.round(v * 100) + '%';
-    const d = (x, y) => (x == null || y == null) ? '—' : ((y - x) >= 0 ? '+' : '') + Math.round((y - x) * 100) + ' p.p.';
-    return `<p class="peq muted">Folhas lançadas: inicial ${a.folhas} · final ${b.folhas}. Percentual de quem marcou 3 ou 4 (concordo / algumas ou muitas vezes). *Nas perguntas 6 a 9, quanto menor, melhor.</p>
-      <div class="tabwrap"><table class="${classe || 'tabela'}"><thead><tr><th>Nº</th><th>O que mede</th><th>Inicial</th><th>Final</th><th>Variação</th></tr></thead><tbody>
-      ${PERGUNTAS.map((q, i) => `<tr><td>${i + 1}</td><td>${q}</td><td>${i < 10 ? f(a.pct[i]) : '—'}</td><td>${f(b.pct[i])}</td><td>${i < 10 ? d(a.pct[i], b.pct[i]) : '—'}</td></tr>`).join('')}
-      </tbody></table></div>`;
-  }
 
   const $ = id => document.getElementById(id);
   const esc = t => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const dec = v => v.toFixed(1).replace('.', ',');
+  const perfil = () => dados ? dados.perfil : '';
+  const leitura = () => perfil() === 'secretaria';
+  const gereEscola = e => perfil() === 'admin' || (perfil() === 'coordenador' && dados.escola_id === e.id);
 
   async function rpc(nome, corpo){
     const r = await fetch(`${CFG.url}/rest/v1/rpc/${nome}`, {
@@ -56,7 +60,7 @@ const Painel = (function(){
     try{
       const r = await rpc('rrp_login', { p_usuario: $('lUsuario').value, p_senha: $('lSenha').value });
       if(!r || !r.ok){ $('lMsg').textContent = (r && r.erro) || 'Não foi possível entrar.'; return; }
-      sessao = { token: r.token, nome: r.nome, perfil: r.perfil };
+      sessao = { token: r.token };
       sessionStorage.setItem(K_SESSAO, JSON.stringify(sessao));
       $('lSenha').value = '';
       await carregar();
@@ -81,39 +85,102 @@ const Painel = (function(){
     }catch(e){ $('sMsg').textContent = e.message; }
   }
 
+  function indexarPesquisas(lista){ const m = {}; (lista || []).forEach(r => { (m[r.turma] = m[r.turma] || {})[r.tipo] = r; }); return m; }
+
   async function carregar(){
     try{
       dados = await rpc('rrp_painel', { p_token: sessao.token });
-      try{ pesquisas = indexarPesquisas(await rpc('rrp_pesquisas_resumo', { p_token: sessao.token })); }catch(e){ pesquisas = {}; }
-      try{ historico = await rpc('rrp_historico_reinicios', { p_token: sessao.token }); if(!Array.isArray(historico)) historico = []; }catch(e){ historico = []; }
-      try{ respostas = await rpc('rrp_respostas_resumo', { p_token: sessao.token }); if(!Array.isArray(respostas)) respostas = []; }catch(e){ respostas = []; }
-      try{ relatos = await rpc('rrp_relatos', { p_token: sessao.token }); relatosOk = Array.isArray(relatos); if(!relatosOk) relatos = []; }catch(e){ relatos = []; relatosOk = false; }
-      try{ pedidos = await rpc('rrp_pedidos_reinicio', { p_token: sessao.token }); pedidosOk = Array.isArray(pedidos); if(!pedidosOk) pedidos = []; }catch(e){ pedidos = []; pedidosOk = false; }
-      $('quem').textContent = `${dados.nome} · ${dados.perfil === 'secretaria' ? 'Secretaria (todas as escolas)' : 'Escola'}`;
+      const [p, h, pe, rs, rl] = await Promise.all([
+        rpc('rrp_pesquisas_resumo', { p_token: sessao.token }).catch(() => []),
+        rpc('rrp_historico_reinicios', { p_token: sessao.token }).catch(() => []),
+        rpc('rrp_pedidos_reinicio', { p_token: sessao.token }).catch(() => []),
+        rpc('rrp_respostas_resumo', { p_token: sessao.token }).catch(() => []),
+        rpc('rrp_relatos', { p_token: sessao.token }).catch(() => null)
+      ]);
+      respostas = Array.isArray(rs) ? rs : [];
+      relatosOk = Array.isArray(rl); relatos = relatosOk ? rl : [];
+      pesquisas = indexarPesquisas(p);
+      historico = Array.isArray(h) ? h : [];
+      pedidos = Array.isArray(pe) ? pe : [];
+      $('quem').innerHTML = `${esc(dados.nome)} · <span class="perfil">${PERFIS[dados.perfil] || esc(dados.perfil)}</span>`;
       render(); mostrar('painel');
     }catch(e){ alert(e.message); }
   }
 
+  // ---------- ano letivo ----------
+  function anos(){
+    const s = new Set([2027]);
+    dados.escolas.forEach(e => e.turmas.forEach(t => s.add(t.ano)));
+    return [...s].sort((a, b) => b - a);
+  }
+  const turmasDoAno = e => e.turmas.filter(t => !anoSel || String(t.ano) === String(anoSel));
+  function trocarAno(v){ anoSel = v; localStorage.setItem(K_ANO, v); lancando = null; render(); }
 
-  // ---------- relatos anônimos dos alunos (Pedir ajuda) ----------
+  // ---------- nomes só neste navegador ----------
+  function nomes(){ try{ return JSON.parse(localStorage.getItem(K_NOMES) || '{}'); }catch(e){ return {}; } }
+  function salvarNome(id, valor){ const n = nomes(); if(valor.trim()) n[id] = valor.trim().slice(0, 80); else delete n[id]; localStorage.setItem(K_NOMES, JSON.stringify(n)); }
+
+  // ---------- métricas ----------
+  function metricas(alunos){
+    const ativos = alunos.filter(a => a.vinculado);
+    const med = campo => ativos.length ? ativos.reduce((s, a) => s + (a[campo] || 0), 0) / ativos.length : 0;
+    return {
+      total: alunos.length, ativos: ativos.length,
+      fig: med('figurinhas'), fases: med('fases'), sim: med('simulados'),
+      completos: alunos.filter(a => a.figurinhas >= TOT_FIG).length,
+      semana: alunos.filter(a => a.ultimo_uso && (Date.now() - new Date(a.ultimo_uso)) < 7 * 864e5).length
+    };
+  }
+  function blocoMetricas(m){
+    return `<div><span>Alunos com cartão · ativados</span><b>${m.total} · ${m.ativos}</b></div>
+      <div><span>Média de figurinhas (ativos)</span><b>${dec(m.fig)}/${TOT_FIG}</b></div>
+      <div><span>Média de fases no game (ativos)</span><b>${dec(m.fases)}/${TOT_FASES}</b></div>
+      <div><span>Álbuns completos · usaram na semana</span><b>${m.completos} · ${m.semana}</b></div>`;
+  }
+  function quando(iso){
+    if(!iso) return '—';
+    const d = (Date.now() - new Date(iso)) / 864e5;
+    if(d < 1) return 'hoje'; if(d < 2) return 'ontem'; return `há ${Math.floor(d)} dias`;
+  }
+  const barra = (v, tot) => `<span class="barra"><i style="width:${Math.min(100, Math.round(v / tot * 100))}%"></i></span>`;
+
+  // ---------- pesquisas ----------
+  function somarPesquisas(turmaIds, tipo){
+    const n = tipo === 'inicial' ? 10 : 15, pos = Array(n).fill(0), resp = Array(n).fill(0); let folhas = 0;
+    turmaIds.forEach(id => { const r = (pesquisas[id] || {})[tipo]; if(!r) return; folhas += r.folhas; r.positivas.forEach((v, i) => pos[i] += v); r.respondidas.forEach((v, i) => resp[i] += v); });
+    return { folhas, pct: pos.map((v, i) => resp[i] ? v / resp[i] : null) };
+  }
+  function tabelaPesquisas(turmaIds, classe){
+    const a = somarPesquisas(turmaIds, 'inicial'), b = somarPesquisas(turmaIds, 'final');
+    if(!a.folhas && !b.folhas) return '<p class="muted peq">Nenhuma folha lançada ainda.</p>';
+    const f = v => v == null ? '—' : Math.round(v * 100) + '%';
+    const d = (x, y) => (x == null || y == null) ? '—' : ((y - x) >= 0 ? '+' : '') + Math.round((y - x) * 100) + ' p.p.';
+    return `<p class="peq muted">Folhas lançadas: inicial ${a.folhas} · final ${b.folhas}. Percentual de quem marcou 3 ou 4 (concordo / algumas ou muitas vezes). *Nas perguntas 6 a 9, quanto menor, melhor.</p>
+      <div class="tabwrap"><table class="${classe || 'tabela'}"><thead><tr><th>Nº</th><th>O que mede</th><th>Inicial</th><th>Final</th><th>Variação</th></tr></thead><tbody>
+      ${PERGUNTAS.map((q, i) => `<tr><td>${i + 1}</td><td>${q}</td><td>${i < 10 ? f(a.pct[i]) : '—'}</td><td>${f(b.pct[i])}</td><td>${i < 10 ? d(a.pct[i], b.pct[i]) : '—'}</td></tr>`).join('')}
+      </tbody></table></div>`;
+  }
+
+  // ---------- relatos dos alunos (Pedir ajuda) e dashboard ----------
   let relatos = [], relatosOk = true, respostas = [];
-  function renderDash(){ try{ if(window.PainelDash) PainelDash.render({ dados, respostas, relatos, somarPesquisas, PERGUNTAS }); }catch(e){ console.warn('dashboard', e); } }
+  function dadosDoAno(){ return Object.assign({}, dados, { escolas: dados.escolas.map(e => Object.assign({}, e, { turmas: turmasDoAno(e) })) }); }
+  function renderDash(){ try{ if(window.PainelDash) PainelDash.render({ dados: dadosDoAno(), respostas, relatos, somarPesquisas, PERGUNTAS }); }catch(e){ console.warn('dashboard', e); } }
   const R_CTX = { comigo: 'Aconteceu comigo', vi: 'Eu presenciei', contaram: 'Um colega me contou' };
   const R_TIPO = { verbal: 'Verbal', fisico: 'Físico', social: 'Social', cyberbullying: 'Cyberbullying', racista: 'Racista', capacitista: 'Capacitista', aparencia: 'Aparência/corpo', outro: 'Outro' };
   const R_ONDE = { sala: 'sala de aula', patio: 'pátio/intervalo', internet: 'internet/celular', caminho: 'caminho da escola', outro: 'outro lugar' };
   function renderRelatos(){
     const box = $('areaRelatos'); if(!box) return;
     box.classList.remove('oculto');
-    if(!relatosOk){ box.innerHTML = '<h2>🛡️ Relatos anônimos dos alunos</h2><p class="muted">Os relatos ainda não estão ativados no banco.</p>'; return; }
+    if(!relatosOk){ box.innerHTML = '<h2>🛡️ Relatos dos alunos</h2><p class="muted">Os relatos ainda não estão ativados no banco.</p>'; return; }
     const abertos = relatos.filter(r => r.status !== 'concluido');
     const novos = relatos.filter(r => r.status === 'novo').length;
     const item = r => `<div style="border-top:1px solid var(--borda);padding:12px 0">
-        <div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center"><b>${r.numero ? 'nº ' + String(r.numero).padStart(2, '0') + ' · ' : ''}${r.codigo ? '<code>' + esc(r.codigo) + '</code>' : ''}${r.aluno && nomes()[r.aluno] ? ' · ' + esc(nomes()[r.aluno]) : ''}</b><span>${esc(r.escola)} · ${esc(r.turma)}</span>
+        <div style="display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center"><b>${r.numero ? 'nº ' + String(r.numero).padStart(2, '0') + ' · ' : ''}${r.codigo && !leitura() ? '<code>' + esc(r.codigo) + '</code>' : ''}${r.aluno && nomes()[r.aluno] ? ' · ' + esc(nomes()[r.aluno]) : ''}</b><span>${esc(r.escola)} · ${esc(r.turma)}</span>
         <span class="muted peq">${new Date(r.criado_em).toLocaleString('pt-BR')}</span>
         <span class="peq" style="padding:2px 8px;border-radius:99px;background:${r.status === 'novo' ? '#7f1d1d' : r.status === 'lido' ? '#78350f' : '#14532d'}">${r.status === 'novo' ? 'NOVO' : r.status === 'lido' ? 'EM ACOMPANHAMENTO' : 'CONCLUÍDO'}</span></div>
         <div class="peq" style="margin:6px 0">${esc(R_CTX[r.contexto] || r.contexto)}${r.onde ? ' · ' + esc(R_ONDE[r.onde] || r.onde) : ''}${r.data_fato ? ' · data aproximada do fato: ' + new Date(r.data_fato + 'T12:00:00').toLocaleDateString('pt-BR') : ''}${(r.tipos || []).length ? ' · <b>' + r.tipos.map(t => esc(R_TIPO[t] || t)).join(', ') + '</b>' : ''}</div>
         ${r.texto ? `<div style="white-space:pre-wrap;background:var(--bg2);border-radius:10px;padding:10px">${esc(r.texto)}</div>` : '<div class="muted peq">Sem texto: o aluno só marcou as opções.</div>'}
-        ${r.status !== 'concluido' ? `<div class="linha" style="margin-top:8px;flex-wrap:wrap">
+        ${r.status !== 'concluido' && !leitura() ? `<div class="linha" style="margin-top:8px;flex-wrap:wrap">
             ${r.status === 'novo' ? `<button class="mini" onclick="Painel.relato('${r.id}', 'lido')">👁 Marcar como lido</button>` : ''}
             <input id="nota_${r.id}" placeholder="Encaminhamento (opcional)" style="flex:1;min-width:200px">
             <button class="mini pri" onclick="Painel.relato('${r.id}', 'concluido')">✔ Concluir</button></div>`
@@ -150,31 +217,32 @@ const Painel = (function(){
     }catch(e){ alert(e.message); }
   }
 
-  // ---------- pedidos de reinício do álbum ----------
-  let pedidos = [], pedidosOk = true, historico = [];
+
+  // ---------- pedidos de reinício ----------
   function renderPedidos(){
-    const box = $('areaPedidos'); if(!box) return;
+    const box = $('areaPedidos');
+    const pend = pedidos;
+    if(!pend.length && !historico.length){ box.classList.add('oculto'); return; }
     box.classList.remove('oculto');
-    if(!pedidosOk){ box.innerHTML = `<h2>🔄 Pedidos para reiniciar o álbum</h2><p class="muted">⚠️ Os pedidos ainda não estão ativados no banco. No Supabase, abra o <b>SQL Editor</b>, cole o conteúdo do arquivo <code>supabase/PAINEL_PILOTO_v4.sql</code> e clique em <b>Run</b>. Depois clique em ↻ Atualizar.</p>`; return; }
-    if(!pedidos.length){ box.innerHTML = `<h2>🔄 Pedidos para reiniciar o álbum</h2><p class="muted">Nenhum pedido no momento. Quando um aluno pedir pelo app (menu ☰ Mais → 🔒 Pedir ao professor para reiniciar), o pedido aparece aqui com os botões Autorizar e Recusar.</p>` + blocoHistorico(); return; }
     const n = nomes();
-    box.innerHTML = `<h2>🔄 Pedidos para reiniciar o álbum (${pedidos.length})</h2>
-      <p class="muted peq">O aluno pediu pelo app. Se autorizar, o aparelho dele apaga todo o progresso (álbum, simulados, missões e game) na próxima vez que abrir com internet. Antes de apagar, uma cópia fica guardada no histórico abaixo.</p>
-      ${pedidos.map(p => `<div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-top:1px solid var(--borda);padding:10px 0">
-          <div><b>nº ${p.numero}</b> · <code>${esc(p.codigo)}</code>${n[p.id] ? ' · <b>' + esc(n[p.id]) + '</b>' : ''}<br>
-          <span class="muted peq">${esc(p.escola)} · ${esc(p.turma)} · ${p.figurinhas}/50 figurinhas · pedido ${quando(p.pedido_em)}</span></div>
+    box.innerHTML = `<h2>🔄 Pedidos para reiniciar o álbum (${pend.length})</h2>
+      ${pend.length ? `<p class="muted peq">O aluno pediu pelo app. Se autorizar, o aparelho dele apaga todo o progresso (álbum, simulados, missões e game) na próxima vez que abrir com internet. Antes de apagar, uma cópia fica guardada no histórico.</p>` : '<p class="muted peq">Nenhum pedido no momento.</p>'}
+      ${pend.map(p => `<div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-top:1px solid var(--borda);padding:10px 0">
+          <div><b>nº ${p.numero}</b>${leitura() ? '' : ' · <code>' + esc(p.codigo) + '</code>'}${n[p.id] ? ' · <b>' + esc(n[p.id]) + '</b>' : ''}<br>
+          <span class="muted peq">${esc(p.escola)} · ${esc(p.turma)} · ${p.figurinhas}/${TOT_FIG} figurinhas · ${p.fases || 0}/${TOT_FASES} fases · pedido ${quando(p.pedido_em)}</span></div>
           ${p.autorizado ? '<span class="muted peq">✅ Autorizado — aguardando o aparelho abrir</span>'
-            : `<div class="linha"><button class="mini perigo" onclick="Painel.responderReinicio('${p.id}', true)">Autorizar</button><button class="mini" onclick="Painel.responderReinicio('${p.id}', false)">Recusar</button></div>`}</div>`).join('')}` + blocoHistorico();
+            : p.pode ? `<div class="linha"><button class="mini perigo" onclick="Painel.responderReinicio('${p.id}', true)">Autorizar</button><button class="mini" onclick="Painel.responderReinicio('${p.id}', false)">Recusar</button></div>`
+            : '<span class="muted peq">Aguardando o professor da turma</span>'}</div>`).join('')}
+      ${blocoHistorico()}`;
   }
   function blocoHistorico(){
     if(!historico.length) return '';
-    const n = nomes();
-    return `<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">📜 Histórico de reinícios (${historico.length}) — progresso guardado antes de zerar</summary>
+    return `<details style="margin-top:12px"><summary>📜 Histórico de reinícios (${historico.length}) — progresso guardado antes de zerar</summary>
       ${historico.map(h => `<div style="display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border-top:1px solid var(--borda);padding:10px 0">
-        <div><b>nº ${h.numero}</b> · <code>${esc(h.codigo)}</code>${n[h.aluno] ? ' · <b>' + esc(n[h.aluno]) + '</b>' : ''}<br>
+        <div><b>nº ${h.numero}</b>${leitura() ? '' : ' · <code>' + esc(h.codigo) + '</code>'}<br>
         <span class="muted peq">${esc(h.escola)} · ${esc(h.turma)} · reiniciado em ${new Date(h.feito_em).toLocaleString('pt-BR')}${h.autorizado_por ? ' · autorizado por ' + esc(h.autorizado_por) : ''}</span><br>
-        <span class="peq">Tinha: <b>${h.figurinhas}/50</b> figurinhas · <b>${h.simulados}</b> simulados · <b>${h.pacotes}</b> pacotes${h.ultimo_uso ? ' · último uso ' + new Date(h.ultimo_uso).toLocaleDateString('pt-BR') : ''}</span></div>
-        ${h.tem_copia ? `<button class="mini" onclick="Painel.baixarCopia('${h.id}', '${esc(h.codigo)}')">⬇ Cópia completa</button>` : ''}</div>`).join('')}</details>`;
+        <span class="peq">Tinha: <b>${h.figurinhas}/${TOT_FIG}</b> figurinhas · <b>${h.fases || 0}</b> fases · <b>${h.simulados}</b> simulados</span></div>
+        ${h.tem_copia && !leitura() ? `<button class="mini" onclick="Painel.baixarCopia('${h.id}', '${esc(h.codigo)}')">⬇ Cópia completa</button>` : ''}</div>`).join('')}</details>`;
   }
   async function baixarCopia(id, cod){
     try{
@@ -187,100 +255,138 @@ const Painel = (function(){
   }
   async function responderReinicio(id, autorizar){
     if(autorizar && !confirm('Autorizar? Todo o progresso deste aluno no aparelho será apagado e não tem como desfazer.')) return;
-    try{
-      const r = await rpc('rrp_responder_reinicio', { p_token: sessao.token, p_aluno: id, p_autorizar: autorizar });
-      if(!r || !r.ok){ alert((r && r.erro) || 'Não foi possível responder.'); }
-    }catch(e){ alert(e.message); }
-    await carregar();
+    await acao('rrp_responder_reinicio', { p_aluno: id, p_autorizar: autorizar });
   }
 
-  // ---------- nomes só neste navegador ----------
-  function nomes(){ try{ return JSON.parse(localStorage.getItem(K_NOMES) || '{}'); }catch(e){ return {}; } }
-  function salvarNome(id, valor){ const n = nomes(); if(valor.trim()) n[id] = valor.trim().slice(0, 80); else delete n[id]; localStorage.setItem(K_NOMES, JSON.stringify(n)); }
+  // ---------- logins ----------
+  function linhaUsuario(u, turmasEscola){
+    const prof = u.perfil === 'professor';
+    const vinc = prof ? `<div style="flex-basis:100%">${turmasEscola.length ? turmasEscola.map(t =>
+        `<label class="chk"><input type="checkbox" ${u.turmas && u.turmas.includes(t.id) ? 'checked' : ''} onchange="Painel.vincular('${u.id}','${t.id}',this.checked)"> ${esc(t.nome)}</label>`).join('')
+        : '<span class="muted peq">Crie as turmas deste ano para vincular.</span>'}</div>` : '';
+    return `<div class="u ${u.ativo ? '' : 'inativo'}">
+      <div><b>${esc(u.nome)}</b> <span class="muted peq">· ${esc(u.usuario)} · ${PERFIS[u.perfil] || u.perfil}${u.ativo ? '' : ' · desativado'}</span></div>
+      ${u.id === dados.id ? '<span class="muted peq">(você)</span>' : `<div class="linha">
+        <button class="mini" onclick="Painel.novaSenha('${u.id}','${esc(u.usuario)}')">Nova senha</button>
+        <button class="mini" onclick="Painel.ativar('${u.id}', ${!u.ativo})">${u.ativo ? 'Desativar' : 'Reativar'}</button>
+        <button class="mini perigo" onclick="Painel.excluirUsuario('${u.id}','${esc(u.usuario)}')">Excluir</button></div>`}
+      ${vinc}</div>`;
+  }
+  function formLogin(prefixo, opcoes){
+    return `<div class="linha" style="margin-top:8px">
+      ${opcoes.length > 1 ? `<select id="${prefixo}_p">${opcoes.map(o => `<option value="${o}">${PERFIS[o]}</option>`).join('')}</select>` : `<input type="hidden" id="${prefixo}_p" value="${opcoes[0]}">`}
+      <input id="${prefixo}_u" placeholder="usuário (ex.: prof.maria)" autocapitalize="none">
+      <input id="${prefixo}_n" placeholder="Nome (ex.: Profa. Maria)">
+      <input id="${prefixo}_s" type="password" placeholder="Senha (mín. 8)">
+      <button class="pri" onclick="Painel.criarLogin('${prefixo}')">Criar login</button></div>
+      <div id="${prefixo}_m" class="msg"></div>`;
+  }
 
-  // ---------- métricas ----------
-  function metricas(alunos){
-    const ativos = alunos.filter(a => a.vinculado);
-    const media = ativos.length ? ativos.reduce((s, a) => s + a.figurinhas, 0) / ativos.length : 0;
-    const completos = alunos.filter(a => a.figurinhas >= 50).length;
-    const semana = alunos.filter(a => a.ultimo_uso && (Date.now() - new Date(a.ultimo_uso)) < 7 * 864e5).length;
-    return { total: alunos.length, ativos: ativos.length, media, completos, semana };
-  }
-  function blocoMetricas(m){
-    return `<div><span>Alunos com cartão</span><b>${m.total}</b></div>
-      <div><span>Códigos ativados</span><b>${m.ativos}</b></div>
-      <div><span>Média de figurinhas (ativos)</span><b>${m.media.toFixed(1).replace('.', ',')}/50</b></div>
-      <div><span>Álbuns completos · usaram na semana</span><b>${m.completos} · ${m.semana}</b></div>`;
-  }
-  function quando(iso){
-    if(!iso) return '—';
-    const d = (Date.now() - new Date(iso)) / 864e5;
-    if(d < 1) return 'hoje'; if(d < 2) return 'ontem'; return `há ${Math.floor(d)} dias`;
+  function renderAdmin(){
+    const box = $('areaAdmin');
+    if(perfil() !== 'admin'){ box.classList.add('oculto'); return; }
+    box.classList.remove('oculto');
+    box.innerHTML = `<h2>🛠 Administração da rede</h2>
+      <h3>Cadastrar escola</h3>
+      <div class="linha"><input id="novaEscola" placeholder="Nome da escola" style="flex:1;min-width:220px"><button class="pri" onclick="Painel.criarEscola()">Cadastrar</button></div>
+      <div id="msgEscola" class="msg"></div>
+      <details><summary>Logins da Secretaria e da administração (${dados.rede.length})</summary>
+        <div class="usuarios">${dados.rede.map(u => linhaUsuario(u, [])).join('') || '<p class="muted peq">Nenhum.</p>'}</div>
+        ${formLogin('rede', ['secretaria', 'admin'])}</details>
+      <p class="muted peq">Logins de coordenação e de professores são criados dentro de cada escola, abaixo.</p>`;
   }
 
+  // ---------- tela principal ----------
   function render(){
+    const anosLista = anos();
+    if(anoSel && !anosLista.map(String).includes(String(anoSel))) anoSel = '';
+    $('filtroAno').innerHTML = `<option value="">Todos</option>` + anosLista.map(a => `<option value="${a}" ${String(a) === String(anoSel) ? 'selected' : ''}>${a}</option>`).join('');
+    $('papel').innerHTML = PAPEIS[perfil()] || '';
     renderRelatos();
     renderPedidos();
     renderDash();
-    const sec = dados.perfil === 'secretaria';
-    $('areaSecretaria').classList.toggle('oculto', !sec);
-    const todos = dados.escolas.flatMap(e => e.turmas.flatMap(t => t.alunos));
-    $('tituloVisao').textContent = sec ? 'Visão da rede' : (dados.escolas[0] ? dados.escolas[0].nome : 'Minha escola');
+    renderAdmin();
+    const rede = perfil() === 'admin' || perfil() === 'secretaria';
+    const todos = dados.escolas.flatMap(e => turmasDoAno(e).flatMap(t => t.alunos));
+    $('tituloVisao').textContent = rede ? 'Visão da rede' : (perfil() === 'professor' ? 'Minhas turmas' : (dados.escolas[0] ? dados.escolas[0].nome : 'Minha escola'));
     $('metricasGerais').innerHTML = blocoMetricas(metricas(todos));
     $('atualizadoEm').textContent = 'Atualizado às ' + new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-    const todasTurmas = dados.escolas.flatMap(e => e.turmas.map(t => t.id));
-    $('resultadoGeral').innerHTML = tabelaPesquisas(todasTurmas);
-    $('resumoEscolas').innerHTML = sec && dados.escolas.length ? `<div class="tabwrap"><table class="tabela"><thead><tr><th>Escola</th><th>Turmas</th><th>Alunos</th><th>Ativados</th><th>Média figurinhas</th><th>Completos</th></tr></thead><tbody>${
-      dados.escolas.map(e => { const m = metricas(e.turmas.flatMap(t => t.alunos)); return `<tr><td>${esc(e.nome)}</td><td>${e.turmas.length}</td><td>${m.total}</td><td>${m.ativos}</td><td>${m.media.toFixed(1).replace('.', ',')}</td><td>${m.completos}</td></tr>`; }).join('')
+    $('resultadoGeral').innerHTML = tabelaPesquisas(dados.escolas.flatMap(e => turmasDoAno(e).map(t => t.id)));
+    $('resumoEscolas').innerHTML = rede && dados.escolas.length ? `<div class="tabwrap"><table class="tabela"><thead><tr><th>Escola</th><th>Turmas</th><th>Alunos</th><th>Ativados</th><th>Figurinhas (média)</th><th>Fases do game (média)</th><th>Simulados (média)</th><th>Completos</th></tr></thead><tbody>${
+      dados.escolas.map(e => { const ts = turmasDoAno(e); const m = metricas(ts.flatMap(t => t.alunos)); return `<tr><td>${esc(e.nome)}</td><td>${ts.length}</td><td>${m.total}</td><td>${m.ativos}</td><td>${dec(m.fig)}</td><td>${dec(m.fases)}</td><td>${dec(m.sim)}</td><td>${m.completos}</td></tr>`; }).join('')
     }</tbody></table></div>` : '';
 
     const n = nomes();
-    $('escolas').innerHTML = dados.escolas.map(e => `
-      <section class="card escola">
-        <div class="linha" style="justify-content:space-between"><h2>${esc(e.nome)}</h2><div class="linha"><span class="muted peq">${e.turmas.length} turma(s)</span><button class="mini sol" onclick="Painel.relatorio('${e.id}')">📄 Relatório da escola</button></div></div>
-        ${sec ? `<details><summary>Logins desta escola (${e.usuarios.length})</summary>
-          <p class="muted peq">${e.usuarios.length ? e.usuarios.map(u => `${esc(u.usuario)} (${esc(u.nome)})`).join(' · ') : 'Nenhum login criado.'}</p>
-          <div class="linha"><input id="u_${e.id}" placeholder="usuário (ex.: escola.horizonte)"><input id="un_${e.id}" placeholder="Nome (ex.: Coordenação)"><input id="us_${e.id}" type="password" placeholder="Senha (mín. 8)"><button onclick="Painel.criarLogin('${e.id}')">Criar login</button></div>
-          <div id="mu_${e.id}" class="msg"></div></details>` : ''}
-        <details ${e.turmas.length ? '' : 'open'}><summary>Nova turma</summary>
-          <div class="linha"><input id="t_${e.id}" placeholder="Turma (ex.: 6º A)"><input id="tq_${e.id}" type="number" min="1" max="60" value="30" style="width:110px" title="Número de alunos"><button class="pri" onclick="Painel.criarTurma('${e.id}')">Criar turma e gerar códigos</button></div>
-          <div id="mt_${e.id}" class="msg"></div></details>
-        ${e.turmas.map(t => {
-          const m = metricas(t.alunos);
-          return `<div class="turma">
-            <div class="linha" style="justify-content:space-between">
-              <h3>${esc(t.nome)} <span class="muted peq">· ${m.ativos}/${m.total} ativados · média ${m.media.toFixed(1).replace('.', ',')} figurinhas</span></h3>
-              <div class="linha"><button class="mini sol" onclick="Painel.cartoes('${e.id}','${t.id}')">🖨 Imprimir cartões</button><button class="mini" onclick="Painel.csv('${e.id}','${t.id}')">Baixar planilha</button><button class="mini" onclick="Painel.certificados('${e.id}','${t.id}')">🏅 Certificados</button><button class="mini pri" onclick="Painel.abrirLancamento('${t.id}')">📝 Lançar pesquisas</button><button class="mini" onclick="Painel.addAluno('${t.id}')">+ Aluno</button><button class="mini perigo" onclick="Painel.excluirTurma('${t.id}','${esc(t.nome)}')">Excluir turma</button></div>
-            </div>
-            <div class="tabwrap"><table class="tabela"><thead><tr><th>Nº</th><th>Nome (só neste navegador)</th><th>Código</th><th>Situação</th><th>Figurinhas</th><th class="esconde-mob">Simulados</th><th class="esconde-mob">Último uso</th><th></th></tr></thead><tbody>
-            ${t.alunos.map(a => `<tr>
-              <td><b>${String(a.numero).padStart(2, '0')}</b></td>
-              <td><input class="nome-local" value="${esc(n[a.id] || '')}" placeholder="opcional" onchange="Painel.nome('${a.id}', this.value)"></td>
-              <td class="cod">${esc(a.codigo)}</td>
-              <td>${a.alerta_aparelho ? '<span class="pill p-alerta" title="Alguém tentou usar este código em outro celular">⚠ outro celular</span>' : a.vinculado ? '<span class="pill p-ok">Ativo</span>' : '<span class="pill p-nao">Aguardando</span>'}${a.reinicios ? ` <span class="pill p-alerta" title="O aluno reiniciou o álbum no celular; o painel guarda o maior progresso">↺ ${a.reinicios}</span>` : ''}</td>
-              <td><span class="barra"><i style="width:${Math.round(a.figurinhas / 50 * 100)}%"></i></span>${a.figurinhas}/50</td>
-              <td class="esconde-mob">${a.simulados}/5</td>
-              <td class="esconde-mob">${quando(a.ultimo_uso)}</td>
-              <td class="linha">${a.vinculado || a.alerta_aparelho ? `<button class="mini" title="Use quando o aluno trocar de celular" onclick="Painel.liberar('${a.id}', false)">Liberar celular</button>` : ''}<button class="mini" title="Gera um código novo (cartão perdido)" onclick="Painel.liberar('${a.id}', true)">Novo código</button></td>
-            </tr>`).join('')}
-            </tbody></table></div>
-            ${lancando === t.id ? blocoLancamento(t) : ''}
-            <details><summary>📊 Resultado das pesquisas desta turma</summary>${tabelaPesquisas([t.id])}</details></div>`;
-        }).join('')}
-      </section>`).join('') || '<section class="card"><p class="muted">Nenhuma escola cadastrada ainda.</p></section>';
+    const anoNovo = anoSel || anosLista[0];
+    $('escolas').innerHTML = dados.escolas.map(e => {
+      const ts = turmasDoAno(e), gere = gereEscola(e);
+      const usuarios = (e.usuarios || []);
+      return `<section class="card escola">
+        <div class="linha" style="justify-content:space-between"><h2>${esc(e.nome)}</h2><div class="linha"><span class="muted peq">${ts.length} turma(s)${anoSel ? ' em ' + anoSel : ''}</span><button class="mini sol" onclick="Painel.relatorio('${e.id}')">📄 Relatório da escola</button></div></div>
+        ${leitura() ? '<div class="leitura">👁 Somente leitura.</div>' : ''}
+        ${gere ? `<details><summary>👥 Logins desta escola (${usuarios.length})</summary>
+          <p class="muted peq">Marque as turmas que cada professor acompanha. O professor só vê as turmas marcadas.</p>
+          <div class="usuarios">${usuarios.map(u => linhaUsuario(u, ts)).join('') || '<p class="muted peq">Nenhum login criado.</p>'}</div>
+          ${formLogin('e_' + e.id, perfil() === 'admin' ? ['coordenador', 'professor'] : ['professor'])}</details>
+          <details ${e.turmas.length ? '' : 'open'}><summary>➕ Nova turma</summary>
+          <div class="linha"><input id="t_${e.id}" placeholder="Turma (ex.: 6º A)"><input id="tq_${e.id}" type="number" min="1" max="60" value="30" style="width:100px" title="Número de alunos"><input id="ta_${e.id}" type="number" min="2026" max="2100" value="${anoNovo}" style="width:100px" title="Ano letivo"><button class="pri" onclick="Painel.criarTurma('${e.id}')">Criar turma e gerar códigos</button></div>
+          <div id="mt_${e.id}" class="msg"></div></details>` : ''}
+        ${ts.length ? ts.map(t => blocoTurma(e, t, n)).join('') : '<p class="muted peq">Nenhuma turma' + (anoSel ? ' neste ano letivo.' : '.') + '</p>'}
+      </section>`;
+    }).join('') || `<section class="card"><p class="muted">${perfil() === 'professor' ? 'Nenhuma turma vinculada ao seu login ainda. Peça à coordenação da escola para vincular as suas turmas.' : 'Nenhuma escola cadastrada ainda.'}</p></section>`;
+  }
+
+  function blocoTurma(e, t, n){
+    const m = metricas(t.alunos), pode = !leitura(), gere = gereEscola(e);
+    return `<div class="turma">
+      <div class="linha" style="justify-content:space-between">
+        <h3>${esc(t.nome)} <span class="muted peq">· ${t.ano} · ${m.ativos}/${m.total} ativados · média ${dec(m.fig)} figurinhas · ${dec(m.fases)} fases${t.professores && t.professores.length ? ' · ' + t.professores.map(esc).join(', ') : ''}</span></h3>
+        <div class="linha">
+          ${pode ? `<button class="mini sol" onclick="Painel.cartoes('${e.id}','${t.id}')">🖨 Imprimir cartões</button>` : ''}
+          <button class="mini" onclick="Painel.csv('${e.id}','${t.id}')">Baixar planilha</button>
+          ${pode ? `<button class="mini" onclick="Painel.certificados('${e.id}','${t.id}')">🏅 Certificados</button><button class="mini pri" onclick="Painel.abrirLancamento('${t.id}')">📝 Lançar pesquisas</button><button class="mini" onclick="Painel.addAluno('${t.id}')">+ Aluno</button>` : ''}
+          ${gere ? `<button class="mini perigo" onclick="Painel.excluirTurma('${t.id}','${esc(t.nome)}')">Excluir turma</button>` : ''}
+        </div>
+      </div>
+      <div class="tabwrap"><table class="tabela"><thead><tr><th>Nº</th>${pode ? '<th>Nome (só neste navegador)</th><th>Código</th>' : ''}<th>Situação</th><th>Figurinhas</th><th>Game</th><th class="esconde-mob">Simulados</th><th class="esconde-mob">Último uso</th>${pode ? '<th></th>' : ''}</tr></thead><tbody>
+      ${t.alunos.map(a => `<tr>
+        <td><b>${String(a.numero).padStart(2, '0')}</b></td>
+        ${pode ? `<td><input class="nome-local" value="${esc(n[a.id] || '')}" placeholder="opcional" onchange="Painel.nome('${a.id}', this.value)"></td><td class="cod">${esc(a.codigo)}</td>` : ''}
+        <td>${a.alerta_aparelho ? '<span class="pill p-alerta" title="Alguém tentou usar este código em outro celular">⚠ outro celular</span>' : a.vinculado ? '<span class="pill p-ok">Ativo</span>' : '<span class="pill p-nao">Aguardando</span>'}${a.reinicios ? ` <span class="pill p-alerta" title="O aluno reiniciou o álbum no celular; o painel guarda o maior progresso">↺ ${a.reinicios}</span>` : ''}</td>
+        <td class="nw">${barra(a.figurinhas, TOT_FIG)}${a.figurinhas}/${TOT_FIG}</td>
+        <td class="nw">${barra(a.fases || 0, TOT_FASES)}${a.fases || 0}/${TOT_FASES} <span class="estrela">★</span>${a.estrelas || 0}</td>
+        <td class="esconde-mob">${a.simulados}/${TOT_SIM}</td>
+        <td class="esconde-mob">${quando(a.ultimo_uso)}</td>
+        ${pode ? `<td class="linha">${a.vinculado || a.alerta_aparelho ? `<button class="mini" title="Use quando o aluno trocar de celular" onclick="Painel.liberar('${a.id}', false)">Liberar celular</button>` : ''}<button class="mini" title="Gera um código novo (cartão perdido)" onclick="Painel.liberar('${a.id}', true)">Novo código</button></td>` : ''}
+      </tr>`).join('')}
+      </tbody></table></div>
+      ${lancando === t.id ? blocoLancamento(t) : ''}
+      <details><summary>📊 Resultado das pesquisas desta turma</summary>${tabelaPesquisas([t.id])}</details></div>`;
   }
 
   // ---------- ações ----------
   async function acao(nome, corpo, msgId){
     try{
       const r = await rpc(nome, Object.assign({ p_token: sessao.token }, corpo));
-      if(!r.ok){ if(msgId && $(msgId)) $(msgId).textContent = r.erro; else alert(r.erro); return false; }
+      if(!r || !r.ok){ const erro = (r && r.erro) || 'Não foi possível concluir.'; if(msgId && $(msgId)) $(msgId).textContent = erro; else alert(erro); return false; }
       await carregar(); return true;
     }catch(e){ alert(e.message); return false; }
   }
-  const criarEscola = () => acao('rrp_criar_escola', { p_nome: $('novaEscola').value }, 'msgEscola').then(ok => { if(ok) $('novaEscola').value = ''; });
-  const criarTurma = id => acao('rrp_criar_turma', { p_escola: id, p_nome: $('t_' + id).value, p_alunos: parseInt($('tq_' + id).value, 10) }, 'mt_' + id);
-  const criarLogin = id => acao('rrp_criar_usuario_escola', { p_escola: id, p_usuario: $('u_' + id).value, p_nome: $('un_' + id).value, p_senha: $('us_' + id).value }, 'mu_' + id);
+  const criarEscola = () => acao('rrp_criar_escola', { p_nome: $('novaEscola').value }, 'msgEscola');
+  const criarTurma = id => acao('rrp_criar_turma', { p_escola: id, p_nome: $('t_' + id).value, p_alunos: parseInt($('tq_' + id).value, 10), p_ano: parseInt($('ta_' + id).value, 10) }, 'mt_' + id);
+  function criarLogin(prefixo){
+    const escola = prefixo.startsWith('e_') ? prefixo.slice(2) : null;
+    return acao('rrp_criar_usuario', { p_perfil: $(prefixo + '_p').value, p_escola: escola, p_usuario: $(prefixo + '_u').value, p_nome: $(prefixo + '_n').value, p_senha: $(prefixo + '_s').value }, prefixo + '_m');
+  }
+  const vincular = (u, t, ligar) => acao('rrp_usuario_turma', { p_usuario: u, p_turma: t, p_ligar: ligar });
+  const ativar = (u, ativo) => acao('rrp_usuario_ativo', { p_usuario: u, p_ativo: ativo });
+  function novaSenha(u, usuario){
+    const s = prompt(`Nova senha para ${usuario} (mínimo 8 caracteres). Entregue a senha pessoalmente.`);
+    if(s) acao('rrp_redefinir_senha', { p_usuario: u, p_senha: s });
+  }
+  function excluirUsuario(u, usuario){
+    if(confirm(`Excluir o login ${usuario}? O progresso dos alunos não é apagado.`)) acao('rrp_excluir_usuario', { p_usuario: u });
+  }
   const addAluno = t => acao('rrp_adicionar_aluno', { p_turma: t });
   function liberar(a, novo){
     const txt = novo ? 'Gerar um código novo para este aluno? O cartão antigo deixa de funcionar e será preciso imprimir outro.' : 'Liberar o código para ser usado em outro celular? Use quando o aluno trocar de aparelho.';
@@ -296,7 +402,7 @@ const Painel = (function(){
     const { e, t } = achar(eId, tId); if(!t) return;
     const n = nomes();
     const site = new URL('index.html', location.href).href.replace(/index\.html$/, '');
-    const qrDe = cod => { try{ const q = qrcode(0, 'M'); q.addData(site + 'index.html?codigo=' + cod); q.make(); return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); }catch(e){ return ''; } };
+    const qrDe = cod => { try{ const q = qrcode(0, 'M'); q.addData(site + 'index.html?codigo=' + cod); q.make(); return q.createSvgTag({ cellSize: 3, margin: 0, scalable: true }); }catch(err){ return ''; } };
     const w = window.open('', '_blank');
     w.document.write(`<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Cartões ${esc(t.nome)}</title><style>
       @page{size:A4;margin:8mm}body{font-family:Arial,sans-serif;margin:0;color:#111}
@@ -320,18 +426,27 @@ const Painel = (function(){
     w.document.close();
   }
 
+  const CAB = ['Escola', 'Ano', 'Turma', 'Nº', 'Nome (local)', 'Código', 'Situação', 'Figurinhas', 'Fases do game', 'Estrelas', 'Simulados', 'Pacotes', 'Reinícios', 'Último uso'];
+  function linhaCsv(e, t, a, n){
+    const priv = leitura();
+    return [e.nome, t.ano, t.nome, a.numero, priv ? '' : (n[a.id] || ''), priv ? '' : a.codigo, a.vinculado ? 'Ativo' : 'Aguardando', a.figurinhas, a.fases || 0, a.estrelas || 0, a.simulados, a.pacotes, a.reinicios || 0, a.ultimo_uso ? new Date(a.ultimo_uso).toLocaleString('pt-BR') : ''];
+  }
   function csv(eId, tId){
     const { e, t } = achar(eId, tId); if(!t) return;
     const n = nomes();
-    const linhas = [['Escola', 'Turma', 'Nº', 'Nome (local)', 'Código', 'Situação', 'Figurinhas', 'Simulados', 'Pacotes', 'Último uso']]
-      .concat(t.alunos.map(a => [e.nome, t.nome, a.numero, n[a.id] || '', a.codigo, a.vinculado ? 'Ativo' : 'Aguardando', a.figurinhas, a.simulados, a.pacotes, a.ultimo_uso ? new Date(a.ultimo_uso).toLocaleString('pt-BR') : '']));
-    const txt = '﻿' + linhas.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
-    const b = new Blob([txt], { type: 'text/csv;charset=utf-8' });
-    const link = document.createElement('a'); link.href = URL.createObjectURL(b);
-    link.download = `progresso_${e.nome}_${t.nome}.csv`.replace(/[^\w.\-]+/g, '_'); link.click();
+    baixarCsv([CAB].concat(t.alunos.map(a => linhaCsv(e, t, a, n))), `progresso_${e.nome}_${t.nome}.csv`);
   }
-
-
+  function exportarTudo(){
+    if(!dados) return;
+    const n = nomes(), linhas = [CAB];
+    dados.escolas.forEach(e => turmasDoAno(e).forEach(t => t.alunos.forEach(a => linhas.push(linhaCsv(e, t, a, n)))));
+    baixarCsv(linhas, `progresso_${anoSel || 'todos'}_${new Date().toISOString().slice(0, 10)}.csv`);
+  }
+  function baixarCsv(linhas, nome){
+    const txt = '﻿' + linhas.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+    const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
+    link.download = nome.replace(/[^\w.\-]+/g, '_'); link.click();
+  }
 
   // ---------- lançamento das pesquisas em papel ----------
   let tipoLanc = 'inicial', ultimoLanc = [];
@@ -349,8 +464,9 @@ const Painel = (function(){
       ${ultimoLanc.length ? `<button class="mini" onclick="Painel.desfazerLanc('${t.id}')">↶ Desfazer a última folha</button>` : ''}
     </div>`;
   }
-  function abrirLancamento(t){ lancando = t; ultimoLanc = []; render(); setTimeout(() => { const c = $('lancCampo'); if(c) c.focus(); }, 50); }
-  function trocarTipo(tp, t){ tipoLanc = tp; render(); setTimeout(() => { const c = $('lancCampo'); if(c) c.focus(); }, 50); }
+  const focarLanc = () => setTimeout(() => { const c = $('lancCampo'); if(c) c.focus(); }, 50);
+  function abrirLancamento(t){ lancando = t; ultimoLanc = []; render(); focarLanc(); }
+  function trocarTipo(tp){ tipoLanc = tp; render(); focarLanc(); }
   let salvandoLanc = false;
   async function digitarLanc(campo, t){
     campo.value = campo.value.replace(/[^0-4]/g, '');
@@ -363,29 +479,14 @@ const Painel = (function(){
       if(!r.ok){ $('lancMsg').textContent = r.erro; salvandoLanc = false; return; }
       ultimoLanc.push(r.id);
       pesquisas = indexarPesquisas(await rpc('rrp_pesquisas_resumo', { p_token: sessao.token }));
-      render();
-      const c = $('lancCampo'); if(c){ c.focus(); }
+      render(); focarLanc();
       const m = $('lancMsg'); if(m){ m.textContent = `✅ Folha salva (${resp.join(' ')}). Total desta pesquisa: ${r.total}.`; m.style.color = '#86efac'; }
     }catch(e){ const m = $('lancMsg'); if(m) m.textContent = e.message; }
     salvandoLanc = false;
   }
-  async function desfazerLanc(t){
+  async function desfazerLanc(){
     const id = ultimoLanc.pop(); if(!id) return;
     try{ await rpc('rrp_excluir_pesquisa', { p_token: sessao.token, p_id: id }); pesquisas = indexarPesquisas(await rpc('rrp_pesquisas_resumo', { p_token: sessao.token })); render(); const m = $('lancMsg'); if(m) m.textContent = 'Última folha removida.'; }catch(e){ alert(e.message); }
-  }
-
-  // ---------- exportar tudo ----------
-  function exportarTudo(){
-    if(!dados) return;
-    const n = nomes();
-    const linhas = [['Escola', 'Turma', 'Nº', 'Nome (local)', 'Código', 'Situação', 'Figurinhas', 'Simulados', 'Pacotes', 'Reinícios', 'Último uso']];
-    dados.escolas.forEach(e => e.turmas.forEach(t => t.alunos.forEach(a => linhas.push([e.nome, t.nome, a.numero, n[a.id] || '', a.codigo, a.vinculado ? 'Ativo' : 'Aguardando', a.figurinhas, a.simulados, a.pacotes, a.reinicios || 0, a.ultimo_uso ? new Date(a.ultimo_uso).toLocaleString('pt-BR') : '']))));
-    baixarCsv(linhas, `progresso_completo_${new Date().toISOString().slice(0, 10)}.csv`);
-  }
-  function baixarCsv(linhas, nome){
-    const txt = '﻿' + linhas.map(l => l.map(v => `"${String(v).replace(/"/g, '""')}"`).join(';')).join('\r\n');
-    const link = document.createElement('a'); link.href = URL.createObjectURL(new Blob([txt], { type: 'text/csv;charset=utf-8' }));
-    link.download = nome.replace(/[^\w.\-]+/g, '_'); link.click();
   }
 
   // ---------- relatório ----------
@@ -404,20 +505,20 @@ const Painel = (function(){
   }
   function relatorio(eId){
     const e = dados.escolas.find(x => x.id === eId); if(!e) return;
-    const todos = e.turmas.flatMap(t => t.alunos); const m = metricas(todos);
+    const ts = turmasDoAno(e), todos = ts.flatMap(t => t.alunos), m = metricas(todos);
     const faixa = (a, b) => todos.filter(x => x.vinculado && x.figurinhas >= a && x.figurinhas <= b).length;
     const corpo = `<h1>Relatório do piloto — ${esc(e.nome)}</h1>
-      <div class="sub">Reino do Respeito · Álbum Combate ao Bullying e ao Cyberbullying · gerado em ${new Date().toLocaleString('pt-BR')}</div>
+      <div class="sub">Reino do Respeito · Álbum Digital Combate ao Bullying e ao Cyberbullying · ${anoSel ? 'ano letivo ' + anoSel : 'todos os anos letivos'} · gerado em ${new Date().toLocaleString('pt-BR')}</div>
       <div class="kpis"><div><b>${m.total}</b><span>alunos com cartão</span></div><div><b>${m.ativos}</b><span>códigos ativados (${m.total ? Math.round(m.ativos / m.total * 100) : 0}%)</span></div>
-      <div><b>${m.media.toFixed(1).replace('.', ',')}</b><span>média de figurinhas (ativos, de 50)</span></div><div><b>${m.completos}</b><span>álbuns completos</span></div></div>
-      <h2>Por turma</h2><table><tr><th>Turma</th><th>Alunos</th><th>Ativados</th><th>Média de figurinhas</th><th>Simulados (média)</th><th>Completos</th><th>Usaram na última semana</th></tr>
-      ${e.turmas.map(t => { const k = metricas(t.alunos); const at = t.alunos.filter(a => a.vinculado); const sim = at.length ? at.reduce((s, a) => s + a.simulados, 0) / at.length : 0;
-        return `<tr><td>${esc(t.nome)}</td><td>${k.total}</td><td>${k.ativos}</td><td><span class="bar" style="width:${Math.round(k.media / 50 * 30)}mm"></span> ${k.media.toFixed(1).replace('.', ',')}</td><td>${sim.toFixed(1).replace('.', ',')} de 5</td><td>${k.completos}</td><td>${k.semana}</td></tr>`; }).join('')}</table>
-      <h2>Distribuição do progresso (alunos ativos)</h2><table><tr><th>Figurinhas coladas</th><th>Alunos</th></tr>
+      <div><b>${dec(m.fig)}</b><span>média de figurinhas (ativos, de ${TOT_FIG})</span></div><div><b>${dec(m.fases)}</b><span>média de fases do game (ativos, de ${TOT_FASES})</span></div></div>
+      <h2>Por turma</h2><table><tr><th>Turma</th><th>Ano</th><th>Alunos</th><th>Ativados</th><th>Figurinhas (média)</th><th>Fases do game (média)</th><th>Simulados (média)</th><th>Completos</th><th>Usaram na semana</th></tr>
+      ${ts.map(t => { const k = metricas(t.alunos);
+        return `<tr><td>${esc(t.nome)}</td><td>${t.ano}</td><td>${k.total}</td><td>${k.ativos}</td><td><span class="bar" style="width:${Math.round(k.fig / TOT_FIG * 25)}mm"></span> ${dec(k.fig)}</td><td>${dec(k.fases)}</td><td>${dec(k.sim)} de ${TOT_SIM}</td><td>${k.completos}</td><td>${k.semana}</td></tr>`; }).join('')}</table>
+      <h2>Distribuição do progresso no álbum (alunos ativos)</h2><table><tr><th>Figurinhas coladas</th><th>Alunos</th></tr>
       <tr><td>0 a 12</td><td>${faixa(0, 12)}</td></tr><tr><td>13 a 25</td><td>${faixa(13, 25)}</td></tr><tr><td>26 a 49</td><td>${faixa(26, 49)}</td></tr><tr><td>50 (completo)</td><td>${faixa(50, 50)}</td></tr></table>
       <h2>Resultados das pesquisas (antes e depois)</h2>
-      <p>Pesquisas em papel, anônimas, lançadas no painel.</p>${tabelaPesquisas(e.turmas.map(t => t.id), 'tab')}
-      <p class="nota">Privacidade: o sistema não guarda nomes de alunos. Os alunos são identificados apenas por códigos aleatórios; a correspondência com os nomes fica com a escola. O progresso no álbum é um indicador de engajamento, não uma avaliação.</p>`;
+      <p>Pesquisas em papel, anônimas, lançadas no painel.</p>${tabelaPesquisas(ts.map(t => t.id), 'tab')}
+      <p class="nota">Privacidade: o sistema não guarda nomes de alunos. Os alunos são identificados apenas por códigos aleatórios; a correspondência com os nomes fica com a escola. O progresso no álbum e no game é um indicador de engajamento, não uma avaliação.</p>`;
     janela('Relatório ' + e.nome, corpo);
   }
 
@@ -425,13 +526,13 @@ const Painel = (function(){
   function certificados(eId, tId){
     const { e, t } = achar(eId, tId); if(!t) return;
     const n = nomes();
-    const lista = t.alunos.filter(a => a.figurinhas >= 50);
-    if(!lista.length){ alert('Nenhum aluno desta turma completou o álbum ainda (50 figurinhas).'); return; }
+    const lista = t.alunos.filter(a => a.figurinhas >= TOT_FIG);
+    if(!lista.length){ alert(`Nenhum aluno desta turma completou o álbum ainda (${TOT_FIG} figurinhas).`); return; }
     const data = new Date().toLocaleDateString('pt-BR', { day: '2-digit', month: 'long', year: 'numeric' });
     const corpo = lista.map(a => `<div class="cert"><div class="borda">
       <div class="selo">🏅</div><h1>Certificado</h1>
       <p class="txt">Certificamos que</p><div class="nome">${esc(n[a.id] || '')}</div>
-      <p class="txt">estudante da turma <b>${esc(t.nome)}</b> da <b>${esc(e.nome)}</b>, completou o<br><b>Reino do Respeito · Álbum Combate ao Bullying e ao Cyberbullying</b>,<br>reconhecendo, prevenindo e enfrentando o bullying com respeito e empatia.</p>
+      <p class="txt">estudante da turma <b>${esc(t.nome)}</b> da <b>${esc(e.nome)}</b>, completou o<br><b>Reino do Respeito · Álbum Digital Combate ao Bullying e ao Cyberbullying</b>,<br>reconhecendo, prevenindo e enfrentando o bullying com respeito e empatia.</p>
       <p class="data">Beberibe/CE, ${data}.</p>
       <div class="ass"><div>Professor(a) responsável</div><div>Direção da escola</div></div>
       <p class="rod">Projeto: Prof. Carlos André Tavares de Lima</p></div></div>`).join('');
@@ -449,5 +550,7 @@ const Painel = (function(){
     if(sessao) carregar(); else mostrar('login');
   }
 
-  return { relato, responderReinicio, baixarCopia, abrirLancamento, tipoLanc: trocarTipo, digitarLanc, desfazerLanc, exportarTudo, relatorio, certificados, entrar, sair, abrirSenha, trocarSenha, carregar, mostrar, criarEscola, criarTurma, criarLogin, addAluno, liberar, excluirTurma, cartoes, csv, nome: salvarNome };
+  return { relato, responderReinicio, baixarCopia, abrirLancamento, tipoLanc: trocarTipo, digitarLanc, desfazerLanc, exportarTudo, relatorio, certificados,
+    entrar, sair, abrirSenha, trocarSenha, carregar, mostrar, ano: trocarAno, criarEscola, criarTurma, criarLogin, vincular, ativar, novaSenha, excluirUsuario,
+    addAluno, liberar, excluirTurma, cartoes, csv, nome: salvarNome };
 })();

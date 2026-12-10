@@ -6,7 +6,7 @@
 <link rel="apple-touch-icon" href="logo-projeto-192.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Painel do Professor — Reino do Respeito</title>
+<title>Área da Escola — Reino do Respeito</title>
 <style>
 :root{--bg:#0a0f1f;--bg2:#0f1630;--card:#131b36;--card2:#18224a;--borda:rgba(148,163,255,.18);--txt:#e8ecf8;--txt2:#a3aecb;--pri:#6366f1;--sol:#fb923c;--ok:#22c55e;--alerta:#f59e0b;--erro:#f87171}
 *{box-sizing:border-box}
@@ -47,26 +47,38 @@ button:hover{filter:brightness(1.15)}button:disabled{opacity:.5;cursor:default}
 details>summary{cursor:pointer;font-weight:700;color:#c7d2fe;margin:6px 0}
 .aviso{background:rgba(250,204,21,.08);border:1px dashed rgba(250,204,21,.45);border-radius:12px;padding:10px 12px;color:#fde68a;font-size:.88rem}
 @media(max-width:760px){.metricas{grid-template-columns:1fr 1fr}.tabela .esconde-mob{display:none}}
+
+html{background:#0a0f1f}.tabela td.nw{white-space:nowrap}
+.perfil{display:inline-block;padding:3px 10px;border-radius:99px;font-size:.78rem;font-weight:800;background:rgba(251,146,60,.18);color:#fdba74}
+.papel{background:#0e1530;border:1px solid var(--borda);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:.92rem;color:var(--txt2)}
+.papel b{color:var(--txt)}
+.usuarios .u{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;border-top:1px solid rgba(148,163,255,.12);padding:8px 0}
+.usuarios .u.inativo{opacity:.5}
+.chk{display:inline-flex;align-items:center;gap:4px;background:#0b1228;border:1px solid var(--borda);border-radius:9px;padding:4px 8px;font-size:.82rem;margin:2px}
+.estrela{color:#facc15}
+select{padding:9px 11px;border-radius:11px;border:1px solid var(--borda);background:#0b1228;color:#fff;font:inherit}
+.leitura{background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.35);border-radius:12px;padding:10px 12px;color:#c7d2fe;font-size:.88rem;margin-bottom:12px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="top">
-    <div class="marca"><img src="logo-escola.png" alt=""><div><b>Painel do Professor</b><span>Reino do Respeito · Álbum Combate ao Bullying e ao Cyberbullying</span></div></div>
+    <div class="marca"><img src="logo-projeto-192.png" alt=""><div><b>Área da Escola</b><span>Reino do Respeito · Álbum Combate ao Bullying e ao Cyberbullying</span></div></div>
     <div id="topoUsuario" class="linha oculto"><span id="quem" class="muted"></span><button class="mini" onclick="Painel.carregar()">↻ Atualizar</button><button class="mini" onclick="Painel.abrirSenha()">Trocar senha</button><button class="mini perigo" onclick="Painel.sair()">Sair</button></div>
   </header>
 
-  <section id="semConfig" class="card oculto"><h2>Painel ainda não ativado</h2><p class="muted">O álbum está funcionando em modo local. Para ativar o painel, preencha o arquivo <code>painel-config.js</code> com os dados do banco (veja o README).</p><p><a href="index.html">Voltar ao álbum</a></p></section>
+  <section id="semConfig" class="card oculto"><h2>Painel ainda não ativado</h2><p class="muted">Preencha o arquivo <code>painel-config.js</code> com os dados do banco.</p><p><a href="index.html">Voltar ao álbum</a></p></section>
 
   <section id="telaLogin" class="card login oculto">
     <h2>Entrar</h2>
-    <p class="muted peq">Use o usuário e a senha fornecidos pela Secretaria de Educação.</p>
+    <p class="muted peq">Acesso para professores, coordenação, Secretaria de Educação e administração do projeto. Alunos usam apenas o álbum.</p>
     <form onsubmit="Painel.entrar(event)">
-      <input id="lUsuario" autocomplete="username" placeholder="Usuário" required>
+      <input id="lUsuario" autocomplete="username" autocapitalize="none" placeholder="Usuário" required>
       <input id="lSenha" type="password" autocomplete="current-password" placeholder="Senha" required>
       <button class="pri" type="submit" id="lBtn">Entrar</button>
       <div id="lMsg" class="msg"></div>
     </form>
+    <p class="peq"><a href="index.html">← Voltar ao álbum</a></p>
   </section>
 
   <section id="telaSenha" class="card login oculto">
@@ -80,18 +92,20 @@ details>summary{cursor:pointer;font-weight:700;color:#c7d2fe;margin:6px 0}
   </section>
 
   <main id="telaPainel" class="oculto">
+    <div id="papel" class="papel"></div>
     <section id="areaRelatos" class="card oculto" style="border-color:#f87171"></section>
     <section id="areaPedidos" class="card oculto" style="border-color:#f59e0b"></section>
     <section id="areaDash" class="card oculto" style="border-color:#6366f1"></section>
     <section class="card">
-      <div class="linha" style="justify-content:space-between"><h2 id="tituloVisao">Visão geral</h2><div class="linha"><span class="muted peq" id="atualizadoEm"></span><button class="mini" onclick="Painel.exportarTudo()">⬇ Exportar tudo</button><a class="mini" href="projetor.html" style="background:#24305e;color:#fff;border-radius:9px;padding:6px 10px;text-decoration:none;font-weight:700;font-size:.8rem">📽 Modo Projetor</a></div></div>
+      <div class="linha" style="justify-content:space-between"><h2 id="tituloVisao">Visão geral</h2>
+        <div class="linha"><label class="peq muted">Ano letivo <select id="filtroAno" onchange="Painel.ano(this.value)"></select></label><span class="muted peq" id="atualizadoEm"></span><button class="mini" onclick="Painel.exportarTudo()">⬇ Exportar planilha</button><a class="mini lnk" href="projetor.html">📽 Modo Projetor</a></div></div>
       <div class="metricas" id="metricasGerais"></div>
       <div id="resumoEscolas"></div>
-      <p class="aviso">🔒 Nenhum nome de aluno é guardado no servidor. A coluna "Nome" fica salva só neste navegador, para você se organizar. Os alunos são identificados pelo código do cartão.</p>
+      <p class="aviso">🔒 Nenhum nome de aluno é guardado no servidor. A coluna "Nome" fica salva só neste navegador. Os alunos são identificados pelo código do cartão. As pesquisas em papel são anônimas e não são ligadas aos códigos.</p>
     </section>
     <section class="card">
       <h2>📋 Pesquisas em papel (antes e depois)</h2>
-      <p class="muted peq">Anônimas, só para marcar X. A inicial é aplicada no 1º encontro e a final no 3º. Depois, lance as folhas em cada turma, no botão “📝 Lançar pesquisas”.</p>
+      <p class="muted peq">Anônimas, só para marcar X. A inicial é aplicada no 1º encontro e a final no 3º. Depois, o professor lança as folhas da turma no botão “📝 Lançar pesquisas”.</p>
       <div class="linha">
         <a class="mini lnk" href="pesquisas/pesquisas-inicial-e-final.pdf" target="_blank">🖨 Pesquisas inicial e final (PDF)</a>
         <a class="mini lnk" href="pesquisas/etiquetas-envelope.pdf" target="_blank">✉ Etiquetas de envelope</a>
@@ -99,20 +113,16 @@ details>summary{cursor:pointer;font-weight:700;color:#c7d2fe;margin:6px 0}
       </div>
       <details><summary>📊 Resultado geral das pesquisas</summary><div id="resultadoGeral"></div></details>
     </section>
-    <section id="areaSecretaria" class="card oculto">
-      <h2>Cadastrar escola</h2>
-      <div class="linha"><input id="novaEscola" placeholder="Nome da escola" style="flex:1;min-width:220px"><button class="pri" onclick="Painel.criarEscola()">Cadastrar</button></div>
-      <div id="msgEscola" class="msg"></div>
-    </section>
+    <section id="areaAdmin" class="card oculto"></section>
     <div id="escolas"></div>
   </main>
 </div>
 <script src="qrcode-lib.js"></script>
-<script src="painel-config.js?v=22"></script>
+<script src="painel-config.js?v=23"></script>
 <script src="album-data.js"></script>
 <script src="game/perguntas.js"></script>
 <script src="respostas-rr.js?v=1"></script>
-<script src="painel-dash.js?v=1"></script>
-<script src="painel-app.js?v=31"></script>
+<script src="painel-dash.js?v=2"></script>
+<script src="painel-app.js?v=40"></script>
 </body>
 </html>

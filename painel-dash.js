@@ -57,16 +57,16 @@ window.PainelDash = (function(){
   // ---------- dados ----------
   function escopo(dados){
     const esc0 = dados.escolas;
-    if(filtro === 'rede') return { titulo: dados.perfil === 'secretaria' ? 'Toda a rede' : (esc0[0] ? esc0[0].nome : 'Minha escola'), escolas: esc0, turmas: esc0.flatMap(e => e.turmas.map(t => Object.assign({ escola: e.nome }, t))) };
+    if(filtro === 'rede') return { titulo: (dados.perfil === 'secretaria' || dados.perfil === 'admin') ? 'Toda a rede' : (esc0[0] ? esc0[0].nome : 'Minha escola'), escolas: esc0, turmas: esc0.flatMap(e => e.turmas.map(t => Object.assign({ escola: e.nome }, t))) };
     const [tipo, id] = filtro.split(':');
     if(tipo === 'e'){ const e = esc0.find(x => x.id === id); if(e) return { titulo: e.nome, escolas: [e], turmas: e.turmas.map(t => Object.assign({ escola: e.nome }, t)) }; }
     if(tipo === 't'){ for(const e of esc0){ const t = e.turmas.find(x => x.id === id); if(t) return { titulo: `${e.nome} · ${t.nome}`, escolas: [e], turmas: [Object.assign({ escola: e.nome }, t)] }; } }
     filtro = 'rede'; return escopo(dados);
   }
   function opcoesFiltro(dados){
-    let h = `<option value="rede">${dados.perfil === 'secretaria' ? 'Toda a rede' : 'Toda a escola'}</option>`;
+    let h = `<option value="rede">${(dados.perfil === 'secretaria' || dados.perfil === 'admin') ? 'Toda a rede' : 'Toda a escola'}</option>`;
     dados.escolas.forEach(e => {
-      if(dados.perfil === 'secretaria') h += `<option value="e:${e.id}">${esc(e.nome)}</option>`;
+      if((dados.perfil === 'secretaria' || dados.perfil === 'admin')) h += `<option value="e:${e.id}">${esc(e.nome)}</option>`;
       e.turmas.forEach(t => { h += `<option value="t:${t.id}">&nbsp;&nbsp;${esc(e.nome)} · ${esc(t.nome)}</option>`; });
     });
     return h;
