@@ -932,10 +932,11 @@ function iconeMeta(g) {
   if (g.t === 'corrente') return `<img src="${URL_IC.corrente}" alt="Correntes do silêncio">`;
   if (g.t === 'gelo') return `<img src="${URL_IC.gelo3}" alt="Blocos de gelo">`;
   if (g.t === 'fogo') return `<img src="${URL_IC.fogo}" alt="Fogos da raiva">`;
+  if (g.t === 'viral') return `<img src="${URL_IC.celular1}" alt="Celulares que se multiplicam" style="filter:drop-shadow(0 0 4px #ff3b5c)">`;
   if (g.t === 'torre') return `<img src="${IMG('predios/troll-torre')}" alt="Torres da Fofoca" style="object-fit:contain">`;
   return `<img src="${urlTroll}" alt="Troll das Sombras" style="border-radius:50%">`;
 }
-const NOME_META = { gigante: 'Troll Gigante e seus filhotes', carta: 'Cartas de amizade', gelo: 'Blocos de gelo', fogo: 'Fogos da raiva', torre: 'Torres da Fofoca (amigos presos)', caixa: 'Caixas de fofoca', celular: 'Celulares tóxicos', corrente: 'Correntes do silêncio', troll: 'Troll das Sombras' };
+const NOME_META = { gigante: 'Troll Gigante e seus filhotes', carta: 'Cartas de amizade', gelo: 'Blocos de gelo', fogo: 'Fogos da raiva', viral: 'Celulares que se multiplicam', torre: 'Torres da Fofoca (amigos presos)', caixa: 'Caixas de fofoca', celular: 'Celulares tóxicos', corrente: 'Correntes do silêncio', troll: 'Troll das Sombras' };
 
 /* ================= NAVEGAÇÃO ================= */
 let telaAtual = 'sAbertura';
@@ -1579,7 +1580,7 @@ function preFase(L) {
   if (L === NF - 1 && !S.cenas.batalha) { historia('batalha', () => preFase(L)); return; }
   if (CENA_ANTES[L] && L === S.prog && !S.cenas[CENA_ANTES[L]]) { historia(CENA_ANTES[L], () => preFase(L)); return; }
   const rosto = F.troll ? TROLL('100%', 'retrato') : HEROI('100%', i === 5 && L < INICIO[5] + 3 ? 'triste' : 'retrato');
-  const metas = F.goals.map(g => `<div class="meta">${iconeMeta(g)}<b>${g.t === 'cor' ? g.n : g.t === 'troll' ? 'Troll' : g.t === 'torre' ? F.torres.length : g.t === 'fogo' ? F.agua.fogos.length : g.t === 'gelo' ? F.obs.join('').split('g').length - 1 : g.t === 'gigante' ? 7 * (F.obs.join('').split('G').length - 1) : g.t === 'carta' ? F.cartas : ''}</b></div>`).join('');
+  const metas = F.goals.map(g => `<div class="meta">${iconeMeta(g)}<b>${g.t === 'cor' ? g.n : g.t === 'troll' ? 'Troll' : g.t === 'torre' ? F.torres.length : g.t === 'fogo' ? F.agua.fogos.length : g.t === 'viral' ? F.viral.cols.length : g.t === 'gelo' ? F.obs.join('').split('g').length - 1 : g.t === 'gigante' ? 7 * (F.obs.join('').split('G').length - 1) : g.t === 'carta' ? F.cartas : ''}</b></div>`).join('');
   const nomes = F.goals.map(g => g.t === 'cor' ? `${g.n} ${PECAS[g.c].nome}` : NOME_META[g.t]).join(' · ');
   const seq = S.streak >= 3 ? 'Foguete + Dinamite + Bola da Amizade' : S.streak === 2 ? 'Foguete + Dinamite' : S.streak === 1 ? 'Foguete' : '';
   const ref = ['foguete', 'dinamite', 'bola'].map(k => `<button data-a="pre" data-k="${k}" class="${preSel[k] ? 'sel' : ''}" aria-label="${NOMES_REF[k]}"><img src="${URL_IC[{ foguete: 'rh', dinamite: 'tnt', bola: 'ball' }[k]]}" alt="">${preSel[k] ? `<span class="ck">${IC.check(24)}</span>` : ''}<span class="q">${S.inv[k] || 0}</span></button>`).join('');
@@ -1742,13 +1743,13 @@ const Hk = {
   },
   spawn: p => { p.s = .2; p.brilha = agora(); },
   unlock: c => { for (let i = 0; i < 10; i++) fx.part.push({ x: c.c + .5, y: c.r + .5, vx: (Math.random() - .5) * 7, vy: (Math.random() - .9) * 7, t: agora(), col: '#dfe6ee', r: .07 }); },
-  blockHit: c => { tremor = agora(); tremorF = 2.5; const gelo = c.block && c.block.t === 'gelo' || (!c.block && fx.ultimoGelo === c); for (let i = 0; i < 12; i++) fx.part.push({ x: c.c + .5, y: c.r + .5, vx: (Math.random() - .5) * 8, vy: (Math.random() - .9) * 8, t: agora(), col: gelo ? ['#e8f8ff', '#9fd8ff', '#ffffff'][i % 3] : c.block && c.block.t === 'celular' ? '#5b3a8c' : ['#c4702a', '#8e4e1c', '#f6b36a'][i % 3], r: .06 + Math.random() * .06, lasca: true }); },
+  blockHit: c => { tremor = agora(); tremorF = 2.5; const gelo = c.block && c.block.t === 'gelo' || (!c.block && fx.ultimoGelo === c); for (let i = 0; i < 12; i++) fx.part.push({ x: c.c + .5, y: c.r + .5, vx: (Math.random() - .5) * 8, vy: (Math.random() - .9) * 8, t: agora(), col: gelo ? ['#e8f8ff', '#9fd8ff', '#ffffff'][i % 3] : c.block && (c.block.t === 'celular' || c.block.t === 'viral') ? '#5b3a8c' : ['#c4702a', '#8e4e1c', '#f6b36a'][i % 3], r: .06 + Math.random() * .06, lasca: true }); },
   goal: (o, cell) => {
     hudSujo = true;
     const k = G.goals.indexOf(o);
     if (o.t === 'troll' || !cell || fx.voos.length > 36) { if (o.t !== 'troll') mostrado[k] = o.left; return; }
     const de = posCasa(cell), ate = posMeta(k); if (!ate) { mostrado[k] = o.left; return; }
-    const spr = o.t === 'cor' ? 'p' + o.c : o.t === 'caixa' ? 'caixa1' : o.t === 'celular' ? 'celular2' : 'corrente';
+    const spr = o.t === 'cor' ? 'p' + o.c : o.t === 'caixa' ? 'caixa1' : o.t === 'celular' ? 'celular2' : o.t === 'viral' ? 'celular1' : 'corrente';
     fx.voos.push({ k, de, ate, spr, t: agora() + Math.random() * 60, dur: 520 + Math.random() * 120 });
   },
   torre: (t, cell) => {
@@ -1756,6 +1757,7 @@ const Hk = {
     if (!ate || fx.tiros.length > 40) { torreAtingida(t); return; }
     fx.tiros.push({ t0: agora() + Math.random() * 90, de, ate, torre: t, dur: 340 + Math.random() * 80 });
   },
+  viral: y => { fx.textos.push({ t: 'Espalhou!', x: y.c + .5, y: y.r + .2, t0: agora() }); hudSujo = true; },
   agua: (p, cell, fogo) => {
     fx.dying.push({ p, t: agora(), x: cell.c, y: cell.r });
     const r = fogo.r;
@@ -1809,6 +1811,7 @@ function iniciarFase(L) {
   ultimaAcao = agora(); refSel = null; selCel = null;
   setTimeout(() => aviso(F.troll ? 'Derrote o Troll!' : 'Vamos lá!'), 300);
   if (F.agua) setTimeout(() => toast('Faça a gota descer até o fogo da coluna dela!'), 1500);
+  if (F.viral) setTimeout(() => toast('Quebre os celulares! Se passarem 3 jogadas sem quebrar nenhum, eles se multiplicam.'), 1500);
   if (F.torres) setTimeout(() => toast('Derrube as Torres da Fofoca para libertar os amigos presos!'), 1500);
 }
 let estMax = 1, estLim = [0, 0, 0];
@@ -1993,7 +1996,8 @@ function desenhar(t) {
     const n = b.max, r0 = cel * .09; for (let i = 0; i < n; i++) { const cx = x0 + w / 2 + (i - (n - 1) / 2) * r0 * 2.6, cy = y0 + cel * .12; x.beginPath(); x.arc(cx, cy, r0, 0, 6.29); x.fillStyle = i < b.hp ? '#ff3b5c' : 'rgba(255,255,255,.35)'; x.fill(); x.lineWidth = 2; x.strokeStyle = '#fff'; x.stroke(); }
   }
   for (const row of G.cells) for (const c of row) if (c.block && c.block.t !== 'fogo' && !/^(gigante|trollM|trollP)$/.test(c.block.t)) {
-    const k = c.block.t === 'caixa' ? 'caixa' + Math.min(2, c.block.hp) : c.block.t === 'gelo' ? 'gelo' + Math.min(3, c.block.hp) : 'celular' + Math.min(2, c.block.hp);
+    const k = c.block.t === 'caixa' ? 'caixa' + Math.min(2, c.block.hp) : c.block.t === 'gelo' ? 'gelo' + Math.min(3, c.block.hp) : c.block.t === 'viral' ? 'celular1' : 'celular' + Math.min(2, c.block.hp);
+    if (c.block.t === 'viral') { const pu = .5 + Math.sin(agora() / 220 + c.c + c.r) * .5; x.save(); x.globalAlpha = .35 + pu * .35; x.fillStyle = '#ff3b5c'; x.beginPath(); x.roundRect(c.c * cel + 2, c.r * cel + 2, cel - 4, cel - 4, 10); x.fill(); x.restore(); }
     if (SP[k]) x.drawImage(SP[k], c.c * cel - cel * .06, c.r * cel - cel * .06, cel * 1.12, cel * 1.12); // blocos encostados, sem vão entre eles
     if (c.block.troll) { x.save(); x.globalAlpha = .38; x.fillStyle = '#6b2fd6'; x.beginPath(); x.roundRect(c.c * cel + 3, c.r * cel + 3, cel - 6, cel - 6, 8); x.fill(); x.restore(); }
   }

@@ -46,6 +46,7 @@
       else if (g.t === 'gelo') o.n = ALL.filter(x => x.block && x.block.t === 'gelo').length;
       else if (g.t === 'gigante') o.n = 7 * new Set(ALL.filter(x => x.block && x.block.t === 'gigante').map(x => x.block)).size;
       else if (g.t === 'carta') { o.n = L.cartas || 6; G.cartasResta = o.n; }
+      else if (g.t === 'viral') o.n = (L.viral ? L.viral.cols : []).length;
       else if (g.t === 'fogo') { G.fogos = (L.agua ? L.agua.fogos : []).map(c => ({ c, aceso: true })); o.n = G.fogos.length; G.aguaResta = o.n + 2; }
       else if (g.t === 'torre') { G.torres = (L.torres || []).map((t, i) => ({ id: i, c0: t.c0, c1: t.c1, fila: t.fila || 0, tipo: t.tipo || 'torre', quem: t.quem || null, hp: t.hp, max: t.hp })); o.n = G.torres.length; }
       else if (g.t === 'troll') { o.n = L.troll.hp; G.troll = { hp: L.troll.hp, max: L.troll.hp, cada: L.troll.cada, qtd: L.troll.qtd, fraco: L.troll.fraco }; }
@@ -175,6 +176,7 @@
       if (y.block.hp <= 0) {
         const b = y.block; y.block = null; ponto(40);
         H.sound(b.t === 'celular' ? 'celular' : b.t === 'gelo' ? 'gelo-quebrando' : 'caixa');
+        if (b.t === 'viral') G.viralQuebrou = true;
         if (!b.troll) goal(b.t, null, 1, y);
         trollDmg(2, y);
       }
@@ -305,6 +307,30 @@
     const fundo = []; for (let c = 0; c < COLS; c++) { let r = ROWS - 1; while (r >= 0 && !cells[r][c].on) r--; fundo.push(r); }
     G.fundo = fundo;
     for (const f of G.fogos) { f.r = fundo[f.c]; const y = at(f.r, f.c); if (y) { y.block = { t: 'fogo', hp: 1, max: 1 }; y.lock = 0; } }
+    /* celulares que se multiplicam: começam no fundo das colunas; se uma jogada passar sem quebrar nenhum, um deles se copia para uma casa vizinha */
+    if (L.viral) for (const c of L.viral.cols) { const y = at(fundo[c], c); if (y) { y.block = { t: 'viral', hp: 1, max: 1 }; y.lock = 0; } }
+    async function espalharViral() {
+      if (!G.goals.some(o => o.t === 'viral')) return;
+      const quebrou = G.viralQuebrou; G.viralQuebrou = false;
+      const virais = ALL.filter(x => x.on && x.block && x.block.t === 'viral');
+      if (quebrou) { G.viralParado = 0; return; }
+      G.viralParado = (G.viralParado || 0) + 1;
+      // a cada 3 jogadas seguidas sem quebrar nenhum celular, um deles se copia (no máximo o dobro dos iniciais + 2)
+      if (!virais.length || G.viralParado < 3 || virais.length >= (L.viral.cols.length * 2 + 2)) return;
+      G.viralParado = 0;
+      const opcoes = [];
+      for (const v of virais) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const y = at(v.r + dr, v.c + dc);
+        if (y && y.on && !y.block && !y.lock && y.p && !y.p.sp && !y.p.item) opcoes.push(y);
+      }
+      if (!opcoes.length) return;
+      const y = opcoes[Math.floor(rng() * opcoes.length)];
+      const p = y.p; y.p = null; p.dead = true; H.pop(p, y, true);
+      y.block = { t: 'viral', hp: 1, max: 1 };
+      for (const o of G.goals) if (o.t === 'viral') { o.left++; H.goal(o, null); }
+      H.blockHit(y); H.sound('celular'); H.viral && H.viral(y);
+      await H.wait(450);
+    }
     const gotasNoTab = () => ALL.filter(x => x.p && x.p.item === 'agua').length;
     function novaPeca(r, c, y) { return newPiece(rc(), null, r, c, y); }
     /* depois de cada jogada, cada fogo aceso sem gota na sua coluna ganha uma gota no alto da coluna (até 2 de cada vez) */
@@ -476,6 +502,7 @@
       if (done()) { G.state = 'won'; G.busy = false; H.end('won'); return; }
       if (!noMove && G.troll && G.troll.hp > 0 && G.movesUsed % G.troll.cada === 0 && G.moves > 0) await trollAttack();
       if (G.moves <= 0) { G.state = 'lost'; G.busy = false; H.end('lost'); return; }
+      if (!noMove) await espalharViral();
       reporGotas(false); reporCartas(false);
       if (!hint()) { H.toast('Sem jogadas possíveis: embaralhando!'); H.sound('embaralhar'); await H.wait(500); shuffle(); await H.settle(); }
       G.busy = false; H.idle();
