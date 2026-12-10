@@ -60,6 +60,10 @@
     const base = p[1] - W_OBRA * AR * .5 + c[3] * W_OBRA * AR;   // chão da obra
     return { l: p[0] - (b[0] + b[2]) / 2 * w, t: base - b[3] * w * AR, w };
   }
+  /* canteiro de obras assentado no chão: as imagens 'construcao-chao' e 'obra/chao-N' (384x480) têm o losango do chão
+     sempre no mesmo lugar (centro em 50,5% x 63,3%), sem o bloco de terra por baixo; aqui o centro do losango vai no centro do terreno */
+  const OBRA_W = 13, OBRA_CX = .505, OBRA_CY = .633, OBRA_RAZAO = 480 / 384;
+  const posObra = (p, w) => { w = w || OBRA_W; return { l: p[0] - OBRA_CX * w, t: p[1] + 2.5 - OBRA_CY * OBRA_RAZAO * w * AR, w }; };
   /* ilha com os prédios: construídos aparecem prontos; os outros mostram a obra */
   /* lugares de grama livre para os enfeites (estátua, fonte...) em cada ilha, em % da imagem */
   const ENFEITES = [ // os três últimos de cada ilha: horta pedagógica, pomar e pés de tomate-cereja
@@ -114,7 +118,7 @@
       pecas.push(`<img class="lote gente${nome === 'rendeira' ? ' parado' : ''}" src="${img('personagens/' + nome)}" alt="" style="left:${p[0] - w / 2}%;top:${p[1] - hh}%;width:${w}%;z-index:${Math.round(p[1])};animation-delay:-${g * 1.7}s${g % 2 ? ';--vira:-1' : ''}" draggable="false">`);
     }
     LOTES[i].forEach((p, k) => {
-      const ok = built && built[k], nome = ok ? I.cons[k][1] : 'construcao', q = posLote(p, nome);
+      const ok = built && built[k], nome = ok ? I.cons[k][1] : 'construcao-chao', q = ok ? posLote(p, nome) : posObra(p);
       pecas.push(`<img class="lote ${ok ? 'pronto' : 'obra'}" data-k="${k}" src="${img(caminho(nome))}" alt="${I.cons[k][0]}${ok ? '' : ' (em obra)'}" style="left:${q.l}%;top:${q.t}%;width:${q.w}%;z-index:${Math.round(p[1])}" draggable="false">`);
     });
     I.cons.forEach((c, k) => {
@@ -133,5 +137,5 @@
   }
   const predio = (c, w) => `<img class="miniImg" src="${img(caminho(c))}" alt="" style="width:${px(w || 44)};height:${px(w || 44)}" draggable="false">`;
 
-  root.RRArte = Object.assign({}, A, { URL_IC: URL, makeSprites, TROLL, HEROI, IC, ilha, predio, IMG: img, LOTES, posLote, ENFEITES, posEnfeite, maxGente, PONTES, posPonte });
+  root.RRArte = Object.assign({}, A, { URL_IC: URL, makeSprites, TROLL, HEROI, IC, ilha, predio, IMG: img, LOTES, posLote, ENFEITES, posEnfeite, maxGente, PONTES, posPonte, posObra, OBRA_RAZAO });
 })(window);

@@ -1169,7 +1169,7 @@ $('tarefas').onclick = e => {
 };
 /* ===== obra animada na ilha: andaimes, poeira, sons de ferramentas, e o prédio surgindo ===== */
 let obraRodando = false;
-const OBRA_ETAPAS = ['obra/obra-1', 'obra/obra-2', 'obra/obra-3', 'obra/obra-4', 'obra/obra-5', 'obra/obra-6', 'obra/obra-7', 'obra/obra-8']; // imagens opcionais do Flow (se não existirem, usa o andaime)
+const OBRA_ETAPAS = ['obra/chao-1', 'obra/chao-2', 'obra/chao-3', 'obra/chao-4', 'obra/chao-5', 'obra/chao-6', 'obra/chao-7', 'obra/chao-8']; // etapas assentadas no chão (sem o bloco de terra) // imagens opcionais do Flow (se não existirem, usa o andaime)
 const SONS_OBRA = ['martelada', 'serrote', 'martelada', 'furadeira', 'martelada', 'serrote', 'furadeira', 'martelada'];
 OBRA_ETAPAS.forEach(n => { const im = new Image(); im.src = IMG(n); });
 function animarObra(i, k, fim) {
@@ -1183,14 +1183,15 @@ function animarObra(i, k, fim) {
   const pEnf = c[3] === 'enfeite' && RRArte.ENFEITES ? (RRArte.ENFEITES[i] || [])[nEnf] : null;
   const pPonte = c[3] === 'ponte' && RRArte.PONTES ? RRArte.PONTES[i] : null;
   const p = alvo ? RRArte.LOTES[i][k] : pEnf || pPonte || [50, 45];
-  const q = pEnf ? (() => { const e = RRArte.posEnfeite(pEnf, c[1]), w = e.w * 1.25; return { l: pEnf[0] - w / 2, t: pEnf[1] - w * (1280 / 714) * .8, w }; })() : RRArte.posLote(p, 'construcao');
+  // o canteiro de obras fica com o chão no centro do terreno (prédio) ou no chão do enfeite
+  const q = pEnf ? (() => { const e = RRArte.posEnfeite(pEnf, c[1]); return RRArte.posObra([pEnf[0], pEnf[1] - e.w * (1280 / 714) * .28 - 1], e.w * 1.15); })() : pPonte ? RRArte.posObra([pPonte[0] - 4, pPonte[1] + 1], 9) : RRArte.posObra(p);
   // aproxima a câmera desse terreno
   im.style.transition = 'transform .7s ease'; im.style.transformOrigin = `${p[0]}% ${p[1]}%`;
   im.style.transform = `translate(calc(-50% + var(--pan,0px)),-50%) scale(1.45)`;
   if (alvo) alvo.style.visibility = 'hidden';
   const fx = document.createElement('div'); fx.className = 'obraFx';
-  fx.style.cssText = `left:${q.l}%;top:${q.t}%;width:${q.w}%;aspect-ratio:1;z-index:${Math.round(p[1]) + 1}`;
-  fx.innerHTML = `<img class="oEt" src="${IMG('predios/construcao')}" alt="">`;
+  fx.style.cssText = `left:${q.l}%;top:${q.t}%;width:${q.w}%;aspect-ratio:${1 / RRArte.OBRA_RAZAO};z-index:${Math.round(p[1]) + 1}`;
+  fx.innerHTML = `<img class="oEt" src="${IMG('predios/construcao-chao')}" alt="">`;
   im.appendChild(fx);
   const info = document.createElement('div'); info.className = 'obraInfo';
   info.innerHTML = `<b class="oNome">${c[0]}</b><div class="oBarra"><i></i></div>`;
@@ -1214,7 +1215,7 @@ function animarObra(i, k, fim) {
     fx.classList.add('flash');
     et.src = IMG(c[3] === 'ponte' ? 'decor/ponte' : c[1].startsWith('decor/') ? c[1] : 'predios/' + c[1]);
     const q2 = alvo ? RRArte.posLote(p, c[1]) : pEnf ? RRArte.posEnfeite(pEnf, c[1]) : pPonte ? RRArte.posPonte(pPonte) : null;
-    if (q2) { fx.style.left = q2.l + '%'; fx.style.top = q2.t + '%'; fx.style.width = q2.w + '%'; }
+    if (q2) { fx.style.left = q2.l + '%'; fx.style.top = q2.t + '%'; fx.style.width = q2.w + '%'; fx.style.aspectRatio = pPonte ? (768 / 283) : '1'; }
     et.classList.remove('bate'); et.classList.add('surge');
     info.querySelector('.oNome').textContent = c[0] + ' pronto!';
     for (let p = 0; p < 14; p++) { const d = document.createElement('span'); d.className = 'brilho'; const a = p / 14 * 6.28, r0 = fx.offsetWidth * .7; d.style.setProperty('--dx', Math.cos(a) * r0 + 'px'); d.style.setProperty('--dy', Math.sin(a) * r0 + 'px'); fx.appendChild(d); }
