@@ -826,7 +826,7 @@ let S;
 try { S = Object.assign(novo(), JSON.parse(localStorage.getItem(SAVE_KEY)) || {}); } catch (e) { S = novo(); }
 while (S.cons.length < ILHAS.length) S.cons.push([]);
 S.cons.forEach((c, i) => { while (c.length < ILHAS[i].cons.length) c.push(0); });
-ILHAS.forEach((I, i) => { if (i < ILHAS.length - 1 && S.prog > INICIO[i + 1]) S.cons[i][I.cons.length - 1] = 1; });
+ILHAS.forEach((I, i) => { const kp = I.cons.findIndex(c => c[3] === 'ponte'); if (kp >= 0 && i < ILHAS.length - 1 && S.prog > INICIO[i + 1]) S.cons[i][kp] = 1; });
 if (S.xp === undefined) { S.xp = 0; ILHAS.forEach((I, i) => I.cons.forEach((c, k) => { if (S.cons[i][k]) S.xp += ({ predio: 3, enfeite: 1, ponte: 2 })[c[3]]; })); }
 if (S.titulo === undefined) { const T = [0, 8, 20, 36, 56, 80, 105]; S.titulo = 0; T.forEach((v, k) => { if (S.xp >= v) S.titulo = k; }); }
 while (S.bau.length < ILHAS.length) S.bau.push(0);
@@ -1125,7 +1125,7 @@ function animarObra(i, k, fim) {
   const pEnf = c[3] === 'enfeite' && RRArte.ENFEITES ? (RRArte.ENFEITES[i] || [])[nEnf] : null;
   const pPonte = c[3] === 'ponte' && RRArte.PONTES ? RRArte.PONTES[i] : null;
   const p = alvo ? RRArte.LOTES[i][k] : pEnf || pPonte || [50, 45];
-  const q = pEnf ? (() => { const e = RRArte.posEnfeite(pEnf), w = e.w * 1.25; return { l: pEnf[0] - w / 2, t: pEnf[1] - w * (1280 / 714) * .8, w }; })() : RRArte.posLote(p, 'construcao');
+  const q = pEnf ? (() => { const e = RRArte.posEnfeite(pEnf, c[1]), w = e.w * 1.25; return { l: pEnf[0] - w / 2, t: pEnf[1] - w * (1280 / 714) * .8, w }; })() : RRArte.posLote(p, 'construcao');
   // aproxima a câmera desse terreno
   im.style.transition = 'transform .7s ease'; im.style.transformOrigin = `${p[0]}% ${p[1]}%`;
   im.style.transform = `translate(calc(-50% + var(--pan,0px)),-50%) scale(1.45)`;
@@ -1155,7 +1155,7 @@ function animarObra(i, k, fim) {
     som('construir'); setTimeout(() => som('estrela'), 250);
     fx.classList.add('flash');
     et.src = IMG(c[3] === 'ponte' ? 'decor/ponte' : c[1].startsWith('decor/') ? c[1] : 'predios/' + c[1]);
-    const q2 = alvo ? RRArte.posLote(p, c[1]) : pEnf ? RRArte.posEnfeite(pEnf) : pPonte ? RRArte.posPonte(pPonte) : null;
+    const q2 = alvo ? RRArte.posLote(p, c[1]) : pEnf ? RRArte.posEnfeite(pEnf, c[1]) : pPonte ? RRArte.posPonte(pPonte) : null;
     if (q2) { fx.style.left = q2.l + '%'; fx.style.top = q2.t + '%'; fx.style.width = q2.w + '%'; }
     et.classList.remove('bate'); et.classList.add('surge');
     info.querySelector('.oNome').textContent = c[0] + ' pronto!';
