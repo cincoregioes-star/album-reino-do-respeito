@@ -136,7 +136,7 @@
         let sp = null;
         if (maxRun >= 5) sp = 'ball';
         else if (hasH && hasV) sp = 'tnt';
-        else if (maxRun === 4) sp = rs.find(i => i.cells.length === 4).d === 'h' ? 'rh' : 'rv';
+        else if (maxRun === 4) sp = rs.find(i => i.cells.length === 4).d === 'h' ? 'rv' : 'rh'; // como no Royal Kingdom: 4 na horizontal = foguete vertical; 4 na vertical = foguete horizontal
         else if (its.some(i => i.d === 's')) sp = 'spin';
         return { cells: [...set], col: its[0].col, sp };
       });
@@ -222,6 +222,17 @@
       return t;
     }
 
+    /* foguete como no Royal Kingdom: sai do ponto de origem para os dois lados e atinge as casas uma a uma, na ordem em que passa */
+    async function linha(d, r, c) {
+      hit(at(r, c));
+      const N = d === 'h' ? COLS : ROWS;
+      for (let k = 1; k < N; k++) {
+        let algum = false;
+        for (const s of [-k, k]) { const y = d === 'h' ? at(r, c + s) : at(r + s, c); if (y) { hit(y); algum = true; } }
+        if (!algum) break;
+        await H.wait(28);
+      }
+    }
     async function fire(sp, x, opt) {
       G.hitTick++;
       opt = opt || {};
@@ -229,8 +240,8 @@
       trollDmg(3, x);
       if (sp === 'rh' || sp === 'rv') {
         H.sound('foguete'); H.beam(sp === 'rh' ? 'h' : 'v', r, c);
-        if (sp === 'rh') for (let i = 0; i < COLS; i++) hit(cells[r][i]); else for (let i = 0; i < ROWS; i++) hit(cells[i][c]);
-        await H.wait(150);
+        await linha(sp === 'rh' ? 'h' : 'v', r, c);
+        await H.wait(60);
       } else if (sp === 'tnt') {
         const R = opt.raio || 2; H.sound('bomba'); H.boom(r, c, R); area(r, c, R); await H.wait(220);
       } else if (sp === 'spin') {
@@ -277,17 +288,15 @@
         H.sound('bomba'); H.boom(x.r, x.c, 4); area(x.r, x.c, 4); await H.wait(260);
       } else if (has('tnt') && (isR(t1) || isR(t2))) {
         H.sound('bomba');
+        const ls = [];
         for (let d = -1; d <= 1; d++) {
           H.beam('h', x.r + d, x.c); H.beam('v', x.r, x.c + d);
-          for (let i = 0; i < COLS; i++) hit(at(x.r + d, i));
-          for (let i = 0; i < ROWS; i++) hit(at(i, x.c + d));
+          ls.push(linha('h', x.r + d, x.c), linha('v', x.r, x.c + d));
         }
-        await H.wait(220);
+        await Promise.all(ls); await H.wait(120);
       } else if (isR(t1) && isR(t2)) {
         H.sound('foguete'); H.beam('h', x.r, x.c); H.beam('v', x.r, x.c);
-        for (let i = 0; i < COLS; i++) hit(at(x.r, i));
-        for (let i = 0; i < ROWS; i++) hit(at(i, x.c));
-        await H.wait(180);
+        await Promise.all([linha('h', x.r, x.c), linha('v', x.r, x.c)]); await H.wait(80);
       } else if (t1 === 'spin' && t2 === 'spin') {
         H.sound('helice');
         for (const [dr, dc] of D4) hit(at(x.r + dr, x.c + dc));
@@ -296,6 +305,8 @@
         ts.forEach(hit);
       } else {
         const other = t1 === 'spin' ? t2 : t1;
+        H.sound('helice');
+        for (const [dr, dc] of D4) hit(at(x.r + dr, x.c + dc)); // como no Royal Kingdom: ao decolar, o cata-vento também limpa as casas vizinhas
         const t = pickTarget();
         if (t) { await H.fly(x, t, other); await fire(other, t, {}); }
       }
